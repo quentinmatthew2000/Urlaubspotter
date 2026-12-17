@@ -76,10 +76,8 @@
             padding: 48px 24px;
         }
     </style>
-<meta name="robots" content="noindex,nofollow">
-<link rel="stylesheet" href="sanity-preview.css?v=1">
 </head>
-<body data-no-searchnav class="acd-detail">
+<body class="acd-detail">
 
 <header class="site-header"><div class="inner"></div></header>
 <div id="hero-searchbar"></div>
@@ -93,15 +91,13 @@
     <div class="footer-bottom"></div>
 </footer>
 
-<script src="sanity-catalog.js?v=20261217-demo1"></script>
-<script src="sanity-adapter.js?v=13"></script>
 <script src="site-data.js?v=14"></script>
-<script src="site.js?v=35"></script>
-<script src="redactie.js?v=1"></script>
+<script src="site.js?v=33"></script>
 <script src="search-navigation.js?v=9"></script>
 <script>
     renderHeader('nav');
     renderFooter();
+    renderSearchNavigation('hero-searchbar');
 
     // Slug-based dynamic routing zonder server: lees ?slug= uit de URL
     // (of fallback ?id=) en zoek de accommodatie op basis van de
@@ -117,7 +113,7 @@
     const id = qp.get('id');
 
     let acc = null;
-    if (slug) acc = SITE_DATA.accommodations.find(a => a.route === slug);
+    if (slug) acc = SITE_DATA.accommodations.find(a => slugify(a.name) === slug);
     if (!acc && id) acc = SITE_DATA.accommodations.find(a => String(a.id) === id);
 
     const bc = document.getElementById('acd-bc');
@@ -129,8 +125,8 @@
         main.innerHTML = `
             <div class="acd-empty">
                 <h1>Accommodatie niet gevonden</h1>
-                <p class="lead">We konden geen accommodatie vinden voor "<code>${USCatalog.esc(slug || id || '')}</code>".</p>
-                <a class="acd-cta" href="alle-vakanties.html">Bekijk alle accommodaties →</a>
+                <p class="lead">We konden geen accommodatie vinden voor "<code>${slug || id || ''}</code>".</p>
+                <a class="acd-cta" href="accommodaties.html">Bekijk alle accommodaties →</a>
             </div>
         `;
     } else {
@@ -142,51 +138,44 @@
         bc.innerHTML = `
             <a href="index.html">Home</a>
             <span class="sep">›</span>
-            <a href="alle-vakanties.html?where=${encodeURIComponent(acc.where)}">${whereLabel}</a>
+            <a href="accommodaties.html?land=${acc.where}">${whereLabel}</a>
             <span class="sep">›</span>
             <span class="current">${acc.name}</span>
         `;
 
         main.innerHTML = `
             <div class="acd-hero" style="background: ${grad}">
-                ${USCatalog.photo(acc) || `<span aria-hidden="true">${acc.emoji || '🏝️'}</span>`}
+                <span aria-hidden="true">${acc.emoji || '🏝️'}</span>
             </div>
             <div class="acd-grid">
                 <div>
                     <!-- Title-zone afgestemd op Navigatie.html?acc=
                          premium-stijl: charcoal text, dezelfde clamp
                          font-size, geen sterren naast de titel. -->
-                    ${USCatalog.badge(acc)}
                     <h1 class="acd-title">${acc.name}</h1>
-                    ${acc.visitedBy && acc.editorialStatus === 'VERIFIED' ? `<p>Persoonlijk bezocht door ${acc.visitedBy}</p>` : ''}
-                    <p class="lead">📍 ${acc.location}</p>
+                    <p class="lead">📍 ${acc.location} · ${whereLabel}</p>
                     <!-- Premium feature-card tags i.p.v. de oude flat blauwe
                          .acd-tag pills. Gerendeerd door renderFeatureTags()
                          in site.js, deelt CSS met Navigatie.html?acc=. -->
                     <div class="detail-tags" id="detail-tags"></div>
                     <div class="acd-card" style="margin-top: 18px;">
                         <h2 style="margin-bottom: 8px;">Over deze accommodatie</h2>
-                        <p>${acc.intro}</p>
-                        ${acc.fitReason ? `<h3>Waarom dit past</h3><p>${acc.fitReason}</p>` : ''}
-                        ${acc.goodToKnow ? `<h3>Goed om te weten</h3><p>${acc.goodToKnow}</p>` : ''}
-                        <section id="park-editorial" hidden></section>
+                        <p>${acc.name} is een populaire keuze voor ${acc.who.map(w => DATA.label('who', w)).join(', ')}.
+                        Het type accommodatie sluit aan bij ${acc.what.map(w => DATA.label('what', w)).join(', ')}.</p>
+                        <div class="acd-meta-row">
+                            <span>★ ${acc.rating.toFixed(1)} · ${acc.reviews} reviews</span>
+                            <span><strong>€${acc.price}</strong> per nacht</span>
+                        </div>
                     </div>
                 </div>
                 <aside class="acd-card">
                     <h3 style="margin-bottom: 8px;">Boeken</h3>
-                    <p>Bekijk prijzen en beschikbaarheid bij de aanbieder.</p>
-                    <a class="acd-cta" href="${acc.url}" rel="noopener noreferrer">Naar de officiële website</a>
-                    ${acc.credit ? `<p>Beeld: ${acc.credit}</p>` : ''}
-                    <button class="cms-favorite" id="cms-favorite" type="button" aria-pressed="false">Bewaar bij favorieten</button>
+                    <p style="color: var(--secondary); font-size: 0.95rem;">Vanaf <strong>€${acc.price}</strong> per nacht. Beschikbaarheid op aanvraag.</p>
+                    <a class="acd-cta" href="#">Beschikbaarheid checken →</a>
                 </aside>
             </div>
         `;
 
-        USEditorial.related('park-editorial',acc);
-        const fav = document.getElementById('cms-favorite');
-        function renderFav() { const saved = isFavorite(acc.id); fav.textContent = saved ? 'Verwijder uit favorieten' : 'Bewaar bij favorieten'; fav.setAttribute('aria-pressed', String(saved)); }
-        fav.addEventListener('click', () => { toggleFavorite(acc.id); renderFav(); });
-        renderFav();
         // Feature-card tag-render — audience-first. acc.who → canonieke
         // "Voor X" audience-labels worden vooraan toegevoegd zodat
         // _pickAudienceHighlights in site.js direct de juiste audience-

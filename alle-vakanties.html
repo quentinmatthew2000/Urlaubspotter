@@ -147,10 +147,8 @@
             .av-toggle-filters { display: block; }
         }
     </style>
-<meta name="robots" content="noindex,nofollow">
-<link rel="stylesheet" href="sanity-preview.css?v=1">
 </head>
-<body data-no-searchnav>
+<body>
 
 <header class="site-header"><div class="inner"></div></header>
 
@@ -194,7 +192,15 @@
     </aside>
 
     <main>
-
+        <!-- Deal-banner (alleen zichtbaar bij ?deal=) -->
+        <div id="deal-banner" class="deal-banner" style="display:none">
+            <span class="deal-icon" id="deal-icon">€</span>
+            <div class="deal-banner-body">
+                <div class="deal-banner-title" id="deal-banner-title">Aanbiedingen</div>
+                <div class="deal-banner-sub" id="deal-banner-sub">Gefilterd op accommodaties met actieve deal.</div>
+            </div>
+            <a class="deal-banner-clear" href="alle-vakanties.html" id="deal-banner-clear">✕ Filter wissen</a>
+        </div>
         <div class="av-main-head">
             <div>
                 <h1>Alle vakanties</h1>
@@ -203,7 +209,10 @@
             <div class="av-sort">
                 <label for="sort">Sorteer:</label>
                 <select id="sort">
-                    <option value="popular">Aanbevolen</option>
+                    <option value="popular">Populair</option>
+                    <option value="rating">Hoogste beoordeling</option>
+                    <option value="price-asc">Prijs laag → hoog</option>
+                    <option value="price-desc">Prijs hoog → laag</option>
                 </select>
             </div>
         </div>
@@ -216,21 +225,24 @@
     <div class="footer-bottom"></div>
 </footer>
 
-<script src="sanity-catalog.js?v=20261217-demo1"></script>
-<script src="sanity-adapter.js?v=13"></script>
 <script src="site-data.js?v=14"></script>
-<script src="site.js?v=35"></script>
+<script src="site.js?v=33"></script>
 <script>
     renderHeader('nav');
     renderFooter();
 
     // Populate filter dropdowns (hergebruik bestaande data)
     const fWhat = document.getElementById('f-what');
-    DATA.what().filter(([v])=>SITE_DATA.accommodations.some(p=>p.what.includes(v))).forEach(([v,l])=>fWhat.add(new Option(l,v)));
+    DATA.what().forEach(([v, l]) => fWhat.add(new Option(l, v)));
     const fWho = document.getElementById('f-who');
-    DATA.who().filter(([v])=>SITE_DATA.accommodations.some(p=>p.who.includes(v))).forEach(([v,l])=>fWho.add(new Option(l,v)));
+    DATA.who().forEach(([v, l]) => fWho.add(new Option(l, v)));
     const fWhere = document.getElementById('f-where');
-    DATA.whereNL().filter(([v])=>DATA.filter({where:v}).length).forEach(([v,l])=>fWhere.add(new Option(l,v)));
+    const nlGroup = document.createElement('optgroup'); nlGroup.label = 'Nederland';
+    DATA.whereNL().forEach(([v, l]) => nlGroup.appendChild(new Option(l, v)));
+    const euGroup = document.createElement('optgroup'); euGroup.label = 'Europa';
+    DATA.whereEU().forEach(([v, l]) => euGroup.appendChild(new Option(l, v)));
+    fWhere.appendChild(nlGroup); fWhere.appendChild(euGroup);
+
     // Preset vanuit URL (zodat searchbar- en navigatie-links auto-filteren)
     const qp = new URLSearchParams(location.search);
     if (qp.get('what')) fWhat.value = qp.get('what');
@@ -238,8 +250,36 @@
     if (qp.get('where')) fWhere.value = qp.get('where');
     // 'q' = vrije zoekopdracht vanuit de header-zoekbalk (matcht naam of locatie)
     const qText = (qp.get('q') || '').trim().toLowerCase();
+    // 'deal' = homepage CTA-filter ('aanbieding' / 'lastminute').
+    // Activeert de deal-banner én filtert de lijst op accommodaties met
+    // het deal-vlaggetje in SITE_DATA.
+    const dealKey = (qp.get('deal') || '').trim().toLowerCase();
+    const DEAL_META = {
+        'aanbieding': {
+            icon:  '€',
+            title: 'Aanbiedingen',
+            sub:   'Geselecteerde accommodaties met actuele korting of voordeel.',
+        },
+        'lastminute': {
+            icon:  '⏱',
+            title: 'Last minute reizen',
+            sub:   'Last-minute vertrekkers — beperkte beschikbaarheid, snel vertrek.',
+        },
+    };
+    if (dealKey && DEAL_META[dealKey]) {
+        const meta = DEAL_META[dealKey];
+        document.getElementById('deal-icon').textContent = meta.icon;
+        document.getElementById('deal-banner-title').textContent = meta.title;
+        document.getElementById('deal-banner-sub').textContent   = meta.sub;
+        document.getElementById('deal-banner').style.display = '';
+        document.title = `${meta.title} · Urlaubspotter`;
+        // Page-heading zelf ook updaten zodat de pagina als zichzelf
+        // presenteert i.p.v. de generieke "Alle vakanties" h1.
+        const headEl = document.querySelector('.av-main-head h1');
+        if (headEl) headEl.textContent = meta.title;
+    }
+
     const priceInput = document.getElementById('f-price');
-    priceInput.parentElement.hidden = true;
     const priceVal = document.getElementById('price-val');
     const sortSel = document.getElementById('sort');
     const listingEl = document.getElementById('listing');
@@ -256,9 +296,9 @@
             what: what || undefined,
             who: who || undefined,
             where: where || undefined,
-
+            deal: dealKey || undefined,
         });
-        // Prijzen zijn niet beschikbaar in deze CMS-proef.
+        list = list.filter(a => a.price <= maxPrice);
         // Vrije zoekopdracht (?q=) matcht naam of locatie (case-insensitive)
         if (qText) list = list.filter(a =>
             (a.name || '').toLowerCase().includes(qText) ||
