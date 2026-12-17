@@ -7,7 +7,7 @@
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="0">
     <title>Wie + Waar · Urlaubspotter</title>
-    <link rel="stylesheet" href="site.css?v=20261217-gids11">
+    <link rel="stylesheet" href="site.css?v=20261217-ontdek12">
     <link rel="stylesheet" href="inspiration-tabs.css?v=20261217-rust8">
     <!-- Premium category hero — overlay'd op deze Wie+Waar pagina.
          Geen WAT in de context, dus de theme komt uit de
@@ -89,17 +89,15 @@
 <!-- REDACTIE — direct boven de nieuwsbrief (sleepbaar) -->
 
 
-<section class="section"><div class="news-social" id="news-social"></div></section>
-
 <footer class="site-footer"><div class="footer-inner"></div><div class="footer-bottom"></div></footer>
 
-<script src="site-data.js?v=20261217-gids11"></script>
+<script src="site-data.js?v=20261217-ontdek12"></script>
 <script src="sub-context.js?v=1"></script>
 <script src="context-copy.js?v=1"></script>
-<script src="site.js?v=20261217-gids11"></script>
-<script src="discover.js?v=20261217-gids11"></script>
-<script src="inspiration-tabs.js?v=20261217-gids11"></script>
-<script src="premium-page.js?v=20261217-gids11"></script>
+<script src="site.js?v=20261217-ontdek12"></script>
+<script src="discover.js?v=20261217-ontdek12"></script>
+<script src="inspiration-tabs.js?v=20261217-ontdek12"></script>
+<script src="premium-page.js?v=20261217-ontdek12"></script>
 <script>
     const params = new URLSearchParams(location.search);
     const who = params.get('who') || '';
@@ -140,7 +138,7 @@
     document.getElementById('all-link').href = `Navigatie.html?${new URLSearchParams({who, where, ...(region?{region}:{})}).toString()}`;
 
     renderBlogPreview('blog-preview', `${whoLabel || ''} ${whereLabel || ''}`.trim() || 'Vakantie');
-    renderNewsSocial('news-social');
+
     renderFooter();
     bindCarousel('what-carousel');
 

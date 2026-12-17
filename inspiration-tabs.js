@@ -1038,8 +1038,9 @@
         // combinatorische verfijningen zijn van de huidige context.
         let orderedTabIds;
         if (isDual) {
-            // Niveau 3 — Populair first (discovery-driven)
-            orderedTabIds = ["populair", "reisgezelschap", "bestemmingen", "vakantietype"];
+            // Start met de dimensie die nog ontbreekt.
+            const next=isDualWieWat?"bestemmingen":isDualWatWaar?"reisgezelschap":"vakantietype";
+            orderedTabIds = [next,...["populair","reisgezelschap","bestemmingen","vakantietype"].filter(id=>id!==next)];
         } else if (isSingleWat && contextSub) {
             // Niveau 2 — Wat met sub (bv. Boutique Hotels, Glamping,
             // Kindercampings): zelfde discovery-driven volgorde als
@@ -1059,7 +1060,7 @@
             // Niveau 2 — Wat met sub-refinements (Alle hotels / Alle
             // campings / Alle vakantieparken): Vakantietype eerst zodat
             // de bezoeker direct naar een sub kan verfijnen.
-            orderedTabIds = ["vakantietype", "reisgezelschap", "bestemmingen", "populair"];
+            orderedTabIds = ["reisgezelschap", "bestemmingen", "populair", "vakantietype"];
         } else if (isSingleWie) {
             orderedTabIds = ["vakantietype", "bestemmingen", "populair"];
         } else if (isSingleWaar) {

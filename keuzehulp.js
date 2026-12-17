@@ -592,6 +592,18 @@ function evaluateMatch(acc, answers) {
 //  UI HANDLERS — ONGEWIJZIGD
 // ============================================================
 document.addEventListener('DOMContentLoaded', () => {
+    const preset=new URLSearchParams(location.search);
+    const valid=(n,v,key)=>v&&[...document.querySelectorAll('#step-'+n+' [data-value]')].some(el=>el.dataset.value===v)&&choiceHasSupply(key,v);
+    const orgWhere=preset.get('where'),reg=preset.get('region');
+    const knownRange={bergen:'in-bergen','aan-zee':'aan-zee'};
+    const type=preset.get('what');
+    const province=Object.hasOwn(SITE_DATA.labels.whereNL,orgWhere||'');
+    const country=province||orgWhere==='nederland'?'netherlands':orgWhere||reg;
+    const pairs=[[1,preset.get('who')],[2,type],[4,country],[5,knownRange[reg]]];
+    for(const [number,value] of pairs){
+        const key=getStepKey(number);
+        if(valid(number,value,key))state.answers[key]=[value];
+    }
     updateUI();
     attachEventListeners();
 });

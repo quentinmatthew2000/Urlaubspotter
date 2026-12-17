@@ -823,7 +823,7 @@ function renderHeader(activePage = '') {
     const header = document.querySelector('.site-header .inner');
     if (!header) return;
     header.innerHTML = `
-        <button class="nav-toggle" aria-label="Menu" aria-expanded="false" type="button">
+        <button class="nav-toggle" aria-label="Menu" aria-controls="site-menu" aria-expanded="false" type="button">
             <span></span><span></span><span></span>
         </button>
         <a href="index.html" class="site-logo" aria-label="Urlaubspotter home">
@@ -839,104 +839,34 @@ function renderHeader(activePage = '') {
         </div>
         <div class="site-search" id="site-search" role="search" aria-hidden="true">
             <form class="site-search-form" onsubmit="return submitSiteSearch(event)">
-                <span class="site-search-icon" aria-hidden="true">🔍</span>
+                <span class="site-search-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg></span>
                 <input type="search" id="site-search-input" placeholder="Zoek accommodatie, bestemming, type…" autocomplete="off" aria-label="Zoeken">
                 <button type="button" class="site-search-close" aria-label="Zoekbalk sluiten">×</button>
             </form>
             <div class="site-search-results" id="site-search-results" role="listbox"></div>
         </div>
-        <nav class="site-nav">
-            <a href="Homepagina.html" ${activePage === 'home' ? 'class="active"' : ''}>Home</a>
-            <a href="Keuzehulp.html" ${activePage === 'keuzehulp' ? 'class="active"' : ''}>Keuzehulp</a>
-            <a href="alle-vakanties.html" ${activePage === 'nav' ? 'class="active"' : ''}>Alle vakanties</a>
-            <a href="index.html#thema-hond">Vakantietips</a>
-            <a href="alle-vakanties.html?deal=lastminute" ${activePage === 'lastminute' ? 'class="active"' : ''}>Alle Last Minutes</a>
-            <span class="has-dropdown">
-                <a href="Niveau2-Wat.html" ${activePage === 'wat' ? 'class="active"' : ''}>Vakantietypen</a>
-                <div class="nav-dropdown wide">
-                    <div class="nav-dd-col">
-                        <h5>🏨 Hotels</h5>
-                        <a href="Niveau2-Wat.html?what=hotel">Alle hotels</a>
-                        <a href="Niveau2-Wat.html?what=hotel&sub=boutique">Boutique hotels</a>
-                        <a href="Niveau2-Wat.html?what=hotel&sub=wellness">Wellness hotels</a>
-                        <a href="Niveau2-Wat.html?what=hotel&sub=adult-only">Adult Only hotels</a>
-                        <a href="Niveau2-Wat.html?what=hotel&sub=all-inclusive">All-inclusive hotels</a>
-                        <a href="Niveau2-Wat.html?what=hotel&sub=design">Design hotels</a>
-                        <a href="Niveau2-Wat.html?what=hotel&sub=city">Centrumgelegen hotels</a>
-                        <a href="Niveau2-Wat.html?what=hotel&sub=resort">Resorts</a>
-                    </div>
-                    <div class="nav-dd-col">
-                        <h5>🏕️ Kamperen</h5>
-                        <a href="Niveau2-Wat.html?what=camping">Alle campings</a>
-                        <a href="Niveau2-Wat.html?what=camping&sub=glamping">Glamping</a>
-                        <a href="Niveau2-Wat.html?what=camping&sub=waterpark">Camping met waterpark</a>
-                        <a href="Niveau2-Wat.html?what=camping&sub=natuur">Camping in de natuur</a>
-                        <a href="Niveau2-Wat.html?what=camping&sub=kids">Kindercampings</a>
-                        <a href="Niveau2-Wat.html?what=camping&sub=honden">Hondvriendelijke campings</a>
-                        <a href="Niveau2-Wat.html?what=camping&sub=zee">Campings aan zee</a>
-                    </div>
-                    <div class="nav-dd-col">
-                        <h5>🏡 Vakantieparken</h5>
-                        <a href="Niveau2-Wat.html?what=holiday-park">Alle vakantieparken</a>
-                        <a href="Niveau2-Wat.html?what=holiday-park&sub=zwemparadijs">Met zwemparadijs</a>
-                        <a href="Niveau2-Wat.html?what=holiday-park&sub=attractiepark">Met attractiepark</a>
-                        <a href="Niveau2-Wat.html?what=holiday-park&sub=luxe">Luxe parken</a>
-                        <a href="Niveau2-Wat.html?what=holiday-park&sub=kids">Kindvriendelijk</a>
-                        <a href="Niveau2-Wat.html?what=holiday-park&sub=natuur">In de natuur</a>
-                    </div>
-                    <div class="nav-dd-col">
-                        <h5>🗓️ Andere types</h5>
-                        <a href="Niveau2-Wat.html?what=glamping">Glamping</a>
-                        <a href="Niveau2-Wat.html?what=wellness">Wellness</a>
-                        <a href="Niveau2-Wat.html?what=city-trip">Weekendje weg</a>
-                        <a href="Niveau2-Wat.html?what=sun">Zonvakantie</a>
-                        <a href="Niveau2-Wat.html?what=winter">Wintersport</a>
-                        <a href="Niveau2-Wat.html?what=adventure-trip">Actief / Avontuur</a>
-                    </div>
-                </div>
-            </span>
-            <span class="has-dropdown">
-                <a href="Niveau2-Waar.html" ${activePage === 'waar' ? 'class="active"' : ''}>Bestemmingen</a>
-                <div class="nav-dropdown wide">
-                    <div class="nav-dd-col">
-                        <h5>🌍 Continenten & regio's</h5>
-                        <a href="Niveau2-Waar.html?region=europa">Europa</a>
-                        <a href="Niveau2-Waar.html?region=azie">Azië</a>
-                        <a href="Niveau2-Waar.html?region=afrika">Afrika</a>
-                        <a href="Niveau2-Waar.html?region=scandinavie">Scandinavië</a>
-                        <a href="Niveau2-Waar.html?region=bergen">Bergen</a>
-                        <a href="Niveau2-Waar.html?region=aan-zee">Aan zee</a>
-                    </div>
-                    <div class="nav-dd-col">
-                        <h5>🇳🇱 Nederland</h5>
-                        ${DATA.whereNL().map(([v,l]) => `<a href="Niveau2-Waar.html?where=${v}">${l}</a>`).join('')}
-                    </div>
-                    <div class="nav-dd-col">
-                        <h5>🇪🇺 Europese landen</h5>
-                        ${DATA.whereEU().map(([v,l]) => `<a href="Niveau2-Waar.html?where=${v}">${l}</a>`).join('')}
-                    </div>
-                </div>
-            </span>
-            <span class="has-dropdown">
-                <a href="Niveau2-Wie.html" ${activePage === 'wie' ? 'class="active"' : ''}>Reisgezelschap</a>
-                <div class="nav-dropdown">
-                    <div class="nav-dd-col">
-                        <h5>👨‍👩‍👧 Gezinnen</h5>
-                        <a href="Niveau2-Wie.html?who=families-babies">Gezinnen met baby's</a>
-                        <a href="Niveau2-Wie.html?who=families-kids">Gezinnen met kinderen</a>
-                        <a href="Niveau2-Wie.html?who=families-teens">Gezinnen met tieners</a>
-                    </div>
-                    <div class="nav-dd-col">
-                        <h5>🥂 Volwassenen</h5>
-                        <a href="Niveau2-Wie.html?who=couples">Koppels</a>
-                        <a href="Niveau2-Wie.html?who=friends">Vrienden</a>
-                        <a href="Niveau2-Wie.html?who=seniors">Senioren</a>
-                        <a href="Niveau2-Wie.html?who=solo">Alleen reizend</a>
-                        <a href="Niveau2-Wie.html?who=pets">Met huisdieren</a>
-                    </div>
-                </div>
-            </span>
-            <a href="over-ons.html" ${activePage === 'over' ? 'class="active"' : ''}>Over ons</a>
+        <nav class="site-nav" id="site-menu" aria-label="Hoofdnavigatie">
+          <div class="nav-content">
+            <section class="nav-group nav-group-primary" aria-labelledby="nav-zoeken"><h2 id="nav-zoeken">Vind je vakantie</h2>
+              <a class="nav-item nav-item-primary" href="Keuzehulp.html">${USIcon('spark')}<span><strong>Keuzehulp</strong><small>7 vragen, daarna suggesties die bij je passen</small></span><i aria-hidden="true">→</i></a>
+              <a class="nav-item" href="accommodaties.html">${USIcon('pin')}<span><strong>Alle accommodaties</strong><small>Bekijk en filter alle adressen</small></span><i aria-hidden="true">→</i></a>
+            </section>
+            <section class="nav-group" aria-labelledby="nav-verkennen"><h2 id="nav-verkennen">Verken op je eigen manier</h2>
+              <div class="nav-line-grid">
+                <a class="nav-item" href="Niveau2-Wat.html">${USIcon('park')}<span>Vakantietypes</span><i aria-hidden="true">›</i></a>
+                <a class="nav-item" href="Niveau2-Waar.html">${USIcon('globe')}<span>Bestemmingen</span><i aria-hidden="true">›</i></a>
+                <a class="nav-item" href="Niveau2-Wie.html">${USIcon('people')}<span>Reisgezelschap</span><i aria-hidden="true">›</i></a>
+              </div>
+            </section>
+            <section class="nav-group" aria-labelledby="nav-inspiratie"><h2 id="nav-inspiratie">Inspiratie & redactie</h2>
+              <div class="nav-line-grid">
+                <a class="nav-item" href="index.html#ontdek-meer">${USIcon('spark')}<span>Thema’s</span><i aria-hidden="true">›</i></a>
+                <a class="nav-item" href="blogs.html">${USIcon('book')}<span>Blogs &amp; tips</span><i aria-hidden="true">›</i></a>
+                <a class="nav-item" href="reisverslagen.html">${USIcon('book')}<span>Reisverslagen</span><i aria-hidden="true">›</i></a>
+                <a class="nav-item" href="over-ons.html">${USIcon('people')}<span>Over de redactie</span><i aria-hidden="true">›</i></a>
+              </div>
+            </section>
+          </div>
         </nav>
     `;
     bindMobileNav(header);
@@ -1159,6 +1089,7 @@ function ensureNavDelegate() {
             nav.classList.toggle('open', willOpen);
             toggleHit.classList.toggle('open', willOpen);
             toggleHit.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+            toggleHit.setAttribute('aria-label',willOpen?'Menu sluiten':'Menu');
             // Body scroll-lock: voorkomt page-scroll achter de
             // full-screen drawer. CSS-laag (.site-nav.open) zet
             // het paneel als fixed inset → bottom; deze flag
@@ -1189,19 +1120,18 @@ function ensureNavDelegate() {
             }
             return;
         }
-        // 2. Accordion-submenu header — opent één sub binnen de drawer.
-        const dropdownLink = e.target.closest('.site-nav .has-dropdown > a');
-        if (dropdownLink) {
-            e.preventDefault();
-            const parent = dropdownLink.parentElement;
-            const drawer = parent.closest('.site-nav');
-            if (!drawer) return;
-            drawer.querySelectorAll('.has-dropdown.open').forEach(el => {
-                if (el !== parent) el.classList.remove('open');
-            });
-            parent.classList.toggle('open');
+        const navLink=e.target.closest('.site-nav a[href]');
+        if(navLink && navLink.closest('.site-nav').classList.contains('open')) {
+            document.querySelector('.site-header .nav-toggle')?.click();
         }
     });
+    document.addEventListener('keydown', e=>{
+        if(e.key==='Escape'){
+            const toggle=document.querySelector('.site-header .nav-toggle.open');
+            if(toggle){ e.preventDefault(); toggle.click(); toggle.focus(); }
+        }
+    });
+
 }
 
 // bindMobileNav — wordt aangeroepen vanuit renderHeader(). Bouwt
@@ -1342,10 +1272,19 @@ function submitSiteSearch(e) {
 function renderFooter() {
     const footer = document.querySelector('.site-footer .footer-inner');
     if (!footer) return;
+    if(/(?:Niveau[234]-[^/]+|thema-[a-z-]+)\.html$/i.test(location.pathname) && !document.querySelector('.choice-reminder')) {
+        const q=new URLSearchParams(location.search);
+        const start=new URLSearchParams([...q].filter(([k,v])=>['who','what','where','region'].includes(k)&&/^[a-z0-9-]+$/i.test(v)));
+        const link='Keuzehulp.html'+(start.size?'?'+USCatalog.esc(start.toString()):'');
+        footer.closest('.site-footer')?.insertAdjacentHTML('beforebegin',`<aside class="section choice-reminder" aria-labelledby="choice-reminder-heading"><div class="choice-reminder-card">
+           <span class="choice-reminder-icon">${USIcon('spark')}</span><div><h2 id="choice-reminder-heading">Nog niet gevonden wat je zoekt?</h2>
+           <p>De keuzehulp vergelijkt verblijven op wat jij belangrijk vindt.</p></div><a class="link" href="${link}">Naar de keuzehulp <span aria-hidden="true">→</span></a>
+           </div></aside>`);
+    }
     footer.innerHTML = `
         <div class="footer-col">
             <h4>Urlaubspotter</h4>
-            <p style="font-size:0.9rem; line-height:1.6;">Jouw onafhankelijke gids voor de perfecte vakantie — van camping in Drenthe tot luxe chalet in Oostenrijk.</p>
+            <p>Vakanties zoeken op wie meegaat, wat je wilt doen en waar je naartoe wilt.</p>
         </div>
         <div class="footer-col">
             <h4>Vakantietype</h4>
@@ -1381,10 +1320,9 @@ function renderFooter() {
             <h4>Hulp & info</h4>
             <ul>
                 <li><a href="Keuzehulp.html">Keuzehulp</a></li>
-                <li><a href="#">Over ons</a></li>
-                <li><a href="#">Contact</a></li>
-                <li><a href="#">Veelgestelde vragen</a></li>
-                <li><a href="#">Privacy</a></li>
+                <li><a href="over-ons.html">Over de redactie</a></li>
+                <li><a href="blogs.html">Blogs &amp; tips</a></li>
+                <li><a href="reisverslagen.html">Reisverslagen</a></li>
             </ul>
         </div>
     `;
@@ -1546,6 +1484,7 @@ function bindHomeEditorial() {
     }
     function checkHash() {
         const key=location.hash.slice(1);
+        if(key==='ontdek-meer'){show('themas');return;}
         if(!/^thema-[a-z]+$/.test(key)||!document.getElementById(key))return;
         show('themas');
         requestAnimationFrame(()=>document.getElementById(key)?.scrollIntoView({block:'start'}));

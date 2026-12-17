@@ -2417,3 +2417,88 @@ body.ph-premium-page .ph-hero--results {padding:10px 16px 7px;border-bottom:0}
   .home-editor-note{grid-template-columns:1fr;gap:13px}
   .search-matches .filter-bar{padding-top:3px}
 }
+
+/* Quiet site chrome; navigation grouped around what visitors want to do. */
+.site-header {background:#fff;border-bottom:1px solid #e6ecf1}
+.site-header .inner {display:grid;grid-template-columns:1fr minmax(0,auto) 1fr;gap:6px;min-height:53px;padding:4px clamp(12px,3vw,24px)}
+.site-header .site-logo {grid-column:2;grid-row:1;color:#144c80;font-size:clamp(1.09rem,2.4vw,1.32rem);letter-spacing:-.043em;font-weight:780;line-height:1.04;justify-content:center}
+.site-header .nav-toggle {grid-column:1;grid-row:1;justify-self:start}
+.site-header .site-actions {grid-column:3;grid-row:1;justify-self:end;gap:2px}
+.site-header :is(.nav-toggle,.site-action) {width:42px;height:42px;border-radius:10px;color:#29475f}
+.site-header :is(.nav-toggle,.site-action):focus-visible {outline:2px solid #347ba8;outline-offset:0}
+.site-header .site-action svg {width:20px;height:20px;stroke-width:1.65}
+.site-header .nav-toggle span {width:19px;height:1.75px;background:#29475f}
+.site-header .site-search {grid-column:1/-1;grid-row:2}
+.site-header .site-search-icon svg {display:block;width:17px;height:17px}
+.site-header .site-nav.open {background:#f7f9fb;padding:13px clamp(13px,3vw,24px) max(16px,env(safe-area-inset-bottom,16px));touch-action:pan-y}
+.site-nav .nav-content {width:min(920px,100%);margin:0 auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-content:start;gap:12px}
+.site-nav .nav-group {border:1px solid #dfe7ed;border-radius:15px;background:#fff;padding:10px 12px}
+.site-nav .nav-group-primary {grid-column:1/-1}
+.nav-group h2 {margin:0 0 6px;font-size:.81rem;font-weight:730;color:#385871;line-height:1.3}
+.nav-group .nav-item {min-height:42px;display:grid;grid-template-columns:21px minmax(0,1fr) 12px;gap:8px;align-items:center;text-align:left;text-decoration:none;padding:7px 8px;border-radius:8px;color:#18324a;font-size:.91rem;line-height:1.17}
+.nav-group .nav-item:hover,.nav-group .nav-item:focus-visible {background:#eef4f9;color:#17548b;outline:1px solid #92b2c8}
+.nav-item svg {width:17px;height:17px;color:#376284}
+.nav-item strong {font-weight:690}
+.nav-item small {display:block;font-size:.77rem;margin-top:3px;color:#526677;line-height:1.29}
+.nav-item i {font-size:1.02rem;font-style:normal;color:#3e6e96;justify-self:end}
+.nav-group .nav-item-primary {background:#eaf3fa}
+.nav-group-primary .nav-item:not(.nav-item-primary) {margin-top:4px}
+body.nav-open {touch-action:auto}
+.hp-home .home-editor-note {padding-bottom:13px}
+.hp-home .site-footer {padding-top:22px;padding-bottom:24px}
+.hp-home .footer-inner {gap:19px}
+.hp-home .footer-bottom {margin-top:20px;padding-top:14px}
+
+/* Prefer one compact row of real photographic category links after inspiration. */
+.subtype-guide--camping {padding-top:14px;padding-bottom:9px}
+.subtype-photo-grid {display:grid;grid-auto-flow:column;grid-auto-columns:minmax(136px,1fr);grid-template-columns:none;gap:9px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x proximity;padding:1px 2px 6px;scrollbar-width:thin}
+.subtype-photo-grid a {display:flex;flex-direction:column;overflow:hidden;border:1px solid #dbe5e8;border-radius:12px;background:#fff;color:#1b3c54;text-decoration:none;scroll-snap-align:start}
+.subtype-photo-grid a:hover,.subtype-photo-grid a:focus-visible {border-color:#7299b3;outline:none}
+.subtype-photo-grid a[aria-current] {box-shadow:inset 0 0 0 1px #47334f;border-color:#376888;background:#edf5fa}
+.subtype-photo-grid img,.subtype-cover-placeholder {display:block;width:100%;height:auto;aspect-ratio:1.95;object-fit:cover;background:#eef3ed}
+.subtype-cover-placeholder {display:grid;place-items:center;color:#456c85}
+.subtype-cover-placeholder svg {width:22px;height:22px}
+.subtype-photo-grid .subtype-card-label {display:grid;gap:3px;padding:7px 9px 8px}
+.subtype-photo-grid strong {font-size:.84rem;line-height:1.18}
+.subtype-photo-grid small {font-size:.72rem;color:#4a6575;line-height:1.1}
+.subtype-guide:not(.subtype-guide--camping) .subtype-pills strong {font-weight:620}
+.discover-theme-media {position:relative}
+.scene-badge {position:absolute;left:8px;bottom:7px;background:#172b32e8;color:#fff;padding:3px 6px;border-radius:5px;font-size:.68rem;line-height:1.16}
+.discover-theme-cover figcaption a {color:#fff;text-decoration:underline;text-underline-offset:2px}
+.context-checks {padding-top:23px;padding-bottom:24px}
+.context-check-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.context-check-grid article {display:flex;gap:10px;align-items:flex-start;border:1px solid #e0e8ed;background:#f8fafb;border-radius:13px;padding:12px}
+.context-check-grid article>span {display:grid;place-items:center;flex:0 0 26px;width:26px;height:26px;border-radius:7px;background:#e7f1ee;color:#2d665d}
+.context-check-grid h3 {margin:0 0 4px;font-size:.95rem;line-height:1.2}
+.context-check-grid p {margin:0;font-size:.86rem;color:#3c5265;line-height:1.48}
+.choice-reminder {padding-top:12px;padding-bottom:25px}
+.choice-reminder-card {display:grid;grid-template-columns:34px minmax(0,1fr) auto;align-items:center;gap:12px;border-top:1px solid #e0e6ea;padding:12px 0}
+.choice-reminder-icon {display:grid;place-items:center;width:34px;height:34px;border-radius:8px;color:#296287;background:#ebf3f8}
+.choice-reminder-card h2 {margin:0 0 3px;font-size:1rem;line-height:1.18}
+.choice-reminder-card p {margin:0;font-size:.87rem;line-height:1.38;color:#4a6171}
+.choice-reminder-card a {white-space:nowrap;font-size:.87rem}
+@media(max-width:640px) {
+  .site-header .inner{padding:3px 11px;min-height:49px;gap:1px}
+  .site-header :is(.nav-toggle,.site-action){width:40px;height:40px}
+  .site-header .site-logo{font-size:1.18rem}
+  .site-nav .nav-content{grid-template-columns:1fr;gap:9px}
+  .site-nav .nav-group{border-radius:11px;padding:8px 9px}
+  .site-nav .nav-line-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 3px}
+  .nav-group .nav-item{gap:4px;grid-template-columns:17px minmax(0,1fr) 8px;padding:6px 5px;font-size:.82rem}
+  .nav-group-primary .nav-item{font-size:.92rem;padding:8px;gap:7px}
+  .nav-item svg{width:15px;height:15px}
+  .nav-item i{font-size:.84rem}
+  .hp-home .home-editor-note{padding-bottom:10px}
+  .hp-home .site-footer{padding-top:16px}
+  .hp-home .footer-inner{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+  .hp-home .footer-inner>div:first-child{grid-column:1/-1}
+  .hp-home .footer-col h4{margin-bottom:6px}
+  .hp-home .footer-col ul{gap:4px}
+  .subtype-guide{padding-top:12px}
+  .subtype-photo-grid{grid-auto-columns:minmax(128px,41%);gap:8px}
+  .context-check-grid{grid-template-columns:1fr;gap:7px}
+  .choice-reminder{padding-bottom:14px}
+  .choice-reminder-card{grid-template-columns:30px minmax(0,1fr);gap:7px 9px}
+  .choice-reminder-card a{grid-column:2}
+  .choice-reminder-icon{width:30px;height:30px}
+}
