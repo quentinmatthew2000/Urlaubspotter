@@ -279,7 +279,7 @@
     // SVG-data-URI uit het bestaande gradient|emoji formaat. Iedere
     // story heeft een eigen kleurverloop + iconisch emoji als hero.
     function bgImage(spec) {
-        if (/^parkfotos\/[a-f0-9]{40}\.webp$/.test(spec || '')) return spec;
+        if (/^[a-f0-9]{40}\.webp$/.test(spec || '')) return spec;
         if(typeof spec==='string'&&spec.startsWith('https://cdn.sanity.io/images/ao94wq02/test/'))return spec;
         const m = (spec || '').match(/^gradient:([^,]+),([^|]+)\|(.+)$/);
         if (!m) return '';
