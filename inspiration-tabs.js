@@ -539,6 +539,17 @@
 
     // Iedere item krijgt een emoji-icon links zodat de pills visueel
     // aansluiten op het bestaande "Populaire combinaties" blok.
+    const HOME_PICKS = [
+        {icon:"⛺", title:"Kamperen met kinderen", href:LVL3_WIEWAT("families-kids","camping")},
+        {icon:"🐕", title:"Met je hond naar zee", href:"index.html#thema-hond"},
+        {icon:"💆", title:"Wellness voor twee", href:LVL3_WIEWAT("couples","wellness")},
+        {icon:"🌊", title:"Zwemparken voor tieners", href:LVL3_WIEWAT("families-teens","holiday-park")+"&sub=zwemparadijs"},
+        {icon:"🏙️", title:"Een stadsweekend met vrienden", href:LVL3_WIEWAT("friends","city-trip")},
+        {icon:"🛎️", title:"Een hotel voor senioren", href:LVL3_WIEWAT("seniors","hotel")},
+        {icon:"🐾", title:"Kamperen met je hond", href:LVL3_WIEWAT("pets","camping")},
+        {icon:"🚶", title:"Een hotel voor je soloreis", href:LVL3_WIEWAT("solo","hotel")}
+    ];
+
     const TABS = [
         {
             id: "populair",
@@ -1069,6 +1080,9 @@
         }
 
         let activeTab = orderedTabIds[0];
+        let expanded = false;
+        const compactHome = opts.compactHome === true && !hasAnyContext;
+        const showMore = () => compactHome && activeTab === "populair" && HOME_PICKS.length > 4;
 
         function tabsHTML() {
             return tabsInOrder().map(t => `
@@ -1156,15 +1170,16 @@
                 return tab.items;
             }
 
-            // ---- HOMEPAGE / GEEN CONTEXT ----
+            // De compacte aanbevelingen gelden alleen op de homepage.
+            if (compactHome && activeTab === "populair") return HOME_PICKS;
             return tab.items;
         }
 
         function gridHTML() {
             const items = itemsForCurrentTab();
             // Sublabels worden niet gerenderd — pills tonen alleen titel + icoon.
-            return items.map(it => `
-                <a class="it-item" href="${it.href}">
+            return items.map((it,i) => `
+                <a class="it-item${showMore() && i>=4 ? " it-extra-item" : ""}" href="${it.href}">
                     <span class="it-item-icon" aria-hidden="true">${it.icon || ""}</span>
                     <span class="it-item-title">${escapeHTML(it.title)}</span>
                 </a>
@@ -1173,16 +1188,17 @@
 
         function render() {
             container.innerHTML = `
-                <section class="it-section" aria-label="Inspiratie voor jou">
+                <section class="it-section${compactHome?" it-home-compact":""}" aria-label="Inspiratie voor jou">
                     <h2 class="it-title">Inspiratie voor jou</h2>
                     <div class="it-tabs">
                         <div class="it-tabs-track" role="tablist" data-it-track>
                             ${tabsHTML()}
                         </div>
                     </div>
-                    <div class="it-grid" data-it-grid role="tabpanel" aria-labelledby="${activeTab}">
+                    <div class="it-grid${showMore()&&!expanded?" it-is-collapsed":""}" id="${containerId}-panel" data-it-grid role="tabpanel" aria-label="${escapeHTML(tabsInOrder().find(t=>t.id===activeTab).label)}">
                         ${gridHTML()}
                     </div>
+                    ${compactHome?`<button type="button" class="it-more" data-it-more aria-expanded="false" aria-controls="${containerId}-panel"${showMore()?"":" hidden"}>Meer inspiratie</button>`:""}
                 </section>
             `;
             updateOverflowHint();
@@ -1196,8 +1212,25 @@
             tabs.classList.toggle("has-overflow", overflowing);
         }
 
+        function syncPresentation() {
+            if (!compactHome) return;
+            const grid=container.querySelector("[data-it-grid]");
+            const button=container.querySelector("[data-it-more]");
+            if (grid) grid.classList.toggle("it-is-collapsed",showMore()&&!expanded);
+            if (button) {
+                button.hidden=!showMore();
+                button.setAttribute("aria-expanded",String(expanded));
+                button.textContent=expanded?"Minder inspiratie":"Meer inspiratie";
+            }
+        }
+
         function bindEvents() {
             container.addEventListener("click", (e) => {
+                if (compactHome && e.target.closest("[data-it-more]")) {
+                    expanded=!expanded;
+                    syncPresentation();
+                    return;
+                }
                 const tab = e.target.closest("[data-it-tab]");
                 if (!tab) return;
                 const next = tab.dataset.itTab;
@@ -1210,7 +1243,12 @@
                     b.setAttribute("aria-selected", isActive ? "true" : "false");
                 });
                 const grid = container.querySelector("[data-it-grid]");
-                if (grid) grid.innerHTML = gridHTML();
+                if (grid) {
+                    grid.innerHTML = gridHTML();
+                    const label=tabsInOrder().find(t=>t.id===activeTab)?.label;
+                    if(label)grid.setAttribute("aria-label",label);
+                }
+                syncPresentation();
             });
 
             // Update overflow-hint bij resize zodat de chevron alleen

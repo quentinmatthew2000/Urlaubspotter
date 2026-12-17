@@ -824,9 +824,7 @@ function showResults() {
                     <div class="accommodation-card-location">📍 ${acc.location}</div>
                     ${matchPctHTML}
                     ${explainHTML}
-                    <div class="accommodation-card-tags">
-                        ${acc.tags.map(t => `<span class="tag">${t}</span>`).join('')}
-                    </div>
+                    ${USCatalog.comparison(acc)}
                     <button class="accommodation-card-button" onclick="event.stopPropagation(); goToDetail(${acc.id})">Bekijk accommodatie</button>
                 </div>
             </div>

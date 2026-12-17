@@ -149,7 +149,11 @@ const app = {
         const whatMapped = what ? (whatMap[what] || what) : null;
 
         if(where && DATA.whereNL().some(([v])=>v===where) && !this.labels.where[where]) this.labels.where[where]=DATA.label('where',where);
-        const hasAny = (who && this.labels.who[who]) || (whatMapped && this.labels.what[whatMapped]) || (where && this.labels.where[where]);
+        const sub = params.get('sub') || '';
+        const region = DATA.region(params.get('region')) ? params.get('region') : '';
+        const subLabel = what && sub ? DATA.subLabel(what,sub) : '';
+        this.routeContext = {sub:subLabel ? sub : '',what,region};
+        const hasAny = !!(subLabel || region) || (who && this.labels.who[who]) || (whatMapped && this.labels.what[whatMapped]) || (where && this.labels.where[where]);
         if (hasAny) {
             this.state.activeFilters = { who:[], what:[], where:[], accommodation:[], location:[], budget:[], facilities:[] };
             if (who && this.labels.who[who]) this.state.activeFilters.who.push(who);
@@ -720,9 +724,7 @@ const app = {
                         <p class="accommodation-card-location">${acc.location}</p>
                         <div class="accommodation-card-rating">${USCatalog.badge(acc)}</div>
                         <div class="accommodation-card-price">Bekijk park</div>
-                        <div class="accommodation-card-tags">
-                            ${tagLabels.map(t => `<span class="tag">${t}</span>`).join('')}
-                        </div>
+                        ${USCatalog.comparison(acc)}
                     </div>
                 </div>
             `;
@@ -742,7 +744,7 @@ const app = {
         // (acc.rating/10) + de reviews-rail verderop.
         document.getElementById('detail-title').textContent = acc.name;
         const verified = acc.editorialStatus === 'VERIFIED';
-        const explanation = verified ? 'Persoonlijk bezocht door '+acc.visitedBy : 'Door de redactie geselecteerd, niet persoonlijk bezocht';
+        const explanation = verified ? 'Bezocht door de redactie' : 'Door de redactie geselecteerd, niet persoonlijk bezocht';
         document.getElementById('detail-editorial-label').innerHTML = USCatalog.badge(acc) + ' <span>'+USCatalog.esc(explanation)+'</span>';
         const starsEl = document.getElementById('detail-stars');
         if (starsEl) starsEl.innerHTML = '';
@@ -905,7 +907,7 @@ const app = {
         document.getElementById('ihk-list').innerHTML = `
             <li><span class="ihk-icon">🧑</span><div><strong>Ideaal voor:</strong> ${acc.idealFor || acc.whoKeys.map(k => this.labels.who[k]).filter(Boolean).join(', ')}</div></li>
             <li><span class="ihk-icon">🌳</span><div><strong>Ligging:</strong> ${acc.situated || acc.location}</div></li>
-            <li><span class="ihk-icon">⭐</span><div><strong>Redactielabel:</strong> ${USContent.label(acc)}${acc.visitedBy?' · '+acc.visitedBy:''}</div></li>
+            <li><span class="ihk-icon">⭐</span><div><strong>Redactielabel:</strong> ${USContent.label(acc)}</div></li>
         `;
 
         document.getElementById('detail-location').textContent = '📍 ' + acc.location;
@@ -977,7 +979,7 @@ const app = {
         const typeNames={'tent':'Eigen tent','caravan':'Caravan','mobile-home':'Stacaravan','bungalow':'Vakantiehuis / bungalow','chalet':'Chalet','safari-tent':'Safaritent','villa':'Villa','hotel-kamer':'Hotelkamer','appartement':'Appartement'};
         document.getElementById('rooms-list').innerHTML=acc.accommodationTypes.map(k=>typeNames[k]).filter(Boolean)
             .map(n=>`<div class="room-item"><div class="room-body"><div class="room-name">${n}</div><p>Bekijk het actuele aanbod bij het park.</p></div></div>`).join('');
-        document.getElementById('rating-frame').textContent=USContent.label(acc)+(acc.visitedBy?' · '+acc.visitedBy:'');
+        document.getElementById('rating-frame').textContent=USContent.label(acc);
         document.getElementById('climate-months').textContent='Er zijn nog geen gecontroleerde klimaatcijfers toegevoegd.';
         document.getElementById('hotspot-map').hidden=true;
         const legend=document.querySelector('.hotspot-legend'); if(legend)legend.hidden=true;
@@ -1088,6 +1090,7 @@ const app = {
     },
 
     clearFilters() {
+        this.routeContext = null;
         Object.keys(this.state.activeFilters).forEach(k => this.state.activeFilters[k] = []);
         if (this.state.currentPage === 'listing') this.renderListing();
         else if (this.state.currentPage === 'combination') this.renderCombinationFilters();
@@ -1097,7 +1100,13 @@ const app = {
 
     getFilteredAccommodations() {
         const f = this.state.activeFilters;
+        const context=this.routeContext;
+        const activeSub=context?.sub && f.what.includes(context.what) ? context.sub : '';
+        const routeIds=(activeSub||context?.region)
+            ? new Set(DATA.filterWithSub({what:activeSub?context.what:'',sub:activeSub,region:context.region}).map(a=>a.id))
+            : null;
         return this.accommodations.filter(acc => {
+            if (routeIds&&!routeIds.has(acc.id)) return false;
             if (f.who.length && !f.who.some(v => acc.whoKeys.includes(v))) return false;
             if (f.what.length && !f.what.some(v => acc.whatKeys.includes(v))) return false;
             if (f.where.length && !f.where.includes(acc.whereKey) && !f.where.includes(acc.whereProvince)) return false;

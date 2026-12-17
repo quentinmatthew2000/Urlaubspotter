@@ -98,7 +98,7 @@
                     </div>
                 `;
             } else {
-                listingEl.innerHTML = list.slice(0, 8).map(a => {
+                listingEl.innerHTML = [...list].sort((a,b) => Number(!!b.photo)-Number(!!a.photo)).slice(0, 8).map(a => {
                     const slug = slugifyName(a.name);
                     const grad = (typeof gradientFor === 'function')
                         ? gradientFor(a)
@@ -112,9 +112,7 @@
                             <div class="listing-card-body">
                                 <h3>${a.name}</h3>
                                 <p class="listing-card-loc">📍 ${a.location}</p>
-                                <div class="listing-card-tags">
-                                    ${a.tags.map(t => `<span class="tag">${t}</span>`).join('')}
-                                </div>
+                                ${USCatalog.comparison(a)}
                                 <div class="listing-card-foot">
                                     <span class="listing-card-rating">${USCatalog.badge(a)}</span><span class="listing-card-price">Bekijk park</span>
                                 </div>

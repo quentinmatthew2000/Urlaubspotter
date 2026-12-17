@@ -7,7 +7,7 @@
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="0">
     <title>Wie + Wat + Waar · Urlaubspotter</title>
-    <link rel="stylesheet" href="site.css?v=20261217-fotos3">
+    <link rel="stylesheet" href="site.css?v=20261217-keuzes5">
     <style>
         /* Niveau 4 — filter-bar (count + sort) en sub-styling.
            Mobile-first: stacked layout op smalle viewports zodat
@@ -164,23 +164,24 @@
 
 <footer class="site-footer"><div class="footer-inner"></div><div class="footer-bottom"></div></footer>
 
-<script src="site-data.js?v=20261217-fotos3"></script>
+<script src="site-data.js?v=20261217-inspiratie6"></script>
 <script src="sub-context.js?v=1"></script>
 <script src="context-copy.js?v=1"></script>
-<script src="site.js?v=20261217-fotos3"></script>
+<script src="site.js?v=20261217-keuzes5"></script>
 <script>
     const params = new URLSearchParams(location.search);
     const who = params.get('who') || '';
     const what = params.get('what') || '';
     const where = params.get('where') || '';
     const sub = params.get('sub') || '';
+    const region = DATA.region(params.get('region')) ? params.get('region') : '';
 
     renderHeader('');
     renderSearchbar('top-searchbar', { compact: true, preset: { who, what, where } });
 
     const whoLabel = who ? DATA.label('who', who) : '';
     const whatLabel = what ? DATA.label('what', what) : '';
-    const whereLabel = where ? DATA.label('where', where) : '';
+    const whereLabel = where ? DATA.label('where', where) : DATA.regionDisplayName(region);
     // safeSubLabel (fallback uit sub-context.js) zodat stale site-
     // data.js niet de sub-as-primary breekt.
     const subLabel = (what && sub) ? window.safeSubLabel(what, sub) : '';
@@ -223,12 +224,12 @@
     if (where)      activeChips.push(`<span class="chip chip--active">${DATA.icon(where)} ${whereLabel}</span>`);
     document.getElementById('active-filters').innerHTML = activeChips.join('');
 
-    document.getElementById('to-nav').href = `Navigatie.html?${new URLSearchParams({who, what, where}).toString()}`;
+    document.getElementById('to-nav').href = `Navigatie.html?${new URLSearchParams({who, what, where, ...(sub ? {sub} : {}), ...(region ? {region} : {})}).toString()}`;
 
     // Filter + sorteer — sub blijft staan zodat een triple-context
     // pagina als "Wellness Hotels voor koppels in Italië" alleen
     // matches toont die het sub-niveau respecteren.
-    let matches = DATA.filterWithSub({ who, what, where, sub });
+    let matches = DATA.filterWithSub({ who, what, where, sub, region });
 
     function sortListing() {
         const mode = document.getElementById('sort').value;

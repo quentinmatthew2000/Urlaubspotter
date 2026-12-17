@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Accommodaties · Urlaubspotter</title>
-    <link rel="stylesheet" href="site.css?v=20261217-fotos3">
+    <link rel="stylesheet" href="site.css?v=20261217-keuzes5">
     <link rel="stylesheet" href="search-navigation.css?v=11">
     <style>
         /* Niveau 4 — alle filters actief. Sidebar + resultaten, met
@@ -215,8 +215,8 @@
     <div class="footer-bottom"></div>
 </footer>
 
-<script src="site-data.js?v=20261217-fotos3"></script>
-<script src="site.js?v=20261217-fotos3"></script>
+<script src="site-data.js?v=20261217-inspiratie6"></script>
+<script src="site.js?v=20261217-keuzes5"></script>
 <script src="search-navigation.js?v=9"></script>
 <script>
     renderHeader('nav');
@@ -291,9 +291,7 @@
                     <div class="listing-card-body">
                         <h3>${a.name}</h3>
                         <p class="listing-card-loc">📍 ${a.location}</p>
-                        <div class="listing-card-tags">
-                            ${a.tags.map(t => `<span class="tag">${t}</span>`).join('')}
-                        </div>
+                        ${USCatalog.comparison(a)}
                         <div class="listing-card-foot">
                             <span class="listing-card-rating">${USCatalog.badge(a)}</span><span class="listing-card-price">Bekijk park</span>
                         </div>

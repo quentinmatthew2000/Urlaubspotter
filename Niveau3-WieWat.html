@@ -7,8 +7,8 @@
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="0">
     <title>Wie + Wat · Urlaubspotter</title>
-    <link rel="stylesheet" href="site.css?v=20261217-fotos3">
-    <link rel="stylesheet" href="inspiration-tabs.css?v=7">
+    <link rel="stylesheet" href="site.css?v=20261217-keuzes5">
+    <link rel="stylesheet" href="inspiration-tabs.css?v=20261217-inspiratie6">
     <!-- Premium category hero — applyPremiumPage() overlay'd op deze
          pagina via premium-page.js. Themes adapteren zich aan {who,
          what, sub} context. Hero verbergt de vanilla breadcrumb +
@@ -155,11 +155,11 @@
     <div class="footer-bottom"></div>
 </footer>
 
-<script src="site-data.js?v=20261217-fotos3"></script>
+<script src="site-data.js?v=20261217-inspiratie6"></script>
 <script src="sub-context.js?v=1"></script>
 <script src="context-copy.js?v=1"></script>
-<script src="site.js?v=20261217-fotos3"></script>
-<script src="inspiration-tabs.js?v=21"></script>
+<script src="site.js?v=20261217-keuzes5"></script>
+<script src="inspiration-tabs.js?v=20261217-inspiratie6"></script>
 <script src="premium-page.js?v=3"></script>
 <script>
     const params = new URLSearchParams(location.search);
@@ -250,7 +250,7 @@
     const filtered = DATA.filterWithSub({ who, what, sub });
     renderListingPreview('listing', filtered, { limit: 9 });
     document.getElementById('listing-title').textContent = `${filtered.length} geschikte accommodaties`;
-    document.getElementById('all-link').href = `Navigatie.html?${new URLSearchParams({who, what}).toString()}`;
+    document.getElementById('all-link').href = `Navigatie.html?${new URLSearchParams({who, what, ...(sub ? {sub} : {})}).toString()}`;
 
     renderBlogPreview('blog-preview', `${whoLabel || ''} ${whatLabel || ''}`.trim() || 'Vakantie');
     renderKeuzehulpCTA('keuzehulp-block');

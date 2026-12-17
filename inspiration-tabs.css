@@ -226,3 +226,19 @@
     .it-item-title { font-size: 0.95rem; }
 }
 .it-item:hover .it-item-title { color: var(--primary, #0070f3); }
+
+/* Compacte mobiele instap, uitsluitend zonder filtercontext. */
+.it-more {border:1px solid var(--border,#dbe4ed);border-radius:24px;padding:8px 15px;min-height:44px;background:white;color:var(--primary,#2366bd);font:inherit;font-size:.86rem;font-weight:700;cursor:pointer;margin:0 auto}
+.it-more[hidden] {display:none!important}
+.it-home-compact .it-more {display:none}
+.it-home-compact .it-tab:focus-visible,.it-home-compact .it-more:focus-visible {outline:2px solid var(--primary,#2366bd);outline-offset:2px}
+@media (max-width:639px) {
+    .it-home-compact .it-tabs {border:0;margin-bottom:12px}
+    .it-home-compact .it-tabs::after {display:none}
+    .it-home-compact .it-tabs-track {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;overflow:visible}
+    .it-home-compact .it-tab {min-height:44px;padding:8px 3px;border:1px solid var(--border,#dbe4ed);border-radius:9px;white-space:normal;font-size:.82rem}
+    .it-home-compact .it-tab.active {color:var(--primary,#2366bd);background:#edf4fd;border-color:#aec9eb}
+    .it-home-compact .it-tab.active::after {display:none}
+    .it-home-compact .it-grid.it-is-collapsed .it-extra-item {display:none}
+    .it-home-compact .it-more:not([hidden]) {display:block}
+}

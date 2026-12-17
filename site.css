@@ -2280,3 +2280,25 @@ button.inspiration-tab[aria-selected="true"] {
 .detail-slider[hidden],.detail-slider [hidden],.gallery-thumbnails[hidden] {display:none!important}
 .card-img-fallback img {width:100%;height:100%;object-fit:cover}
 .sticky-cta a.btn-primary {display:inline-flex;align-items:center;justify-content:center;text-align:center;text-decoration:none}
+
+/* Foto’s krijgen de hoofdrol binnen de bestaande kaart en carrousel. */
+.listing-card-img:has(> img) > .listing-card-emoji {display:none}
+.listing-card-img:has(> img) > img {object-position:center 47%}
+.listing-card-img:has(> img)::after {background:linear-gradient(180deg,rgba(16,28,44,.12),transparent 42%)}
+.listing-card-img:has(> img) > .listing-card-badge {box-shadow:0 2px 8px #11243b20}
+.listing-card-img:not(:has(> img)) {aspect-ratio:auto;min-height:58px;background:#edf3f9!important;color:#28527d;font-size:1.15rem;justify-content:flex-end;padding:0 14px}
+.listing-card-img:not(:has(> img)) > .listing-card-emoji {position:static;width:auto;height:auto;background:none;border:0;box-shadow:none;font-size:1.2rem}
+.listing-card-img:not(:has(> img))::after {display:none}
+
+/* Consistent comparison inside the existing cards. */
+.stay-compare {display:grid;gap:6px;margin:6px 0 12px;color:#465367;font-size:.81rem;line-height:1.35}
+.stay-compare > div {display:grid;gap:1px}
+.stay-compare dt {font-weight:750;color:#202e40}
+.stay-compare dd {margin:0}
+.stay-compare > div:last-child {padding:.4rem .55rem;background:#edf3f9;border-radius:8px}
+.kh-hero-actions {display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.kh-browse-link {font-weight:650;font-size:.9rem;color:var(--primary);padding:4px 0;text-underline-offset:.2em}
+.theme-offer-card .offer-img {overflow:hidden;position:relative;background:#edf3f9}
+.theme-offer-card .offer-img img {width:100%;height:100%;object-fit:cover;display:block}
+.theme-offer-card .offer-body p span {font-weight:400;color:#526174;font-size:.86em}
+@media (max-width:760px){.kh-hero-actions{justify-content:center;gap:8px}.kh-browse-link{text-align:center}.theme-offer-card .offer-body p{margin-block:0}}

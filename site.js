@@ -346,7 +346,7 @@ const _MATCH_CHECK_SVG = '<svg class="match-check-icon" viewBox="0 0 16 16" fill
 function renderListingPreview(containerId, accommodations, { limit = 6 } = {}) {
     const el = document.getElementById(containerId);
     if (!el) return;
-    const list = accommodations.slice(0, limit);
+    const list = [...accommodations].sort((a,b) => Number(!!b.photo)-Number(!!a.photo)).slice(0, limit);
     if (list.length === 0) {
         el.innerHTML = `<div class="listing-empty">Geen accommodaties gevonden — <a href="Navigatie.html">bekijk alle</a></div>`;
         return;
@@ -363,9 +363,7 @@ function renderListingPreview(containerId, accommodations, { limit = 6 } = {}) {
             <div class="listing-card-body">
                 <h3>${a.name}</h3>
                 <p class="listing-card-loc">📍 ${a.location}</p>
-                <ul class="listing-card-matches" aria-label="Waarom dit past">
-                    ${signals.map(s => `<li class="listing-card-match-row">${_MATCH_CHECK_SVG}<span>${s}</span></li>`).join('')}
-                </ul>
+                ${USCatalog.comparison(a)}
                 <div class="listing-card-foot">
                     <span class="listing-card-rating">${USCatalog.badge(a)}</span><span class="listing-card-price">Bekijk park</span>
                 </div>
@@ -808,7 +806,7 @@ function renderHeader(activePage = '') {
             <a href="Homepagina.html" ${activePage === 'home' ? 'class="active"' : ''}>Home</a>
             <a href="Keuzehulp.html" ${activePage === 'keuzehulp' ? 'class="active"' : ''}>Keuzehulp</a>
             <a href="alle-vakanties.html" ${activePage === 'nav' ? 'class="active"' : ''}>Alle vakanties</a>
-            <a href="alle-vakanties.html?deal=aanbieding" ${activePage === 'deals' ? 'class="active"' : ''}>Alle aanbiedingen</a>
+            <a href="index.html#thema-hond">Vakantietips</a>
             <a href="alle-vakanties.html?deal=lastminute" ${activePage === 'lastminute' ? 'class="active"' : ''}>Alle Last Minutes</a>
             <span class="has-dropdown">
                 <a href="Niveau2-Wat.html" ${activePage === 'wat' ? 'class="active"' : ''}>Vakantietypen</a>
@@ -1499,8 +1497,8 @@ function renderKeuzehulpHero(containerId) {
                 <h2 class="kh-hero-title">Vind de vakantie die bij je past.</h2>
                 <p class="kh-hero-lead">Beantwoord zeven korte vragen en wij stellen een persoonlijke lijst samen — accommodaties, bestemmingen en tips, op maat van jouw reisstijl.</p>
                 <div class="kh-hero-actions">
-                    <a class="btn btn-primary kh-hero-cta" href="Keuzehulp.html">Start de keuzehulp</a>
-                    <span class="kh-hero-note">Onder de 60 seconden · Geen account nodig</span>
+                    <a class="btn btn-primary kh-hero-cta" href="Keuzehulp.html">Vind mijn vakantie</a>
+                    <a class="kh-browse-link" href="accommodaties.html">Bekijk alle accommodaties</a>
                 </div>
             </div>
         </section>
@@ -1517,20 +1515,23 @@ function renderRealStories(id) {
       <a class="link" href="reisverslag-detail.html?id=${a.id}">Lees het verslag →</a></div>
       </article>`).join('');
 }
-function renderVerifiedOffers() {
-    const parks=SITE_DATA.accommodations;
-    document.querySelectorAll('.offer-grid').forEach((grid,i)=>{
-      const section=grid.closest('section');
-      const heading=section?.querySelector('.offer-head h2');
-      if(heading)heading.textContent=i===0?'Aanbiedingen bij de aanbieders':'Last minutes bij de aanbieders';
-      const link=section?.querySelector('.section-head > a');
-      if(link){link.href='alle-vakanties.html';link.textContent='Bekijk alle accommodaties →';}
-      grid.querySelectorAll('.offer-card').forEach((card,j)=>{
-        const park=parks[i*5+j];
-        if(!park) {card.hidden=true;return;}
-        card.href=park.url;
-        card.querySelector('.offer-badge').textContent='Bij de aanbieder';
-        card.querySelector('.offer-body p').textContent=park.name+' · Bekijk actuele prijzen en beschikbaarheid';
-      });
-    });
+function renderThemedCollections() {
+    const collections = [
+       {id:'thema-hond', blog:'hond-aan-zee-kiezen', text:'Gids: met je hond naar zee', picks:a=>a.rawFacilities.includes('aan-zee')&&a.petAccommodationTypes.length, good:'Hond welkom in geselecteerde verblijven'},
+       {id:'thema-regen', blog:'kamperen-met-kinderen-regenplan', text:'Gids: kamperen met een regenplan', picks:a=>a.rawStayTypes.includes('camping')&&a.rawFacilities.includes('binnenzwembad'), good:'Kamperen met een binnenzwembad'}
+    ];
+    for (const t of collections) {
+       const section=document.getElementById(t.id);
+       if(!section)continue;
+       const guide=SITE_DATA.blogs.find(b=>b.slug===t.blog);
+       const link=section.querySelector('.section-head > a');
+       if(guide)link.href='blog-detail.html?id='+guide.id;
+       link.textContent=guide?t.text+' →':'Alle blogs →';
+       const grid=section.querySelector('.offer-grid');
+       grid.innerHTML=SITE_DATA.accommodations.filter(a=>a.photo&&t.picks(a)).slice(0,5).map(a=>`
+           <a class="offer-card theme-offer-card" href="${USCatalog.detail(a)}">
+             <div class="offer-img">${USCatalog.photo(a)}</div>
+             <div class="offer-body"><p><strong>${a.name}</strong><br><span>${t.good}</span></p><span class="offer-arrow" aria-hidden="true">›</span></div>
+           </a>`).join('');
+    }
 }
