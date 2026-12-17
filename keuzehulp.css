@@ -665,13 +665,10 @@ body {
 
 .kh-main { display:block;padding:24px 16px 49px; }
 .kh-shell { width:100%;max-width:1100px;margin:auto; }
-.kh-intro { display:grid;grid-template-columns:1.55fr 1fr;border:1px solid #dce5ed;border-radius:20px;overflow:hidden;background:#eaf1f5;margin-bottom:20px; }
+.kh-intro { border:1px solid #cfdee9;border-radius:20px;background:linear-gradient(115deg,#e7f2f7,#f3f6f7);margin-bottom:20px; }
 .kh-intro>div { align-self:center;padding:clamp(17px,4vw,36px); }
 .kh-intro h1 { font-family:inherit;font-size:clamp(1.7rem,4vw,3rem);line-height:1.08;letter-spacing:-.03em;color:#142f48;margin:8px 0 9px; }
 .kh-intro p { margin:0;color:#365067;line-height:1.5;max-width:46ch; }
-.kh-intro figure { position:relative;margin:0;min-height:180px; }
-.kh-intro figure img { position:absolute;inset:0;width:100%;height:100%;object-fit:cover; }
-.kh-intro figcaption { position:absolute;bottom:0;right:0;color:#fff;background:#152838e8;padding:5px 8px;font-size:.7rem; }
 .kh-main .app { max-width:none;min-height:0; }
 .kh-main .container { padding:clamp(17px,4vw,36px);overflow:visible; }
 .kh-main .options-grid { grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); }
@@ -691,12 +688,11 @@ body {
 .kh-guide-grid { display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;list-style:none;padding:0; }
 .kh-guide-grid li { background:#fff;border:1px solid #dce5ed;border-radius:13px;padding:14px; }
 .kh-guide-grid p { margin:5px 0 0;font-size:.88rem; }
-.kh-result-fallback { display:grid;place-items:center;width:100%;height:100%;font-size:.86rem;color:#354b64; }
 @media(max-width:640px) {
   .kh-main {padding:12px 12px 30px}
-  .kh-intro {grid-template-columns:1fr .40fr;border-radius:15px;margin-bottom:13px}
-  .kh-intro figure{min-height:0}.kh-intro h1{font-size:clamp(1.38rem,6vw,1.8rem)}
-  .kh-intro p{font-size:.85rem}.kh-intro figcaption{font-size:.62rem}
+  .kh-intro {border-radius:15px;margin-bottom:13px}
+  .kh-intro h1{font-size:clamp(1.38rem,6vw,1.8rem)}
+  .kh-intro p{font-size:.85rem}
   .kh-main .options-grid {grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
   .kh-main .option-card{min-height:61px;padding:7px;gap:6px}
   .kh-main .option-card.selected{padding-right:20px}
@@ -707,3 +703,5 @@ body {
 .kh-main .option-card:has(.card-description){display:grid;grid-template-columns:29px 1fr;gap:2px 8px;align-content:center}
 .kh-main .option-card:has(.card-description) .card-icon{grid-row:span 2}
 .kh-main .option-card .card-description{display:block;color:#4e6476;font-size:.75rem;line-height:1.2;margin:0}
+
+.kh-facility-note{font-size:.83rem;color:#35546d;margin:8px 0;line-height:1.45}

@@ -628,41 +628,72 @@
 
     function renderSubtypeStrip(ctx, level) {
         const types=SITE_DATA.labels.subLabels[ctx.what];
-        if(level<2 || !types || !window.USCategoryRoute || document.querySelector('.subtype-guide'))return;
+        if(level<2 || (level===4&&!types) || !window.USCategoryRoute || document.querySelector('.subtype-guide'))return false;
         const results=(document.getElementById('listing')||document.getElementById('matches-listing'))?.closest('section');
         const after=level===4 ? results : (document.getElementById('inspiration-tabs')||document.querySelector('.ph-hero'));
-        if(!after)return;
+        if(!after)return false;
         const base={...ctx,sub:null};
-        const name={hotel:'Welk hotel past bij je?',camping:'Campingtypes','holiday-park':'Ontdek de soorten vakantieparken'}[ctx.what];
+        const secondary=!!ctx.what&&!types;
+        const name=(level===4
+            ? {hotel:'Welk hotel past bij je?',camping:'Campingtypes','holiday-park':'Ontdek de soorten vakantieparken'}
+            : {hotel:'Welk hotel past bij je?',camping:'Welk type camping past bij je?','holiday-park':'Welk vakantiepark past bij je?'})[ctx.what]||(secondary?'Verfijn je selectie':'Welk type verblijf past bij je?');
         const esc=USCatalog.esc;
         const shortLabels={
             camping:{'':'Alle campings',waterpark:'Met aquapark',honden:'Met de hond',zee:'Aan zee',kids:'Kindercampings'},
             hotel:{'':'Alle hotels',boutique:'Boutiquehotels',wellness:'Wellnesshotels',design:'Designhotels',city:'Hotels in het centrum',resort:'Resorts'},
             'holiday-park':{'':'Alle vakantieparken',zwemparadijs:'Met zwemparadijs',kids:'Voor gezinnen'}
         }[ctx.what]||{};
-        const stores=[[null,'Alles'],...Object.entries(types)].map(([sub,label])=>{
-            const rows=DATA.filterWithSub({...base,sub,exactSub:true});
+        let entries;
+        if(types) {
+            entries=[[null,'Alles'],...Object.entries(types)].map(([sub,label])=>({q:{...base,sub},label:shortLabels[sub||'']||label,current:(ctx.sub||null)===sub}));
+        } else if(secondary) {
+            // Keep the secondary type; add only genuinely narrower choices
+            // from available inventory without switching WHO/WHAT/WHERE.
+            const q={...base,sub:ctx.sub};
+            entries=[{q,label:DATA.label('what',ctx.what),current:true}];
+            if(!ctx.where&&!ctx.region) {
+                for(const [where,label] of [...DATA.whereNL(),...DATA.countries()]) {
+                    entries.push({q:{...q,where},label});
+                }
+            } else if(!ctx.who) {
+                for(const [who,label] of DATA.who()) entries.push({q:{...q,who},label});
+            }
+        } else {
+            // A WHO/WHERE page offers the three parent types in that context.
+            entries=[['hotel','Resorts & hotels'],['camping','Campings'],['holiday-park','Vakantieparken']]
+                .map(([what,label])=>({q:{...base,what},label}));
+        }
+        let stores=entries.map(entry=>{
+            const rows=DATA.filterWithSub({...entry.q,exactSub:true});
             const photos=rows.filter(a=>a.photo);
-            return {sub,label,photos,count:rows.length};
+            return {...entry,photos,count:rows.length,resultKey:rows.map(a=>a.id).sort().join(',')};
         });
-        if(!stores[0].count)return;
+        if((types||secondary)&&!stores[0].count)return false;
+        if(secondary) {
+            const [current,...alternatives]=stores;
+            const seen=new Set([current.resultKey]);
+            stores=[current,...alternatives.filter(a=>{
+                if(!a.count||seen.has(a.resultKey))return false;
+                seen.add(a.resultKey);
+                return true;
+            }).sort((a,b)=>b.count-a.count).slice(0,7)];
+        }
         const used=new Set();
-        for(const entry of [...stores].sort((a,b)=>(a.sub?a.photos.length:999)-(b.sub?b.photos.length:999))){
+        for(const entry of [...stores].sort((a,b)=>(types&&!a.q.sub?999:a.photos.length)-(types&&!b.q.sub?999:b.photos.length))){
             entry.cover=entry.photos.find(a=>!used.has(a.photo))||entry.photos[0];
             if(entry.cover)used.add(entry.cover.photo);
         }
-        const card=({sub,label,cover,count},empty=false)=>{
-           const active=(ctx.sub||null)===sub;
-           const title = esc(shortLabels[sub||'']||label);
-           const coverHTML=empty?'':cover?`<img alt="" src="${cover.photo}" loading="lazy" decoding="async" width="300" height="180">`
-               :`<div class="subtype-cover-placeholder" aria-hidden="true">${window.USIcon?.(sub||ctx.what)||''}</div>`;
-           return `<a href="${esc(window.USCategoryRoute({...base,sub}))}"${active?' aria-current="page"':''}${empty?' class="type-empty"':''}>${coverHTML}<span class="subtype-card-label"><strong>${title}</strong>${empty?'':`<small>${count} ${count===1?'adres':'adressen'}</small>`}</span></a>`;
+        const card=({q,label,cover,count,current},empty=false)=>{
+           const coverHTML=empty?'':cover?`<img alt="" src="${esc(cover.photo)}" loading="lazy" decoding="async" width="300" height="180">`
+               :`<div class="subtype-cover-placeholder" aria-hidden="true">${window.USIcon?.(q.sub||q.what)||''}</div>`;
+           return `<a href="${esc(window.USCategoryRoute(q))}"${current?' aria-current="page"':''}${empty?' class="type-empty"':''}>${coverHTML}<span class="subtype-card-label"><strong>${esc(label)}</strong>${empty?'':`<small>${count} ${count===1?'adres':'adressen'}</small>`}</span></a>`;
         };
-        const backed=stores.filter(x=>!x.sub||ctx.sub===x.sub||x.count);
-        const waiting=stores.filter(r=>!backed.includes(r));
-        if(backed.length<2&&!waiting.length)return;
-        after.insertAdjacentHTML('afterend',`<nav class="section subtype-guide subtype-guide--visual subtype-guide--${esc(ctx.what)}" aria-label="${name}"><h2>${name}</h2><div class="subtype-photo-grid">${backed.map(r=>card(r)).join('')}</div>
+        const backed=stores.filter(x=>x.count||(types&&(!x.q.sub||ctx.sub===x.q.sub)));
+        const waiting=types?stores.filter(r=>!backed.includes(r)):[];
+        if(!backed.length)return false;
+        after.insertAdjacentHTML('afterend',`<nav class="section subtype-guide subtype-guide--visual subtype-guide--${esc(ctx.what||'categories')}" aria-label="${name}"><h2>${name}</h2><div class="subtype-photo-grid">${backed.map(r=>card(r)).join('')}</div>
            ${waiting.length?`<details class="subtype-waiting"><summary>Bekijk andere types</summary><p>Voor deze types hebben we nog geen adressen binnen je selectie.</p><div class="subtype-pills">${waiting.map(r=>card(r,true)).join('')}</div></details>`:''}</nav>`);
+        return true;
     }
 
     function practicalGuide(ctx, level, tips, stories) {
@@ -774,7 +805,6 @@
 
         arrangeCategoryPage(level,document.getElementById('inspiration-tabs'));
         renderSubtypeStrip(ctx,level);
-        if(level===2||level===3) window.USDiscover?.contextThemes(ctx,{aboveResults:level===2});
         const tips=tipsForContext(ctx,4);
         const stories=storiesForContext(ctx,5);
 

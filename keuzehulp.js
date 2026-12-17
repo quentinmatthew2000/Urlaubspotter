@@ -149,51 +149,49 @@ const TAG_INTENTS = {
 //  gewogen score; matched een rule → score 0 → niet in
 //  resultaten.
 // ============================================================
-function hardConflict(answers, acc) {
-    const hasFamilyWithKids = answers.reisgezelschap.some(v =>
-        v === 'families-babies' || v === 'families-kids' || v === 'families-teens');
-    const wantsAdultOnly = answers.reisgezelschap.includes('couples')
-                        && answers.vakantietype.includes('adult-only-trip');
+const PRIMARY_TYPES = ['hotel', 'camping', 'holiday-park'];
+const hasType = (p, type) => p.what?.includes(type) || p.type === type ||
+    (type === 'camping' && (p.what?.includes('glamping') || p.type === 'glamping')) ||
+    (type === 'holiday-park' && p.type === 'bungalow-park');
 
-    // 1. Adult-only resort + gezin-met-kinderen → niet samen
+function holidayFit(p, option) {
+    if (PRIMARY_TYPES.includes(option)) return hasType(p, option) ? 1 : 0;
+    if (option === 'adult-only-trip') return p.audience.adultOnly ? 1 : 0;
+    if (p.what?.includes(option) || (option === 'ontspanning-vakantie' &&
+        (p.what?.includes('wellness') || p.rawFacilities?.some(v => ['spa','sauna'].includes(v))))) return 1;
+    const intents = TAG_INTENTS[option] || [];
+    return intersection(intents, p.themes).length / Math.max(1, intents.length);
+}
+
+function facilityFits(p, option) {
+    return p.facilities.includes(option) || (option === 'relax' &&
+        p.rawFacilities?.some(v => ['spa','sauna'].includes(v)));
+}
+
+function hardConflict(answers, acc) {
+    // Meerdere antwoorden zijn alternatieven binnen een vraag.
+    // Kinderen/huisdieren blijven praktische randvoorwaarden.
+    const groups = answers.reisgezelschap;
+    const hasFamilyWithKids = groups.some(v => v.startsWith('families-'));
     if (hasFamilyWithKids && acc.audience.adultOnly) {
         return { conflict: true, reason: 'Adult-only — niet geschikt voor kinderen' };
     }
-    // 2. Adult-only-trip gekozen + acco is niet adult-friendly (heeft kids-fun overlay)
-    if (answers.vakantietype.includes('adult-only-trip') &&
-        acc.audience.kidFriendly && !acc.audience.adultOnly) {
-        return { conflict: true, reason: 'Gericht op gezinnen — niet adult-only' };
+    const destinations = answers.bestemming;
+    if (destinations.length && !destinations.some(v => v === acc.country || v === CONTINENT_OF[acc.country])) {
+        return { conflict: true, reason: 'Buiten de gekozen bestemming' };
     }
-    // Een gekozen land of regio wordt nooit stilletjes vervangen.
-    const realDestinations = answers.bestemming.filter(v=>v && v!=='geen-voorkeur');
-    if(realDestinations.length && !realDestinations.some(v=>v===acc.country || v===CONTINENT_OF[acc.country])){
-        return { conflict:true, reason:'Buiten de gekozen bestemming' };
-    }
-    // 3. Verblijfstype is HARD: gekozen type moet aanwezig zijn op acco
-    const wantedAccoTypes = answers.verblijfstype.filter(v => v && v !== 'geen-voorkeur');
-    if (wantedAccoTypes.length > 0) {
-        const available = answers.reisgezelschap.includes('pets') ? (acc.petAccommodationTypes||[]) : acc.accommodationTypes;
-        const has = wantedAccoTypes.some(t => available.includes(t));
-        if (!has) {
-            return { conflict: true, reason: 'Geen passend verblijfstype beschikbaar' };
-        }
-    }
-    // 4. Vakantietype-TYPE keuze (Hotels/Campings/Vakantieparken) is HARD
-    const wantedTypeKeys = answers.vakantietype.filter(v =>
-        v === 'hotel' || v === 'camping' || v === 'holiday-park');
-    if (wantedTypeKeys.length > 0) {
-        const typeMatches =
-            (acc.cms && wantedTypeKeys.some(type => acc.what.includes(type))) ||
-            (wantedTypeKeys.includes('hotel')        && acc.type === 'hotel') ||
-            (wantedTypeKeys.includes('camping')      && (acc.type === 'camping' || acc.type === 'glamping')) ||
-            (wantedTypeKeys.includes('holiday-park') && (acc.type === 'holiday-park' || acc.type === 'bungalow-park'));
-        if (!typeMatches) {
-            return { conflict: true, reason: 'Ander type accommodatie' };
-        }
-    }
-    // 5. Met huisdieren + niet pet-friendly → uitsluiten
-    if (answers.reisgezelschap.includes('pets') && !acc.audience.petFriendly) {
+    const withPet = groups.includes('pets');
+    if (withPet && !acc.audience.petFriendly) {
         return { conflict: true, reason: 'Huisdieren niet toegestaan' };
+    }
+    const available = withPet ? (acc.petAccommodationTypes || []) : (acc.accommodationTypes || []);
+    if (answers.verblijfstype.length && !answers.verblijfstype.some(v => available.includes(v))) {
+        return { conflict: true, reason: 'Geen passend verblijfstype beschikbaar' };
+    }
+    const holidays = answers.vakantietype;
+    const chosenProductTypes = holidays.filter(v => PRIMARY_TYPES.includes(v) || v === 'adult-only-trip');
+    if (chosenProductTypes.length && !holidays.some(v => holidayFit(acc, v) > 0)) {
+        return { conflict: true, reason: 'Geen van de gekozen vakantietypes' };
     }
     return { conflict: false };
 }
@@ -333,12 +331,12 @@ const HUMAN_CAUTIONS = [
     { when: (a, x) => a.ligging.includes('afgelegen') && hasTheme(x, ['entertainment','social']),
       say: "Niet écht afgelegen — wel gezellig" },
     // Gemiste ligging — gebruiker wilde zee maar acco zit in bergen
-    { when: (a, x) => a.ligging.includes('aan-zee') && !x.settings.includes('aan-zee') && !a.ligging.includes('geen-voorkeur'),
+    { when: (a, x) => a.ligging.length === 1 && a.ligging.includes('aan-zee') && !x.settings.includes('aan-zee'),
       say: "Niet direct aan zee" },
-    { when: (a, x) => a.ligging.includes('in-bergen') && !x.settings.includes('in-bergen') && !a.ligging.includes('geen-voorkeur'),
+    { when: (a, x) => a.ligging.length === 1 && a.ligging.includes('in-bergen') && !x.settings.includes('in-bergen') && !a.ligging.includes('geen-voorkeur'),
       say: "Geen bergligging" },
     // Faciliteit-misser bij belangrijke wens
-    { when: (a, x) => a.faciliteiten.includes('binnenzwembad') && !x.facilities.includes('binnenzwembad'),
+    { when: (a, x) => a.faciliteiten.length === 1 && a.faciliteiten.includes('binnenzwembad') && !x.facilities.includes('binnenzwembad'),
       say: "Geen binnenzwembad" }
 ];
 
@@ -448,24 +446,9 @@ function evaluateMatch(acc, answers) {
         return best;
     });
 
-    // Vakantietype — TYPE-deel is al hard-gefilterd; we scoren atmosfeer
-    categoryScore('vakantietype', clean.vakantietype, (vals, x) => {
-        let best = 0;
-        vals.forEach(v => {
-            const intents = TAG_INTENTS[v] || [];
-            // TYPE-match telt automatisch als 1.0 (we kwamen door hard-filter)
-            if ((x.cms && x.what.includes(v)) || (v === 'hotel' && x.type === 'hotel') ||
-                (v === 'camping' && (x.type === 'camping' || x.type === 'glamping')) ||
-                (v === 'holiday-park' && (x.type === 'holiday-park' || x.type === 'bungalow-park'))) {
-                best = Math.max(best, 1);
-                return;
-            }
-            const overlap = intersection(intents, x.themes).length;
-            const s = Math.min(1, overlap / Math.max(1, intents.length));
-            if (s > best) best = s;
-        });
-        return best;
-    });
+    categoryScore('vakantietype', clean.vakantietype, (vals, x) =>
+        Math.max(...vals.map(v => holidayFit(x, v)))
+    );
 
     // Budget — exact tier-match = 1.0, één tier-stap weg = 0.5, twee weg = 0.1.
     // Stap 3 biedt nu uitsluitend de drie budget-tiers (budget /
@@ -517,11 +500,11 @@ function evaluateMatch(acc, answers) {
     // Verblijfstype — al hard-gefilterd → 1.0 als gekozen, anders skip
     categoryScore('verblijfstype', clean.verblijfstype, (vals, x) => 1);
 
-    // Faciliteiten — gemiddelde overlap-ratio
-    categoryScore('faciliteiten', clean.faciliteiten, (vals, x) => {
-        const hits = vals.filter(v => x.facilities.includes(v) || hasTheme(x, TAG_INTENTS[v] || []));
-        return hits.length / vals.length;
-    });
+    // Eén aantoonbare gekozen voorziening voldoet; extra keuzes
+    // verlagen de score niet.
+    categoryScore('faciliteiten', clean.faciliteiten, (vals, x) =>
+        vals.some(v => facilityFits(x, v)) ? 1 : 0
+    );
 
     // 3) Geen filters gezet → toon iedereen op 50%
     let pct;
@@ -687,9 +670,10 @@ function updateUI() {
 
 function choiceHasSupply(key,value) {
     if(value==='geen-voorkeur')return true;
-    if(key==='bestemming')return accommodations.some(p=>p.country===value||CONTINENT_OF[p.country]===value);
-    if(key==='verblijfstype')return accommodations.some(p=>(state.answers.reisgezelschap.includes('pets')?p.petAccommodationTypes:p.accommodationTypes)?.includes(value));
-    if(key==='vakantietype'&&['camping','holiday-park','hotel'].includes(value))return accommodations.some(p=>p.what.includes(value));
+    const illustrated = accommodations.filter(p => p.photo);
+    if(key==='bestemming')return illustrated.some(p=>p.country===value||CONTINENT_OF[p.country]===value);
+    if(key==='verblijfstype')return illustrated.some(p=>(state.answers.reisgezelschap.includes('pets')?p.petAccommodationTypes:p.accommodationTypes)?.includes(value));
+    if(key==='vakantietype'&&[...PRIMARY_TYPES,'adult-only-trip'].includes(value))return illustrated.some(p=>holidayFit(p,value)>0);
     return true;
 }
 function renderStepOptions(stepNumber) {
@@ -765,29 +749,48 @@ function renderSelectionSummary() {
 //  als aparte "minder geschikt"-rij onderin de explainer.
 // ============================================================
 function chooseResults(answers) {
-    const scoring = a=>accommodations
-        .map(p=>({...p,evalResult:evaluateMatch(p,a)}))
-        .filter(p=>!p.evalResult.excluded && p.evalResult.score>=40)
-        .sort((a,b)=>b.evalResult.score-a.evalResult.score);
-    const desired=answers.faciliteiten.filter(v=>v&&v!=='geen-voorkeur');
-    // Alleen expliciet aantoonbare faciliteiten zijn exacte matches.
-    const satisfies=(p,values)=>values.every(v=>p.facilities.includes(v));
-    const exact=scoring(answers).filter(p=>satisfies(p,desired));
-    if(exact.length) return {scored:exact,relaxed:null};
-    const candidates=desired.flatMap(v=>{
-        const remaining=desired.filter(x=>x!==v);
-        const scored=scoring({...answers,faciliteiten:remaining}).filter(p=>satisfies(p,remaining));
-        return scored.length?[{scored,relaxed:v}]:[];
-    }).sort((a,b)=>b.scored.length-a.scored.length);
-    return candidates[0]||{scored:[],relaxed:null};
+    const desired = answers.faciliteiten.filter(v => v && v !== 'geen-voorkeur');
+    const ranked = accommodations.filter(p => p.photo)
+        .map(p => ({
+            ...p,
+            evalResult: evaluateMatch(p, answers),
+            facilityHits: desired.filter(v => facilityFits(p, v))
+        }))
+        .filter(p => !p.evalResult.excluded && p.evalResult.score > 0)
+        .sort((a,b) => b.evalResult.score - a.evalResult.score || b.facilityHits.length - a.facilityHits.length);
+
+    // Sorteer voorkeuren, maar laat een onbekende voorziening een
+    // passende bestemming of verblijfsvorm niet uit de lijst drukken.
+    const exact = ranked.filter(p => p.evalResult.score >= 40 && (!desired.length || p.facilityHits.length));
+    const exactIds = new Set(exact.map(p => p.id));
+    // Laat bij echte alternatieven ook verschil zien in de eerste zes,
+    // in plaats van zes vrijwel gelijke resultaten met dezelfde score.
+    const options = [
+        [answers.vakantietype, (p,v) => holidayFit(p,v) >= 1],
+        [answers.bestemming, (p,v) => p.country === v || CONTINENT_OF[p.country] === v],
+        [answers.verblijfstype, (p,v) => (answers.reisgezelschap.includes('pets') ? p.petAccommodationTypes : p.accommodationTypes)?.includes(v)],
+        [desired, (p,v) => p.facilityHits.includes(v)]
+    ];
+    const featured = exact.slice(0, 1);
+    for (const [choices, fits] of options) {
+        const accepted = choices.filter(v => v !== 'geen-voorkeur');
+        if (accepted.length < 2) continue;
+        for (const v of accepted) {
+            if (featured.length >= 5 || featured.some(p => fits(p,v))) continue;
+            const comparable = exact.find(p => fits(p,v) && p.evalResult.score >= exact[0].evalResult.score - 15);
+            if (comparable) featured.push(comparable);
+        }
+    }
+    const featuredIds = new Set(featured.map(p => p.id));
+    return {scored: [...featured, ...exact.filter(p => !featuredIds.has(p.id)),
+        ...ranked.filter(p => !exactIds.has(p.id))], exactIds, hasFacilities: desired.length > 0};
 }
 
 function showResults() {
     const resultsContainer = document.getElementById('accommodationResults');
     const matchText = document.getElementById('matchText');
 
-    const {scored,relaxed}=chooseResults(state.answers);
-    const alternativeNote=relaxed?'<p class="kh-empty"><strong>Alternatieven zonder '+USCatalog.esc(valueLabels[relaxed]||relaxed)+'.</strong> Je bestemming, verblijfstype en eventuele hond blijven ongewijzigd.</p>':'';
+    const {scored,exactIds,hasFacilities}=chooseResults(state.answers);
     // Aantal totaal gekozen criteria voor de subtitle
     const totalCriteria = Object.values(state.answers)
         .flat()
@@ -799,17 +802,19 @@ function showResults() {
         // combinatie te beperkend was, en bied "opnieuw"-knop aan.
         resultsContainer.innerHTML = `
             <div class="kh-empty">
-                <h3>Geen accommodaties die volledig matchen</h3>
-                <p>Jouw combinatie is heel specifiek — niets in onze selectie scoort hoog genoeg om met goed geweten aan te raden. Pas één of twee keuzes aan en je krijgt direct passende suggesties.</p>
+                <h3>Geen passende accommodaties met foto</h3>
+                <p>Binnen je keuzes hebben we nu geen passend adres met foto. Kies bijvoorbeeld een extra bestemming of probeer een ander verblijfstype.</p>
             </div>
         `;
         matchText.textContent = `${totalCriteria} criteria • Geen passende matches gevonden`;
         return;
     }
 
-    const top = scored.slice(0, 6);
-
-    resultsContainer.innerHTML = alternativeNote + top.map(acc => {
+    const renderCard = acc => {
+        const alternative = !exactIds.has(acc.id);
+        const facilityNote = acc.facilityHits.length
+            ? '<p class="kh-facility-note"><strong>Past bij je wensen:</strong> '+acc.facilityHits.map(v => USCatalog.esc(valueLabels[v] || v)).join(', ')+'</p>'
+            : hasFacilities ? '<p class="kh-facility-note"><strong>Geen van je gekozen voorzieningen bevestigd.</strong></p>' : '';
         const { score, tier, positives, cautions } = acc.evalResult;
         const tierClass = score >= 90 ? 'tier-perfect' : score >= 75 ? 'tier-strong' : score >= 60 ? 'tier-good' : 'tier-okay';
 
@@ -817,7 +822,7 @@ function showResults() {
             <div class="accommodation-card-match ${tierClass}">
                 <span class="match-dot" aria-hidden="true"></span>
                 <span class="match-pct">${score}%</span>
-                <span class="match-label">${tier}</span>
+                <span class="match-label">${alternative ? 'Alternatief' : tier}</span>
             </div>`;
 
         const explainHTML = (positives.length || cautions.length)
@@ -836,24 +841,49 @@ function showResults() {
             : '';
         return `
             <div class="accommodation-card" onclick="goToDetail(${acc.id})">
-                <div class="accommodation-card-image">${USCatalog.photo(acc) || '<span class="kh-result-fallback">Geen foto beschikbaar</span>'}</div>
+                <div class="accommodation-card-image">${USCatalog.photo(acc)}</div>
                 <div class="accommodation-card-content">
                     ${USCatalog.badge(acc)}
                     <h3>${acc.title}</h3>
                     <div class="accommodation-card-location">${acc.location}</div>
                     ${matchPctHTML}
+                    ${facilityNote}
                     ${explainHTML}
                     ${USCatalog.comparison(acc)}
                     <button class="accommodation-card-button" onclick="event.stopPropagation(); goToDetail(${acc.id})">Bekijk accommodatie</button>
                 </div>
             </div>
         `;
-    }).join('');
+    };
 
-    const topTier = top[0].evalResult.tier;
-    matchText.textContent = totalCriteria > 0
-        ? relaxed ? `${top.length} alternatieven met één afwijkende faciliteit` : `${totalCriteria} criteria • ${top.length} aanbevelingen — beste: ${topTier.toLowerCase()}`
-        : 'Onze topselectie voor jou';
+    let next = 0;
+    resultsContainer.replaceChildren();
+    function updateSummary() {
+        const cards = [...resultsContainer.children];
+        const exactCount = cards.filter(el => exactIds.has(Number(el.dataset.id))).length;
+        matchText.textContent = !cards.length ? 'Geen passende foto’s gevonden'
+            : !exactCount ? cards.length+' alternatieven binnen je bestemming en verblijfstype'
+            : cards.length+' '+(cards.length === 1 ? 'suggestie' : 'suggesties')+
+                (cards.length > exactCount ? ' · inclusief alternatieven' : '');
+        if (!cards.length) resultsContainer.innerHTML = '<div class="kh-empty"><h3>De foto’s laden niet</h3><p>Probeer het later opnieuw of pas je keuzes aan.</p></div>';
+    }
+    function addCard() {
+        const acc = scored[next++];
+        if (!acc) return;
+        const template = document.createElement('template');
+        template.innerHTML = renderCard(acc).trim();
+        const card = template.content.firstElementChild;
+        card.dataset.id = String(acc.id);
+        card.querySelector('img').addEventListener('error', () => {
+            if (!card.isConnected) return;
+            card.remove();
+            addCard();
+            updateSummary();
+        }, {once:true});
+        resultsContainer.append(card);
+    }
+    for (let i=0; i<Math.min(6,scored.length); i++) addCard();
+    updateSummary();
 }
 
 function goToDetail(id) {
