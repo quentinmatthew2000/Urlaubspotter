@@ -202,9 +202,6 @@
                 <label for="sort">Sorteer:</label>
                 <select id="sort">
                     <option value="popular">Populair</option>
-                    <option value="rating">Hoogste beoordeling</option>
-                    <option value="price-asc">Prijs laag → hoog</option>
-                    <option value="price-desc">Prijs hoog → laag</option>
                 </select>
             </div>
         </div>
@@ -218,8 +215,8 @@
     <div class="footer-bottom"></div>
 </footer>
 
-<script src="site-data.js?v=14"></script>
-<script src="site.js?v=33"></script>
+<script src="site-data.js?v=20261217-inhoud2"></script>
+<script src="site.js?v=20261217-inhoud2"></script>
 <script src="search-navigation.js?v=9"></script>
 <script>
     renderHeader('nav');
@@ -257,6 +254,7 @@
 
     // ---- Refs ----------------------------------------------------------
     const priceInput  = document.getElementById('f-price');
+    if(priceInput)priceInput.parentElement.hidden=true;
     const priceVal    = document.getElementById('price-val');
     const sortSel     = document.getElementById('sort');
     const listingEl   = document.getElementById('listing');
@@ -285,9 +283,9 @@
             const slug = slugify(a.name);
             const grad = (typeof gradientFor === 'function') ? gradientFor(a) : 'linear-gradient(135deg,#4facfe 0%,#00c6ff 100%)';
             return `
-                <a class="listing-card" href="accommodatie.html?slug=${slug}">
+                <a class="listing-card" href="${USCatalog.detail(a)}">
                     <div class="listing-card-img" style="background: ${grad}">
-                        ${a.emoji || '🏝️'}
+                        ${USCatalog.photo(a) || a.emoji || '🏝️'}
                         <span class="listing-card-badge">${DATA.label('where', a.where)}</span>
                     </div>
                     <div class="listing-card-body">
@@ -297,8 +295,7 @@
                             ${a.tags.map(t => `<span class="tag">${t}</span>`).join('')}
                         </div>
                         <div class="listing-card-foot">
-                            <span class="listing-card-rating">★ ${a.rating.toFixed(1)} · ${a.reviews}</span>
-                            <span class="listing-card-price">€${a.price}<small>/nacht</small></span>
+                            <span class="listing-card-rating">${USContent.label(a)}</span><span class="listing-card-price">Bekijk park</span>
                         </div>
                     </div>
                 </a>`;
@@ -330,7 +327,6 @@
             list = list.filter(a => a.where === land);
         }
 
-        list = list.filter(a => a.price <= maxPrice);
 
         if (qText) list = list.filter(a =>
             (a.name || '').toLowerCase().includes(qText) ||

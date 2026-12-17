@@ -104,9 +104,9 @@
                         ? gradientFor(a)
                         : 'linear-gradient(135deg, #4facfe 0%, #00c6ff 100%)';
                     return `
-                        <a class="listing-card" href="accommodatie.html?slug=${slug}">
+                        <a class="listing-card" href="${USCatalog.detail(a)}">
                             <div class="listing-card-img" style="background: ${grad}">
-                                ${a.emoji || '🏝️'}
+                                ${USCatalog.photo(a) || a.emoji || '🏝️'}
                                 <span class="listing-card-badge">${DATA.label('where', a.where)}</span>
                             </div>
                             <div class="listing-card-body">
@@ -116,8 +116,7 @@
                                     ${a.tags.map(t => `<span class="tag">${t}</span>`).join('')}
                                 </div>
                                 <div class="listing-card-foot">
-                                    <span class="listing-card-rating">★ ${a.rating.toFixed(1)} · ${a.reviews}</span>
-                                    <span class="listing-card-price">€${a.price}<small>/nacht</small></span>
+                                    <span class="listing-card-rating">${USContent.label(a)}</span><span class="listing-card-price">Bekijk park</span>
                                 </div>
                             </div>
                         </a>`;

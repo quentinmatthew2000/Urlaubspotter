@@ -269,8 +269,8 @@
     <div class="footer-bottom"></div>
 </footer>
 
-<script src="site-data.js?v=14"></script>
-<script src="site.js?v=33"></script>
+<script src="site-data.js?v=20261217-inhoud2"></script>
+<script src="site.js?v=20261217-inhoud2"></script>
 <script>
     renderHeader('');
     renderNewsSocial('news-social');
@@ -279,6 +279,7 @@
     // SVG-data-URI uit het bestaande gradient|emoji formaat. Iedere
     // story heeft een eigen kleurverloop + iconisch emoji als hero.
     function bgImage(spec) {
+        if(typeof spec==='string'&&spec.startsWith('https://cdn.sanity.io/images/ao94wq02/test/'))return spec;
         const m = (spec || '').match(/^gradient:([^,]+),([^|]+)\|(.+)$/);
         if (!m) return '';
         const [, c1, c2, emoji] = m;
@@ -354,7 +355,7 @@
                 <div class="rv-featured-body">
                     <span class="author">Door ${first.author}</span>
                     <h2>${first.title}</h2>
-                    <p>${shortIntro(first.content, 220)}</p>
+                    <p>${first.intro}</p>
                     <span class="read-cta">Lees het verslag →</span>
                 </div>
             </a>
@@ -367,7 +368,7 @@
                 <div class="rv-card-body">
                     <span class="rv-card-author">Door ${s.author}</span>
                     <h3>${s.title}</h3>
-                    <p>${shortIntro(s.content, 140)}</p>
+                    <p>${s.intro}</p>
                     <span class="read-cta">Lees het verslag →</span>
                 </div>
             </a>

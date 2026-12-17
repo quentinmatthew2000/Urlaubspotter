@@ -134,9 +134,6 @@
                         <label for="sort-select">Sorteer op:</label>
                         <select id="sort-select" onchange="app.updateListing()">
                             <option value="default">Standaard</option>
-                            <option value="price-asc">Prijs (laag naar hoog)</option>
-                            <option value="price-desc">Prijs (hoog naar laag)</option>
-                            <option value="rating-desc">Beoordeling (hoog naar laag)</option>
                         </select>
                     </div>
                 </div>
@@ -282,14 +279,12 @@
                 </div>
 
                 <div id="tab-prices" class="tab-content">
-                    <h3>Prijzen vergelijken</h3>
+                    <h3>Prijs en beschikbaarheid</h3>
                     <div class="price-controls">
                         <label for="price-date">Aankomstdatum:</label>
                         <input type="date" id="price-date">
                         <label for="price-sort">Sorteer:</label>
                         <select id="price-sort" onchange="app.sortPrices()">
-                            <option value="price-asc">Prijs (laag naar hoog)</option>
-                            <option value="price-desc">Prijs (hoog naar laag)</option>
                         </select>
                     </div>
                     <table class="price-comparison" id="price-table"></table>
@@ -306,15 +301,15 @@
         <div class="sticky-cta" id="sticky-cta">
             <div class="sticky-cta-info">
                 <span class="sticky-cta-title" id="sticky-cta-title"></span>
-                <span class="sticky-cta-price">vanaf <strong id="sticky-cta-price"></strong></span>
+                <span class="sticky-cta-price"><strong id="sticky-cta-price"></strong></span>
             </div>
             <button class="btn-primary" onclick="app.switchTab('prices')">Bekijk prijzen</button>
         </div>
     </div>
 </div>
 
-<script src="site-data.js?v=14"></script>
-<script src="site.js?v=33"></script>
-<script src="navigatie.js?v=27"></script>
+<script src="site-data.js?v=20261217-inhoud2"></script>
+<script src="site.js?v=20261217-inhoud2"></script>
+<script src="navigatie.js?v=20261217-inhoud2"></script>
 </body>
 </html>

@@ -164,10 +164,16 @@ function hardConflict(answers, acc) {
         acc.audience.kidFriendly && !acc.audience.adultOnly) {
         return { conflict: true, reason: 'Gericht op gezinnen — niet adult-only' };
     }
+    // Een gekozen land of regio wordt nooit stilletjes vervangen.
+    const realDestinations = answers.bestemming.filter(v=>v && v!=='geen-voorkeur');
+    if(realDestinations.length && !realDestinations.some(v=>v===acc.country || v===CONTINENT_OF[acc.country])){
+        return { conflict:true, reason:'Buiten de gekozen bestemming' };
+    }
     // 3. Verblijfstype is HARD: gekozen type moet aanwezig zijn op acco
     const wantedAccoTypes = answers.verblijfstype.filter(v => v && v !== 'geen-voorkeur');
     if (wantedAccoTypes.length > 0) {
-        const has = wantedAccoTypes.some(t => acc.accommodationTypes.includes(t));
+        const available = answers.reisgezelschap.includes('pets') ? (acc.petAccommodationTypes||[]) : acc.accommodationTypes;
+        const has = wantedAccoTypes.some(t => available.includes(t));
         if (!has) {
             return { conflict: true, reason: 'Geen passend verblijfstype beschikbaar' };
         }
@@ -177,6 +183,7 @@ function hardConflict(answers, acc) {
         v === 'hotel' || v === 'camping' || v === 'holiday-park');
     if (wantedTypeKeys.length > 0) {
         const typeMatches =
+            (acc.cms && wantedTypeKeys.some(type => acc.what.includes(type))) ||
             (wantedTypeKeys.includes('hotel')        && acc.type === 'hotel') ||
             (wantedTypeKeys.includes('camping')      && (acc.type === 'camping' || acc.type === 'glamping')) ||
             (wantedTypeKeys.includes('holiday-park') && (acc.type === 'holiday-park' || acc.type === 'bungalow-park'));
@@ -419,6 +426,7 @@ function evaluateMatch(acc, answers) {
     categoryScore('reisgezelschap', clean.reisgezelschap, (vals, x) => {
         let best = 0;
         vals.forEach(v => {
+            if (x.cms && x.who.includes(v)) { best = 1; return; }
             const intents = TAG_INTENTS[v] || [];
             const overlap = intersection(intents, x.themes).length;
             // Audience-bonus: voorheen +0.4, dat duwde elke
@@ -446,7 +454,7 @@ function evaluateMatch(acc, answers) {
         vals.forEach(v => {
             const intents = TAG_INTENTS[v] || [];
             // TYPE-match telt automatisch als 1.0 (we kwamen door hard-filter)
-            if ((v === 'hotel' && x.type === 'hotel') ||
+            if ((x.cms && x.what.includes(v)) || (v === 'hotel' && x.type === 'hotel') ||
                 (v === 'camping' && (x.type === 'camping' || x.type === 'glamping')) ||
                 (v === 'holiday-park' && (x.type === 'holiday-park' || x.type === 'bungalow-park'))) {
                 best = Math.max(best, 1);
@@ -659,12 +667,21 @@ function updateUI() {
     window.scrollTo(0, 0);
 }
 
+function choiceHasSupply(key,value) {
+    if(value==='geen-voorkeur')return true;
+    if(key==='bestemming')return accommodations.some(p=>p.country===value||CONTINENT_OF[p.country]===value);
+    if(key==='verblijfstype')return accommodations.some(p=>(state.answers.reisgezelschap.includes('pets')?p.petAccommodationTypes:p.accommodationTypes)?.includes(value));
+    if(key==='vakantietype'&&['camping','holiday-park','hotel'].includes(value))return accommodations.some(p=>p.what.includes(value));
+    return true;
+}
 function renderStepOptions(stepNumber) {
     const stepEl = document.getElementById(`step-${stepNumber}`);
     if (!stepEl) return;
     const selected = state.answers[getStepKey(stepNumber)];
     stepEl.querySelectorAll('.option-card').forEach(card => {
-        card.classList.toggle('selected', selected.includes(card.getAttribute('data-value')));
+        const v=card.getAttribute('data-value');
+        card.hidden=!choiceHasSupply(getStepKey(stepNumber),v) && !selected.includes(v);
+        card.classList.toggle('selected', selected.includes(v));
     });
 }
 
@@ -728,15 +745,30 @@ function renderSelectionSummary() {
 //  We voegen toe: tier-label naast de match-pct, en de cautions
 //  als aparte "minder geschikt"-rij onderin de explainer.
 // ============================================================
+function chooseResults(answers) {
+    const scoring = a=>accommodations
+        .map(p=>({...p,evalResult:evaluateMatch(p,a)}))
+        .filter(p=>!p.evalResult.excluded && p.evalResult.score>=40)
+        .sort((a,b)=>b.evalResult.score-a.evalResult.score);
+    const desired=answers.faciliteiten.filter(v=>v&&v!=='geen-voorkeur');
+    // Alleen expliciet aantoonbare faciliteiten zijn exacte matches.
+    const satisfies=(p,values)=>values.every(v=>p.facilities.includes(v));
+    const exact=scoring(answers).filter(p=>satisfies(p,desired));
+    if(exact.length) return {scored:exact,relaxed:null};
+    const candidates=desired.flatMap(v=>{
+        const remaining=desired.filter(x=>x!==v);
+        const scored=scoring({...answers,faciliteiten:remaining}).filter(p=>satisfies(p,remaining));
+        return scored.length?[{scored,relaxed:v}]:[];
+    }).sort((a,b)=>b.scored.length-a.scored.length);
+    return candidates[0]||{scored:[],relaxed:null};
+}
+
 function showResults() {
     const resultsContainer = document.getElementById('accommodationResults');
     const matchText = document.getElementById('matchText');
 
-    const scored = accommodations
-        .map(acc => ({ ...acc, evalResult: evaluateMatch(acc, state.answers) }))
-        .filter(acc => !acc.evalResult.excluded && acc.evalResult.score >= 40)
-        .sort((a, b) => b.evalResult.score - a.evalResult.score);
-
+    const {scored,relaxed}=chooseResults(state.answers);
+    const alternativeNote=relaxed?'<p class="kh-empty"><strong>Alternatieven zonder '+USCatalog.esc(valueLabels[relaxed]||relaxed)+'.</strong> Je bestemming, verblijfstype en eventuele hond blijven ongewijzigd.</p>':'';
     // Aantal totaal gekozen criteria voor de subtitle
     const totalCriteria = Object.values(state.answers)
         .flat()
@@ -758,7 +790,7 @@ function showResults() {
 
     const top = scored.slice(0, 6);
 
-    resultsContainer.innerHTML = top.map(acc => {
+    resultsContainer.innerHTML = alternativeNote + top.map(acc => {
         const { score, tier, positives, cautions } = acc.evalResult;
         const tierClass = score >= 90 ? 'tier-perfect' : score >= 75 ? 'tier-strong' : score >= 60 ? 'tier-good' : 'tier-okay';
 
@@ -785,8 +817,9 @@ function showResults() {
             : '';
         return `
             <div class="accommodation-card" onclick="goToDetail(${acc.id})">
-                <div class="accommodation-card-image">${acc.emoji}</div>
+                <div class="accommodation-card-image">${USCatalog.photo(acc) || acc.emoji}</div>
                 <div class="accommodation-card-content">
+                    ${USCatalog.badge(acc)}
                     <h3>${acc.title}</h3>
                     <div class="accommodation-card-location">📍 ${acc.location}</div>
                     ${matchPctHTML}
@@ -802,12 +835,13 @@ function showResults() {
 
     const topTier = top[0].evalResult.tier;
     matchText.textContent = totalCriteria > 0
-        ? `${totalCriteria} criteria • ${top.length} aanbevelingen — beste: ${topTier.toLowerCase()}`
+        ? relaxed ? `${top.length} alternatieven met één afwijkende faciliteit` : `${totalCriteria} criteria • ${top.length} aanbevelingen — beste: ${topTier.toLowerCase()}`
         : 'Onze topselectie voor jou';
 }
 
 function goToDetail(id) {
-    window.location.href = `Navigatie.html?acc=${id}`;
+    const park = accommodations.find(a => a.id === id);
+    if (park) window.location.href = USCatalog.detail(park);
 }
 
 function restartFlow() {

@@ -99,316 +99,20 @@ const app = {
     },
 
     // ========== DATA ==========
-    accommodations: [
-        {
-            id: 1,
-            name: 'Camping Zonneschijn',
-            location: 'Costa Brava, Spanje',
-            whereKey: 'spain',
-            whatKeys: ['camping'],
-            whoKeys: ['families-kids', 'families-babies'],
-            accommodationKeys: ['bungalow', 'safari-tent'],
-            locationKeys: ['sea'],
-            facilityKeys: ['water', 'kids-fun', 'sports-games', 'festive'],
-            stars: 4,
-            coords: { x: 70, y: 60 },
-            idealFor: "Gezinnen met kinderen van 0–12 jaar, ook geschikt voor tieners.",
-            situated: "Zonnig gelegen aan de Spaanse Middellandse Zeekust, op loopafstand van het strand.",
-            editorial: "Camping Zonneschijn is een solide keuze voor gezinnen met jonge kinderen (0–10 jaar). Het aquapark en de kinderanimatie maken indruk, en de strandligging is een groot voordeel. De safaritenten zijn functioneel maar niet luxe—overweeg een comfort-upgrade voor een beter verblijf. Het animatieteam is enthousiast en creatief. Let op: in schoolvakanties is het park snel vol.",
-            ratingFrame: { ligging: 9.2, schoon: 8.8, personeel: 9.0, voorzieningen: 8.5, 'prijs/kwaliteit': 8.2, eten: 7.8 },
-            climate: [
-                { month: 'Mei', temp: 22, rain: 6, sun: 8 },
-                { month: 'Juni', temp: 26, rain: 4, sun: 10 },
-                { month: 'Juli', temp: 29, rain: 2, sun: 11 },
-                { month: 'Aug', temp: 28, rain: 3, sun: 10 },
-                { month: 'Sept', temp: 25, rain: 5, sun: 8 }
-            ],
-            editorialStories: [
-                {
-                    rating: 7.5,
-                    title: '"De welness was geweldig"',
-                    author: 'Quentin',
-                    role: 'Redactielid',
-                    with: 'Met zijn vrouw',
-                    when: 'Zomervakantie 2023',
-                    excerpt: 'Ik en mijn vriendin waren op zoek naar een boutique hotel met wellness om even lekker tot rust te komen. Uiteindelijk zijn we uitgekomen op…',
-                    replies: 1
-                },
-                {
-                    rating: 7.2,
-                    title: '"Ons kindje heeft een super tijd gehad!"',
-                    author: 'Mardy',
-                    role: 'Redactielid',
-                    with: 'Met een baby en een peuter',
-                    when: 'Meivakantie 2023',
-                    excerpt: 'Wij waren in afgelopen meivakantie een bezoek gaan brengen aan landal. Ons kindje heeft erg kunnen genieten van de kidsclub terwijl papa en mama lekker…',
-                    replies: 1
-                }
-            ],
-            image: 'https://images.unsplash.com/photo-1469854523086-cc02fe5d8800?w=600&h=400&fit=crop',
-            images: [
-                'https://images.unsplash.com/photo-1469854523086-cc02fe5d8800?w=800&h=600&fit=crop',
-                'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=800&h=600&fit=crop',
-                'https://images.unsplash.com/photo-1464207687429-7505649dae38?w=800&h=600&fit=crop'
-            ],
-            price: 85, rating: 8.5, reviews: 324,
-            description: 'Bruisende familiecamping met waterpark en animatie aan de Spaanse kust.',
-            longDescription: 'Camping Zonneschijn is dé topbestemming voor gezinnen die plezier en ontspanning zoeken. Een uitgebreid aquapark, professionele kinderanimatie en directe toegang tot het strand.',
-            rooms: ['Strandbungalow', 'Safaritent', 'Familiechalet'],
-            faq: [
-                { q: 'Is er gratis WiFi?', a: 'Ja, snelle WiFi is gratis op het hele terrein.' },
-                { q: 'Wat zijn de inchecktijden?', a: 'Inchecken vanaf 15:00, uitchecken vóór 11:00.' },
-                { q: 'Is ontbijt inbegrepen?', a: 'Ontbijt is apart te boeken of bij het all-in pakket inbegrepen.' }
-            ],
-            hotspots: [
-                { name: 'Strand Lloret de Mar', distance: '200m' },
-                { name: 'Historisch Tossa de Mar', distance: '15 km' },
-                { name: 'Wijnstreek Penedès', distance: '45 km' }
-            ],
-            providers: [
-                { name: 'TUI', price: 85 },
-                { name: 'Sunweb', price: 79 },
-                { name: 'Corendon', price: 89 }
-            ]
-        },
-        {
-            id: 2,
-            name: 'Resort Strand & Zee',
-            location: 'Algarve, Portugal',
-            whereKey: 'portugal',
-            whatKeys: ['hotel'],
-            whoKeys: ['couples'],
-            accommodationKeys: ['hotel-room'],
-            locationKeys: ['sea'],
-            facilityKeys: ['relax', 'luxe', 'adult-only', 'all-inclusive'],
-            stars: 5,
-            coords: { x: 50, y: 70 },
-            idealFor: "Koppels en stellen die luxe en rust zoeken, adult-only sfeer.",
-            situated: "Aan de zuidkust van de Algarve met privéstrand en uitzicht op zee.",
-            editorial: "Resort Strand & Zee biedt echte luxe voor koppels: attent personeel, een uitstekende spa en een privéstrand dat z’n naam waarmaakt. Het restaurant is een hoogtepunt; reserveer vooraf. Niet geschikt voor kleine kinderen—dit is bewust een rustige, volwassen omgeving.",
-            ratingFrame: { ligging: 9.5, schoon: 9.3, personeel: 9.4, voorzieningen: 9.1, 'prijs/kwaliteit': 8.4, eten: 9.2 },
-            climate: [
-                { month: 'Mei', temp: 21, rain: 4, sun: 9 },
-                { month: 'Juni', temp: 25, rain: 2, sun: 11 },
-                { month: 'Juli', temp: 28, rain: 1, sun: 12 },
-                { month: 'Aug', temp: 28, rain: 1, sun: 11 },
-                { month: 'Sept', temp: 25, rain: 3, sun: 9 }
-            ],
-            editorialStories: [
-                { rating: 8.6, title: '"Romantisch weekend aan zee"', author: 'Sanne', role: 'Redactielid', with: 'Met mijn partner', when: 'April 2024', excerpt: 'De spa is top en het eten was verfijnd. Een aanrader voor een romantisch weekend…', replies: 3 }
-            ],
-            image: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=600&h=400&fit=crop',
-            images: [
-                'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=800&h=600&fit=crop',
-                'https://images.unsplash.com/photo-1566073771259-6a8506099945?w=800&h=600&fit=crop'
-            ],
-            price: 180, rating: 9.0, reviews: 456,
-            description: 'Luxe strandresort met wereldklasse faciliteiten aan de Algarve-kust.',
-            longDescription: 'Een premium strandresort met spa-behandelingen, gourmet dining en privéstrand. Perfect voor koppels die luxe en romantiek zoeken.',
-            rooms: ['Superior Room', 'Deluxe Suite', 'Zeezicht Suite'],
-            faq: [
-                { q: 'Is er roomservice?', a: 'Ja, 24 uur per dag.' },
-                { q: 'Is er een spa?', a: 'Ja, volledige spa met lokale behandelingen.' }
-            ],
-            hotspots: [
-                { name: 'Privéstrand', distance: '0 m' },
-                { name: 'Golfbaan Lagos', distance: '10 km' }
-            ],
-            providers: [
-                { name: 'TUI', price: 180 },
-                { name: 'Sunweb', price: 175 },
-                { name: 'Corendon', price: 189 }
-            ]
-        },
-        {
-            id: 3,
-            name: 'Berghut Alpen',
-            location: 'Tiroler Alpen, Oostenrijk',
-            whereKey: 'austria',
-            whatKeys: ['adventure', 'camping'],
-            whoKeys: ['friends', 'couples'],
-            accommodationKeys: ['chalet'],
-            locationKeys: ['mountains', 'nature'],
-            facilityKeys: ['adventure', 'sports-games', 'nature'],
-            stars: 3,
-            coords: { x: 60, y: 40 },
-            idealFor: "Vriendengroepen en avonturiers die de bergen in willen.",
-            situated: "Hoog in de Tiroolse Alpen, direct aan wandelroutes en skipistes.",
-            editorial: "Berghut Alpen is rustiek, warm en authentiek. Perfect voor actieve vakanties—wandelen in de zomer, skiën in de winter. De gedeelde eettafel schept een gemoedelijke sfeer. Minpunt: het kan koud zijn in het tussenseizoen, neem warme kleding mee.",
-            ratingFrame: { ligging: 9.4, schoon: 8.6, personeel: 9.1, voorzieningen: 7.9, 'prijs/kwaliteit': 8.7, eten: 8.5 },
-            climate: [
-                { month: 'Juni', temp: 17, rain: 9, sun: 7 },
-                { month: 'Juli', temp: 20, rain: 8, sun: 8 },
-                { month: 'Aug', temp: 19, rain: 8, sun: 7 },
-                { month: 'Dec', temp: -3, rain: 12, sun: 3 },
-                { month: 'Jan', temp: -5, rain: 11, sun: 3 }
-            ],
-            editorialStories: [],
-            image: 'https://images.unsplash.com/photo-1464207687429-7505649dae38?w=600&h=400&fit=crop',
-            images: [
-                'https://images.unsplash.com/photo-1464207687429-7505649dae38?w=800&h=600&fit=crop',
-                'https://images.unsplash.com/photo-1504280390367-361c6d9f38f4?w=800&h=600&fit=crop'
-            ],
-            price: 95, rating: 8.7, reviews: 215,
-            description: 'Rustieke berghut met adembenemende uitzichten in de Oostenrijkse Alpen.',
-            longDescription: 'Authentieke berghut in het hart van de Alpen. Ideaal voor natuurliefhebbers, wandelaars en vriendengroepen.',
-            rooms: ['Chalet standaard', 'Chalet met sauna'],
-            faq: [
-                { q: 'Zijn huisdieren toegestaan?', a: 'Ja, honden zijn welkom tegen een kleine toeslag.' },
-                { q: 'Is er een restaurant?', a: 'Ja, met lokale Tiroolse keuken.' }
-            ],
-            hotspots: [
-                { name: 'Wandelroute Zillertal', distance: '1 km' },
-                { name: 'Hallstatt', distance: '60 km' }
-            ],
-            providers: [
-                { name: 'TUI', price: 95 },
-                { name: 'Sunweb', price: 92 },
-                { name: 'Corendon', price: 99 }
-            ]
-        },
-        {
-            id: 4,
-            name: 'Glamping Toscane',
-            location: 'Toscane, Italië',
-            whereKey: 'italy',
-            whatKeys: ['glamping', 'camping'],
-            whoKeys: ['couples', 'friends'],
-            accommodationKeys: ['safari-tent'],
-            locationKeys: ['nature'],
-            facilityKeys: ['relax', 'luxe', 'nature', 'adult-only'],
-            stars: 5,
-            coords: { x: 55, y: 55 },
-            idealFor: "Koppels en kleine vriendengroepen die van luxe natuur houden.",
-            situated: "Midden tussen de glooiende heuvels van Chianti, omringd door wijngaarden.",
-            editorial: "Glamping Toscane is een gedroomde luxe natuurbeleving. De infinity pool is magisch bij zonsondergang en de outdoor cinema is een unieke toevoeging. Tenten zijn ruim en stijlvol ingericht. Let op: bereikbaarheid is wisselend—een auto is echt nodig.",
-            ratingFrame: { ligging: 9.6, schoon: 9.2, personeel: 9.0, voorzieningen: 8.9, 'prijs/kwaliteit': 8.0, eten: 9.3 },
-            climate: [
-                { month: 'Mei', temp: 22, rain: 5, sun: 9 },
-                { month: 'Juni', temp: 26, rain: 3, sun: 11 },
-                { month: 'Juli', temp: 30, rain: 2, sun: 12 },
-                { month: 'Aug', temp: 29, rain: 3, sun: 11 },
-                { month: 'Sept', temp: 25, rain: 5, sun: 9 }
-            ],
-            editorialStories: [],
-            image: 'https://images.unsplash.com/photo-1496442226666-8d4d0e62e6e9?w=600&h=400&fit=crop',
-            images: [
-                'https://images.unsplash.com/photo-1496442226666-8d4d0e62e6e9?w=800&h=600&fit=crop',
-                'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=800&h=600&fit=crop'
-            ],
-            price: 250, rating: 9.2, reviews: 198,
-            description: 'Weelderig glampen in het hart van Toscane met uitzicht op de heuvels.',
-            longDescription: 'Unieke glamping ervaring met luxe tenten, infinity pool en outdoor cinema onder de sterren.',
-            rooms: ['Luxe glamping tent', 'Safari lodge'],
-            faq: [
-                { q: 'Is er een zwembad?', a: 'Ja, een infinity pool met uitzicht op de heuvels.' }
-            ],
-            hotspots: [
-                { name: 'Siena', distance: '25 km' },
-                { name: 'Chianti wijngaarden', distance: '5 km' }
-            ],
-            providers: [
-                { name: 'TUI', price: 250 },
-                { name: 'Sunweb', price: 239 },
-                { name: 'Corendon', price: 259 }
-            ]
-        },
-        {
-            id: 5,
-            name: 'Vakantiepark Veluwe',
-            location: 'Gelderland, Nederland',
-            whereKey: 'netherlands',
-            whatKeys: ['holiday-park'],
-            whoKeys: ['families-kids', 'families-teens', 'families-babies'],
-            accommodationKeys: ['bungalow', 'chalet'],
-            locationKeys: ['nature'],
-            facilityKeys: ['water', 'kids-fun', 'sports-games', 'nature'],
-            stars: 4,
-            coords: { x: 40, y: 45 },
-            idealFor: "Gezinnen met kinderen (0–12 jaar), ook geschikt voor tieners.",
-            situated: "Rustig gelegen in de natuur van Midden-Limburg, gemeente Roggel.",
-            editorial: "Vakantiepark De Leistert is een solide keuze voor gezinnen met jonge kinderen (0–10 jaar). Het overdekte plaza met speeljungle en het subtropisch zwembad maken het park weerbestendig. De standaard bungalows zijn functioneel maar niet luxe—overweeg een comfort-upgrade voor een beter slaapcomfort. Het animatieteam is enthousiast en creatief. Let op: in schoolvakanties is het park snel vol.",
-            ratingFrame: { ligging: 9.0, schoon: 8.7, personeel: 8.8, voorzieningen: 8.9, 'prijs/kwaliteit': 8.3, eten: 7.8 },
-            climate: [
-                { month: 'Mei', temp: 16, rain: 10, sun: 6 },
-                { month: 'Juni', temp: 19, rain: 9, sun: 7 },
-                { month: 'Juli', temp: 22, rain: 9, sun: 7 },
-                { month: 'Aug', temp: 22, rain: 9, sun: 7 },
-                { month: 'Sept', temp: 18, rain: 10, sun: 5 }
-            ],
-            editorialStories: [
-                { rating: 7.2, title: '"Ons kindje heeft een super tijd gehad!"', author: 'Mardy', role: 'Redactielid', with: 'Met een baby en een peuter', when: 'Meivakantie 2023', excerpt: 'Wij waren in afgelopen meivakantie een bezoek gaan brengen aan landal. Ons kindje heeft erg kunnen genieten van de kidsclub terwijl papa en mama lekker…', replies: 1 }
-            ],
-            image: 'https://images.unsplash.com/photo-1488646953014-85cb44e25828?w=600&h=400&fit=crop',
-            images: [
-                'https://images.unsplash.com/photo-1488646953014-85cb44e25828?w=800&h=600&fit=crop'
-            ],
-            price: 110, rating: 8.6, reviews: 512,
-            description: 'Ruim vakantiepark in de Veluwse natuur — ideaal voor gezinnen.',
-            longDescription: 'Familiepark met tropisch zwembad, fietsverhuur en uitgebreide kinderanimatie. Midden in de Veluwse bossen.',
-            rooms: ['4-persoons bungalow', '6-persoons chalet', 'Luxe villa'],
-            faq: [
-                { q: 'Zijn honden welkom?', a: 'Ja, in speciaal daarvoor aangewezen bungalows.' }
-            ],
-            hotspots: [
-                { name: 'Hoge Veluwe', distance: '12 km' },
-                { name: 'Apenheul', distance: '20 km' }
-            ],
-            providers: [
-                { name: 'TUI', price: 110 },
-                { name: 'Sunweb', price: 105 },
-                { name: 'Corendon', price: 119 }
-            ]
-        },
-        {
-            id: 6,
-            name: 'Boetiekhotel Parijs',
-            location: 'Parijs, Frankrijk',
-            whereKey: 'france',
-            whatKeys: ['hotel', 'city-trip'],
-            whoKeys: ['couples', 'solo'],
-            accommodationKeys: ['hotel-room'],
-            locationKeys: ['city'],
-            facilityKeys: ['luxe', 'relax', 'festive'],
-            stars: 4,
-            coords: { x: 50, y: 50 },
-            idealFor: "Koppels en solo-reizigers op citytrip in Parijs.",
-            situated: "In het hart van Parijs, op loopafstand van Louvre en Seine.",
-            editorial: "Boetiekhotel Parijs combineert Parijse charme met modern comfort. Vriendelijke service, uitstekende locatie en stijlvolle kamers. Het ontbijt is een hoogtepunt. Kamers aan de straatkant kunnen licht rumoerig zijn—vraag om een hofkamer voor extra rust.",
-            ratingFrame: { ligging: 9.8, schoon: 9.0, personeel: 9.1, voorzieningen: 8.4, 'prijs/kwaliteit': 8.2, eten: 9.0 },
-            climate: [
-                { month: 'Apr', temp: 14, rain: 8, sun: 6 },
-                { month: 'Mei', temp: 18, rain: 8, sun: 7 },
-                { month: 'Juni', temp: 21, rain: 7, sun: 8 },
-                { month: 'Sept', temp: 20, rain: 7, sun: 6 },
-                { month: 'Okt', temp: 15, rain: 9, sun: 5 }
-            ],
-            editorialStories: [],
-            image: 'https://images.unsplash.com/photo-1631049307038-da0ec9d70304?w=600&h=400&fit=crop',
-            images: [
-                'https://images.unsplash.com/photo-1631049307038-da0ec9d70304?w=800&h=600&fit=crop'
-            ],
-            price: 140, rating: 8.9, reviews: 287,
-            description: 'Stijlvol boetiekhotel in hartje Parijs met uitzicht op de Seine.',
-            longDescription: 'Klein, persoonlijk hotel met ontwerpinterieur, op loopafstand van Louvre en Eiffeltoren.',
-            rooms: ['Parijs Klassiek', 'Seine View Suite'],
-            faq: [
-                { q: 'Is ontbijt inbegrepen?', a: 'Ja, Frans ontbijt is inbegrepen bij alle kamers.' }
-            ],
-            hotspots: [
-                { name: 'Eiffeltoren', distance: '1,2 km' },
-                { name: 'Louvre', distance: '800 m' }
-            ],
-            providers: [
-                { name: 'TUI', price: 140 },
-                { name: 'Sunweb', price: 135 },
-                { name: 'Corendon', price: 145 }
-            ]
-        }
-    ],
+    accommodations: [],
 
     // ========== INIT ==========
     init() {
+        this.accommodations = SITE_DATA.accommodations.map(src=>{
+            const photo=src.photo || '';
+            return {...src, __synth:true, whereKey:src.country, whereProvince:src.where, whatKeys:src.what, whoKeys:src.who,
+              accommodationKeys:src.accommodationTypes.map(x=>({'hotel-kamer':'hotel-room',appartement:'apartment'})[x]||x),
+              locationKeys:src.settings.includes('aan-zee')?['sea']:[],
+              facilityKeys:[...src.facilities, ...(src.facilities.includes('binnenzwembad')?['water']:[])],
+              description:src.intro, longDescription:src.goodToKnow, editorial:src.fitReason,
+              image:photo, images:photo?[photo]:[], rooms:[], providers:[], hotspots:[], faq:[],
+              editorialStories:SITE_DATA.stories.filter(a=>a.parkIds.includes(src.cmsId))};
+        });
         // Unified site header: alle pagina's delen dezelfde header via site.js
         if (typeof renderHeader === 'function') renderHeader('nav');
         this.bindTabs();
@@ -441,9 +145,10 @@ const app = {
         const who = params.get('who');
         const what = params.get('what');
         const whereRaw = params.get('where');
-        const where = whereRaw ? (whereMap[whereRaw] || whereRaw) : null;
+        const where = whereRaw ? (DATA.whereNL().some(([v])=>v===whereRaw)?whereRaw:(whereMap[whereRaw] || whereRaw)) : null;
         const whatMapped = what ? (whatMap[what] || what) : null;
 
+        if(where && DATA.whereNL().some(([v])=>v===where) && !this.labels.where[where]) this.labels.where[where]=DATA.label('where',where);
         const hasAny = (who && this.labels.who[who]) || (whatMapped && this.labels.what[whatMapped]) || (where && this.labels.where[where]);
         if (hasAny) {
             this.state.activeFilters = { who:[], what:[], where:[], accommodation:[], location:[], budget:[], facilities:[] };
@@ -568,13 +273,13 @@ const app = {
             const src = SITE_DATA.accommodations.find(a => a.id === n);
             if (src) {
                 // Cache: vermijd herhaalde synthese door per render-call
-                const cached = this.accommodations.find(a => a.id === n && a.__synth);
+                const cached = this.accommodations.find(a => a.id === n && a.cms);
                 if (cached) return cached;
                 // Verwijder eventueel colliding hardcoded entry uit
                 // de accommodations-pool zodat we 'm niet per ongeluk
                 // alsnog terugvinden via een latere lookup.
                 this.accommodations = this.accommodations.filter(a => a.id !== n);
-                return this._synthesizeFromSiteData(src);
+                return null;
             }
         }
         // 2) Fallback: hardcoded navigatie.js record (geen SITE_DATA-match)
@@ -1009,12 +714,12 @@ const app = {
             (acc.facilityKeys || []).slice(0, 3).forEach(k => pushUnique(this.labels.facilities[k], tagLabels));
             return `
                 <div class="accommodation-card" onclick="app.goToDetail(${acc.id})">
-                    <img src="${acc.image}" alt="${acc.name}" loading="lazy">
+                    ${acc.image ? `<img src="${acc.image}" alt="${acc.alt||acc.name}" loading="lazy">` : ''}
                     <div class="accommodation-card-content">
                         <h3>${acc.name}</h3>
                         <p class="accommodation-card-location">${acc.location}</p>
-                        <div class="accommodation-card-rating">⭐ ${acc.rating.toFixed(1)} (${acc.reviews})</div>
-                        <div class="accommodation-card-price">€${acc.price}/nacht</div>
+                        <div class="accommodation-card-rating">${USContent.label(acc)}</div>
+                        <div class="accommodation-card-price">Bekijk park</div>
                         <div class="accommodation-card-tags">
                             ${tagLabels.map(t => `<span class="tag">${t}</span>`).join('')}
                         </div>
@@ -1040,8 +745,9 @@ const app = {
         if (starsEl) starsEl.innerHTML = '';
 
         // Slider
-        document.getElementById('detail-main-image').src = acc.images[0];
-        document.getElementById('slider-index').textContent = 1;
+        const mainPhoto=document.getElementById('detail-main-image');
+        if(acc.images.length){mainPhoto.src=acc.images[0];mainPhoto.alt=acc.alt||acc.name;mainPhoto.hidden=false;}else{mainPhoto.removeAttribute('src');mainPhoto.hidden=true;}
+        document.getElementById('slider-index').textContent = acc.images.length ? 1 : 0;
         document.getElementById('slider-total').textContent = acc.images.length;
         document.getElementById('gallery-thumbnails').innerHTML = acc.images.map((img, idx) => `
             <div class="thumbnail ${idx === 0 ? 'active' : ''}" onclick="app.changeImage(${idx}, this)">
@@ -1192,7 +898,7 @@ const app = {
         document.getElementById('ihk-list').innerHTML = `
             <li><span class="ihk-icon">🧑</span><div><strong>Ideaal voor:</strong> ${acc.idealFor || acc.whoKeys.map(k => this.labels.who[k]).filter(Boolean).join(', ')}</div></li>
             <li><span class="ihk-icon">🌳</span><div><strong>Ligging:</strong> ${acc.situated || acc.location}</div></li>
-            <li><span class="ihk-icon">⭐</span><div><strong>Beoordeling:</strong> ${acc.rating.toFixed(1)}/10 op basis van ${acc.reviews} beoordelingen</div></li>
+            <li><span class="ihk-icon">⭐</span><div><strong>Redactielabel:</strong> ${USContent.label(acc)}${acc.visitedBy?' · '+acc.visitedBy:''}</div></li>
         `;
 
         document.getElementById('detail-location').textContent = '📍 ' + acc.location;
@@ -1214,18 +920,19 @@ const app = {
             applyFavState();
             favBtn.onclick = () => { toggleFavorite(acc.id); applyFavState(); };
         }
-        document.getElementById('detail-price').textContent = `€${acc.price}`;
+        document.getElementById('detail-price').textContent = 'Bij de aanbieder';
 
         // Sticky CTA
         document.getElementById('sticky-cta-title').textContent = acc.name;
-        document.getElementById('sticky-cta-price').textContent = `€${acc.price}`;
+        document.getElementById('sticky-cta-price').textContent = 'Bekijk beschikbaarheid';
 
         // ===== Details-tab =====
         document.getElementById('editorial-verdict').textContent = acc.editorial ||
             'De redactie werkt aan een uitgebreid oordeel voor deze accommodatie.';
         document.getElementById('detail-long-description').textContent = acc.longDescription;
         // "Belangrijkste faciliteiten" is vervangen door het Reviews-blok (zie verderop).
-        this.renderReviewsRail(acc);
+        document.getElementById('reviews-rail').innerHTML='<p>Er zijn nog geen geverifieerde gastreviews op Urlaubspotter.</p>';
+        for(const id of ['reviews-all-link','btn-write-review']){const el=document.getElementById(id);if(el)el.hidden=true;}
 
         // Reisverslagen van onze redactie
         const storiesEl = document.getElementById('editorial-stories');
@@ -1236,21 +943,21 @@ const app = {
                 <article class="story-card">
                     <div class="story-tags">
                         <span class="story-verified">✓ ZELF BEZOCHT &amp; GEVERIFIEERD</span>
-                        <span class="story-rating">★ ${s.rating.toFixed(1)}</span>
+                        
                     </div>
                     <h4 class="story-title">${s.title}</h4>
                     <div class="story-author">
                         <div class="story-avatar">👤</div>
                         <div class="story-meta">
                             <div class="name">${s.author} <span class="verified-check">✓</span></div>
-                            <div><strong>Rol:</strong> ${s.role}</div>
-                            <div><strong>Met wie:</strong> ${s.with}</div>
-                            <div><strong>Bezocht:</strong> ${s.when}</div>
+                            
+                            
+                            ${s.visitPeriod ? '<div>'+s.visitPeriod+'</div>' : ''}
                         </div>
                     </div>
-                    <p class="story-excerpt">${s.excerpt}</p>
+                    <p class="story-excerpt">${s.intro}</p>
                     <div class="story-footer">
-                        <span>${s.replies} reacties</span>
+                        
                         <a href="${s.id ? 'reisverslag-detail.html?id=' + s.id : 'reisverslagen.html'}" class="story-read">Lees reisverslag →</a>
                     </div>
                 </article>
@@ -1260,131 +967,21 @@ const app = {
         // Het oude inline "Beoordelingen van gasten" blok is vervangen door
         // renderReviewsRail() bovenaan de Details-tab.
 
-        // Rooms — direct zichtbaar met afbeelding per kamertype
-        const roomGradients = [
-            ['#667eea','#764ba2'], ['#f093fb','#f5576c'], ['#4facfe','#00c6ff'],
-            ['#43e97b','#38f9d7'], ['#fa709a','#fee140'], ['#a8edea','#fed6e3']
-        ];
-        const roomEmoji = (name) => {
-            const s = (name || '').toLowerCase();
-            if (s.includes('suite')) return '🛏️';
-            if (s.includes('villa')) return '🏡';
-            if (s.includes('chalet')) return '🏔️';
-            if (s.includes('bungalow')) return '🏘️';
-            if (s.includes('tent') || s.includes('safari') || s.includes('glamping')) return '⛺';
-            if (s.includes('apart') || s.includes('appart')) return '🏢';
-            if (s.includes('lodge')) return '🌲';
-            return '🛏️';
-        };
-        document.getElementById('rooms-list').innerHTML = acc.rooms.map((r, i) => {
-            const [c1, c2] = roomGradients[i % roomGradients.length];
-            const emoji = roomEmoji(r);
-            const img = `data:image/svg+xml;utf8,${encodeURIComponent(
-                `<svg xmlns='http://www.w3.org/2000/svg' width='480' height='300' viewBox='0 0 480 300'>
-                 <defs><linearGradient id='rg' x1='0' y1='0' x2='1' y2='1'>
-                 <stop offset='0%' stop-color='${c1}'/><stop offset='100%' stop-color='${c2}'/>
-                 </linearGradient></defs>
-                 <rect width='480' height='300' fill='url(%23rg)'/>
-                 <text x='240' y='180' font-size='120' text-anchor='middle' font-family='system-ui'>${emoji}</text>
-                 </svg>`)}`;
-            return `
-                <div class="room-item">
-                    <img class="room-image" src="${img}" alt="${r}" loading="lazy">
-                    <div class="room-body">
-                        <div class="room-name">${r}</div>
-                        <p>Comfortabel en goed uitgerust met moderne voorzieningen.</p>
-                    </div>
-                </div>
-            `;
-        }).join('');
-
-        // ===== Info-tab =====
-        // Klimaat — defensieve fallback: als een record geen climate-
-        // array heeft (bv. een legacy hardcoded entry die ooit zonder
-        // climate werd toegevoegd), genereren we er één op basis van
-        // de where-key zodat NOOIT meer een lege "Weer & Klimaat"
-        // bordered box verschijnt op een detail-pagina.
-        const region = acc.location.split(',').slice(-1)[0].trim();
-        document.getElementById('climate-title').textContent = `Weer & Klimaat — ${region}`;
-        let climate = acc.climate;
-        if (!climate || !climate.length) {
-            climate = this._buildContextualClimate({
-                where: acc.whereKey || '',
-                tags: acc.tags || []
-            });
-        }
-        document.getElementById('climate-months').innerHTML = climate.map(m => `
-            <div class="climate-month">
-                <div class="month-name">${m.month}</div>
-                <div class="climate-row">☀️ ${m.temp}°C</div>
-                <div class="climate-row">💧 ${m.rain} dagen regen</div>
-                <div class="climate-row">🌞 ${m.sun}u zon</div>
-            </div>
-        `).join('');
-
-        // Locatie & hotspots — eenvoudige kaart met pins
-        const mapEl = document.getElementById('hotspot-map');
-        const accX = acc.coords?.x ?? 50;
-        const accY = acc.coords?.y ?? 50;
-        // Genereer deterministische posities voor hotspot-pins rondom de accommodatie
-        const hotspotPins = acc.hotspots.map((h, i) => {
-            const angle = (i / Math.max(acc.hotspots.length, 1)) * Math.PI * 2;
-            const r = 18 + (i % 2) * 6;
-            const x = Math.max(8, Math.min(92, accX + Math.cos(angle) * r));
-            const y = Math.max(15, Math.min(85, accY + Math.sin(angle) * r));
-            return `<span class="hotspot-pin" data-kind="hotspot" style="left:${x}%; top:${y}%" title="${h.name}">📍</span>`;
-        }).join('');
-        mapEl.innerHTML = `
-            <span class="hotspot-pin" data-kind="accommodation" style="left:${accX}%; top:${accY}%" title="${acc.name}">📍</span>
-            ${hotspotPins}
-        `;
-        document.getElementById('hotspots-list').innerHTML =
-            acc.hotspots.map(h => `<li><span>📍 <strong>${h.name}</strong></span><span>${h.distance}</span></li>`).join('');
-
-        // Beoordelingskader — altijd renderen, ook als ratingFrame ontbreekt.
-        // Fallback: 6 standaard-categorieën afgeleid van acc.rating zodat het
-        // blok nooit leeg blijft en een zinvol beeld geeft.
-        const defaultFrame = (() => {
-            const base = typeof acc.rating === 'number' ? acc.rating : 8.5;
-            const clamp = (n) => Math.max(5, Math.min(10, n));
-            return {
-                ligging:           clamp(base + 0.3),
-                schoon:            clamp(base + 0.1),
-                personeel:         clamp(base + 0.2),
-                voorzieningen:     clamp(base - 0.1),
-                'prijs/kwaliteit': clamp(base - 0.3),
-                eten:              clamp(base - 0.2)
-            };
-        })();
-        const frame = (acc.ratingFrame && Object.keys(acc.ratingFrame).length) ? acc.ratingFrame : defaultFrame;
-        document.getElementById('rating-frame').innerHTML = Object.entries(frame).map(([label, raw]) => {
-            const val = Number(raw) || 0;
-            const pct = Math.max(0, Math.min(100, (val / 10) * 100));
-            const cap = label.charAt(0).toUpperCase() + label.slice(1);
-            return `
-                <div class="rating-row">
-                    <span class="rating-label">${cap}</span>
-                    <div class="rating-bar-wrap"><div class="rating-bar-fill" style="width:${pct}%"></div></div>
-                    <span class="rating-value">${val.toFixed(1)}</span>
-                </div>
-            `;
-        }).join('');
-
-        // FAQ + locatie-info
-        document.getElementById('faq-accordion').innerHTML = acc.faq.map(f => `
-            <div class="faq-item">
-                <div class="faq-question" onclick="app.toggleFAQ(this)">
-                    <span>${f.q}</span>
-                    <span class="faq-toggle">▼</span>
-                </div>
-                <div class="faq-answer"><p>${f.a}</p></div>
-            </div>
-        `).join('');
-        document.getElementById('location-info').textContent =
-            `Gelegen in ${acc.location}, op korte afstand van lokale attracties en voorzieningen.`;
-
-        // Prices
-        this.renderPriceComparison(acc);
+        // Original tabs stay in place; only supported values are filled.
+        const typeNames={'tent':'Eigen tent','caravan':'Caravan','mobile-home':'Stacaravan','bungalow':'Vakantiehuis / bungalow','chalet':'Chalet','safari-tent':'Safaritent','villa':'Villa','hotel-kamer':'Hotelkamer','appartement':'Appartement'};
+        document.getElementById('rooms-list').innerHTML=acc.accommodationTypes.map(k=>typeNames[k]).filter(Boolean)
+            .map(n=>`<div class="room-item"><div class="room-body"><div class="room-name">${n}</div><p>Bekijk het actuele aanbod bij het park.</p></div></div>`).join('');
+        document.getElementById('rating-frame').textContent=USContent.label(acc)+(acc.visitedBy?' · '+acc.visitedBy:'');
+        document.getElementById('climate-months').textContent='Er zijn nog geen gecontroleerde klimaatcijfers toegevoegd.';
+        document.getElementById('hotspot-map').hidden=true;
+        const legend=document.querySelector('.hotspot-legend'); if(legend)legend.hidden=true;
+        document.getElementById('hotspots-list').innerHTML='';
+        document.getElementById('faq-accordion').textContent=acc.goodToKnow;
+        document.getElementById('location-info').textContent=acc.location;
+        const controls=document.querySelector('.price-controls'); if(controls)controls.style.display='none';
+        document.getElementById('price-table').innerHTML=`<tbody><tr><td>Actuele prijs en beschikbaarheid</td><td><a class="btn-primary" href="${acc.url}">Naar het park →</a></td></tr></tbody>`;
+        document.getElementById('price-unit').textContent='';
+        for(const selector of ['.price-toggle','.price-label']){const el=document.querySelector(selector);if(el)el.style.display='none';}
 
         // Vergelijkbare accommodaties: match op zelfde where of gedeelde what,
         // huidige uitsluiten, altijd minstens 3 resultaten tonen (pad aan met
@@ -1432,7 +1029,7 @@ const app = {
                         <h3>${a.name}</h3>
                         <p class="card-location">📍 ${a.location}</p>
                         ${matchesHtml}
-                        <div class="card-price">€${a.price}<small>/nacht</small></div>
+                        <div class="card-price">${USContent.label(a)}</div>
                     </div>
                 </a>
             `;
@@ -1499,7 +1096,7 @@ const app = {
         return this.accommodations.filter(acc => {
             if (f.who.length && !f.who.some(v => acc.whoKeys.includes(v))) return false;
             if (f.what.length && !f.what.some(v => acc.whatKeys.includes(v))) return false;
-            if (f.where.length && !f.where.includes(acc.whereKey)) return false;
+            if (f.where.length && !f.where.includes(acc.whereKey) && !f.where.includes(acc.whereProvince)) return false;
             if (f.accommodation.length && !f.accommodation.some(v => acc.accommodationKeys.includes(v))) return false;
             if (f.location.length && !f.location.some(v => acc.locationKeys.includes(v))) return false;
             if (f.facilities.length && !f.facilities.some(v => acc.facilityKeys.includes(v))) return false;
@@ -1681,6 +1278,7 @@ const app = {
     },
 
     sortPrices() {
+        if (this.accommodations.find(a=>a.id===this.state.currentDetailId)?.cms) return;
         const acc = this.accommodations.find(a => a.id === this.state.currentDetailId);
         if (acc) this.renderPriceComparison(acc);
     },

@@ -356,8 +356,8 @@ function renderListingPreview(containerId, accommodations, { limit = 6 } = {}) {
         return `
         <a class="listing-card" href="Navigatie.html?acc=${a.id}">
             <div class="listing-card-img" style="background: ${gradientFor(a)}">
-                <img src="${photoUrlFor(a, 640, 420)}" alt="${a.name}" loading="lazy" onerror="this.style.display='none'"/>
-                <span class="listing-card-emoji" aria-hidden="true">${a.emoji || '✦'}</span>
+                ${USCatalog.photo(a)}
+                ${a.photo ? '' : `<span class="listing-card-emoji" aria-hidden="true">${a.emoji || '✦'}</span>`}
                 <span class="listing-card-badge">${DATA.label('where', a.where)}</span>
             </div>
             <div class="listing-card-body">
@@ -367,8 +367,7 @@ function renderListingPreview(containerId, accommodations, { limit = 6 } = {}) {
                     ${signals.map(s => `<li class="listing-card-match-row">${_MATCH_CHECK_SVG}<span>${s}</span></li>`).join('')}
                 </ul>
                 <div class="listing-card-foot">
-                    <span class="listing-card-rating">★ ${a.rating.toFixed(1)} · ${a.reviews}</span>
-                    <span class="listing-card-price">€${a.price}<small>/nacht</small></span>
+                    <span class="listing-card-rating">${USContent.label(a)}</span><span class="listing-card-price">Bekijk park</span>
                 </div>
             </div>
         </a>`;
@@ -768,12 +767,14 @@ function photoQueryFor(acc) {
 }
 // Unsplash Source — deterministic per seed
 function photoUrlFor(acc, w = 640, h = 420) {
+    if(acc.cms) return acc.photo || '';
     const q = encodeURIComponent(photoQueryFor(acc));
     const seed = encodeURIComponent('upspot-' + acc.id);
     return `https://source.unsplash.com/${w}x${h}/?${q}&sig=${seed}`;
 }
 // Editorial photo voor blog/story-entries — gebruikt categorie of tag-hint
 function photoUrlForEditorial(item, w = 720, h = 460) {
+    if (item.photo) return item.photo;
     const cat = (item.category || '').toLowerCase();
     const map = {
         'kamperen': 'camping,nature', 'wellness': 'spa,relaxation',
@@ -1295,7 +1296,7 @@ function renderSiteSearchResults(q) {
                     <span class="ss-body"><span class="ss-name">${l}</span><span class="ss-meta">Reisgezelschap</span></span>
                 </a>`).join(''));
     }
-    if (!groups.length) return `<div class="ss-empty">Geen resultaten voor "${q}"</div>`;
+    if (!groups.length) return `<div class="ss-empty">Geen resultaten voor "${USCatalog.esc(q)}"</div>`;
     return groups.join('');
 }
 
@@ -1375,7 +1376,7 @@ function renderNewsSocial(containerId) {
         <div class="news-block">
             <h3>Meld je aan voor onze nieuwsbrief</h3>
             <p>Ontvang de leukste aanbiedingen, reistips en nieuwe gidsen in je mailbox.</p>
-            <form class="news-form" onsubmit="event.preventDefault(); alert('Bedankt voor je aanmelding!'); this.reset();">
+            <form class="news-form" onsubmit="event.preventDefault(); alert('Aanmelden is nog niet beschikbaar.');">
                 <input type="email" placeholder="Jouw emailadres" required>
                 <button type="submit">Aanmelden</button>
             </form>
@@ -1516,4 +1517,32 @@ function renderKeuzehulpHero(containerId) {
             </div>
         </section>
     `;
+}
+
+function renderRealStories(id) {
+    const box=document.getElementById(id);
+    if(!box)return;
+    const colors=['#4facfe,#00c6ff','#43e97b,#38f9d7','#f093fb,#f5576c'];
+    box.innerHTML=SITE_DATA.stories.map((a,i)=>`<article class="editorial-card">
+      <div class="editorial-card-img" style="background:${a.photo?'url('+a.photo+') center/cover':'linear-gradient(135deg,'+colors[i%colors.length]+')'}"></div>
+      <div class="editorial-card-body"><span class="editorial-author">Door ${a.author}</span><h3>${a.title}</h3><p>${a.intro}</p>
+      <a class="link" href="reisverslag-detail.html?id=${a.id}">Lees het verslag →</a></div>
+      </article>`).join('');
+}
+function renderVerifiedOffers() {
+    const parks=SITE_DATA.accommodations;
+    document.querySelectorAll('.offer-grid').forEach((grid,i)=>{
+      const section=grid.closest('section');
+      const heading=section?.querySelector('.offer-head h2');
+      if(heading)heading.textContent=i===0?'Aanbiedingen bij de aanbieders':'Last minutes bij de aanbieders';
+      const link=section?.querySelector('.section-head > a');
+      if(link){link.href='alle-vakanties.html';link.textContent='Bekijk alle accommodaties →';}
+      grid.querySelectorAll('.offer-card').forEach((card,j)=>{
+        const park=parks[i*5+j];
+        if(!park) {card.hidden=true;return;}
+        card.href=park.url;
+        card.querySelector('.offer-badge').textContent='Bij de aanbieder';
+        card.querySelector('.offer-body p').textContent=park.name+' · Bekijk actuele prijzen en beschikbaarheid';
+      });
+    });
 }

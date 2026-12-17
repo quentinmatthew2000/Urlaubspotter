@@ -91,8 +91,8 @@
     <div class="footer-bottom"></div>
 </footer>
 
-<script src="site-data.js?v=14"></script>
-<script src="site.js?v=33"></script>
+<script src="site-data.js?v=20261217-inhoud2"></script>
+<script src="site.js?v=20261217-inhoud2"></script>
 <script src="search-navigation.js?v=9"></script>
 <script>
     renderHeader('nav');
@@ -113,7 +113,7 @@
     const id = qp.get('id');
 
     let acc = null;
-    if (slug) acc = SITE_DATA.accommodations.find(a => slugify(a.name) === slug);
+    if (slug) acc = SITE_DATA.accommodations.find(a => a.route === slug || slugify(a.name) === slug);
     if (!acc && id) acc = SITE_DATA.accommodations.find(a => String(a.id) === id);
 
     const bc = document.getElementById('acd-bc');
@@ -125,7 +125,7 @@
         main.innerHTML = `
             <div class="acd-empty">
                 <h1>Accommodatie niet gevonden</h1>
-                <p class="lead">We konden geen accommodatie vinden voor "<code>${slug || id || ''}</code>".</p>
+                <p class="lead">We konden geen accommodatie vinden voor "<code>${USCatalog.esc(slug || id || '')}</code>".</p>
                 <a class="acd-cta" href="accommodaties.html">Bekijk alle accommodaties →</a>
             </div>
         `;
@@ -145,7 +145,7 @@
 
         main.innerHTML = `
             <div class="acd-hero" style="background: ${grad}">
-                <span aria-hidden="true">${acc.emoji || '🏝️'}</span>
+                ${USCatalog.photo(acc) || acc.emoji}
             </div>
             <div class="acd-grid">
                 <div>
@@ -160,18 +160,12 @@
                     <div class="detail-tags" id="detail-tags"></div>
                     <div class="acd-card" style="margin-top: 18px;">
                         <h2 style="margin-bottom: 8px;">Over deze accommodatie</h2>
-                        <p>${acc.name} is een populaire keuze voor ${acc.who.map(w => DATA.label('who', w)).join(', ')}.
-                        Het type accommodatie sluit aan bij ${acc.what.map(w => DATA.label('what', w)).join(', ')}.</p>
-                        <div class="acd-meta-row">
-                            <span>★ ${acc.rating.toFixed(1)} · ${acc.reviews} reviews</span>
-                            <span><strong>€${acc.price}</strong> per nacht</span>
-                        </div>
+                        <p>${acc.intro}</p><p>${acc.fitReason}</p><p>${acc.goodToKnow}</p><p>${USContent.label(acc)}</p>
                     </div>
                 </div>
                 <aside class="acd-card">
                     <h3 style="margin-bottom: 8px;">Boeken</h3>
-                    <p style="color: var(--secondary); font-size: 0.95rem;">Vanaf <strong>€${acc.price}</strong> per nacht. Beschikbaarheid op aanvraag.</p>
-                    <a class="acd-cta" href="#">Beschikbaarheid checken →</a>
+                    <p>Bekijk prijzen en beschikbaarheid bij het park.</p><a class="acd-cta" href="${acc.url}">Naar de officiële website →</a>
                 </aside>
             </div>
         `;

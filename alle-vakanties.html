@@ -210,9 +210,6 @@
                 <label for="sort">Sorteer:</label>
                 <select id="sort">
                     <option value="popular">Populair</option>
-                    <option value="rating">Hoogste beoordeling</option>
-                    <option value="price-asc">Prijs laag → hoog</option>
-                    <option value="price-desc">Prijs hoog → laag</option>
                 </select>
             </div>
         </div>
@@ -225,8 +222,8 @@
     <div class="footer-bottom"></div>
 </footer>
 
-<script src="site-data.js?v=14"></script>
-<script src="site.js?v=33"></script>
+<script src="site-data.js?v=20261217-inhoud2"></script>
+<script src="site.js?v=20261217-inhoud2"></script>
 <script>
     renderHeader('nav');
     renderFooter();
@@ -258,12 +255,12 @@
         'aanbieding': {
             icon:  '€',
             title: 'Aanbiedingen',
-            sub:   'Geselecteerde accommodaties met actuele korting of voordeel.',
+            sub:   'Er zijn nog geen actuele aanbiedingen gecontroleerd.',
         },
         'lastminute': {
             icon:  '⏱',
             title: 'Last minute reizen',
-            sub:   'Last-minute vertrekkers — beperkte beschikbaarheid, snel vertrek.',
+            sub:   'Er zijn nog geen actuele last minutes gecontroleerd.',
         },
     };
     if (dealKey && DEAL_META[dealKey]) {
@@ -280,6 +277,7 @@
     }
 
     const priceInput = document.getElementById('f-price');
+    if(priceInput)priceInput.parentElement.hidden=true;
     const priceVal = document.getElementById('price-val');
     const sortSel = document.getElementById('sort');
     const listingEl = document.getElementById('listing');
@@ -298,7 +296,6 @@
             where: where || undefined,
             deal: dealKey || undefined,
         });
-        list = list.filter(a => a.price <= maxPrice);
         // Vrije zoekopdracht (?q=) matcht naam of locatie (case-insensitive)
         if (qText) list = list.filter(a =>
             (a.name || '').toLowerCase().includes(qText) ||

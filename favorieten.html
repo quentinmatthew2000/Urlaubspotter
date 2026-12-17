@@ -289,8 +289,8 @@
     <div class="footer-bottom"></div>
 </footer>
 
-<script src="site-data.js?v=14"></script>
-<script src="site.js?v=33"></script>
+<script src="site-data.js?v=20261217-inhoud2"></script>
+<script src="site.js?v=20261217-inhoud2"></script>
 <script>
     renderHeader('favorites');
     renderFooter();
@@ -545,8 +545,7 @@
                     <h3 class="compare-title">${acc.name}</h3>
                     <p class="compare-loc">📍 ${acc.location}</p>
                     <div class="compare-meta-row">
-                        <span class="compare-rating">★ ${acc.rating.toFixed(1)} <span class="compare-rating-count">· ${acc.reviews} reviews</span></span>
-                        <span class="compare-price">€${acc.price}<small> /nacht</small></span>
+                        <span class="compare-rating">${USContent.label(acc)}</span><span class="compare-price">Bekijk park</span>
                     </div>
                 </div>
                 <p class="compare-summary">${summary}</p>

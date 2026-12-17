@@ -56,52 +56,7 @@
         </div>
         <a class="link" href="reisverslagen.html">Alle reisverslagen →</a>
     </div>
-    <div class="editorial-grid" data-rail="320">
-        <article class="editorial-card">
-            <div class="editorial-card-img" style="background: linear-gradient(135deg, #4facfe 0%, #00c6ff 100%);">🏕️</div>
-            <div class="editorial-card-body">
-                <span class="editorial-author">Door Lisa · Redacteur kamperen</span>
-                <h3>3 dagen op Camping De Lakens — eerlijke review</h3>
-                <p>Wat viel ons op bij deze populaire camping aan de Noordzee? We sliepen er met ons gezin en beoordelen alles: van sanitair tot avondanimatie.</p>
-                <a class="link" href="reisverslag-detail.html?id=1">Lees het verslag →</a>
-            </div>
-        </article>
-        <article class="editorial-card">
-            <div class="editorial-card-img" style="background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);">⛰️</div>
-            <div class="editorial-card-body">
-                <span class="editorial-author">Door Mark · Redacteur bergvakanties</span>
-                <h3>Een week wandelen in Zuid-Tirol</h3>
-                <p>Hotel, hut of appartement — waar verblijf je als wandelaar het best? Mark test drie opties in de Dolomieten en deelt zijn voorkeuren.</p>
-                <a class="link" href="reisverslag-detail.html?id=2">Lees het verslag →</a>
-            </div>
-        </article>
-        <article class="editorial-card">
-            <div class="editorial-card-img" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);">🧖</div>
-            <div class="editorial-card-body">
-                <span class="editorial-author">Door Anouk · Redacteur wellness</span>
-                <h3>Wellness-weekenden in Nederland getest</h3>
-                <p>Van thermen in Limburg tot saunalandschap op de Veluwe. Anouk boekt vier wellness-hotels en geeft per plek haar gouden tips.</p>
-                <a class="link" href="reisverslag-detail.html?id=3">Lees het verslag →</a>
-            </div>
-        </article>
-        <article class="editorial-card">
-            <div class="editorial-card-img" style="background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);">🌴</div>
-            <div class="editorial-card-body">
-                <span class="editorial-author">Door Kevin · Redacteur zonvakanties</span>
-                <h3>Vergelijking: Griekse eilanden voor gezinnen</h3>
-                <p>Kreta, Rhodos of Kos? Kevin verbleef op alle drie en deelt per eiland de sterke en zwakke punten voor families met jonge kinderen.</p>
-                <a class="link" href="reisverslag-detail.html?id=4">Lees het verslag →</a>
-            </div>
-        </article>
-        <article class="editorial-card">
-            <div class="editorial-card-img" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">🎿</div>
-            <div class="editorial-card-body">
-                <span class="editorial-author">Door Esther · Redacteur wintersport</span>
-                <h3>5 onbekende skigebieden in Oostenrijk</h3>
-                <p>Weg van de drukte — Esther zocht rustige skidorpen uit die nog betaalbaar zijn en bezocht er vijf in één seizoen.</p>
-                <a class="link" href="reisverslag-detail.html?id=5">Lees het verslag →</a>
-            </div>
-        </article>
+    <div class="editorial-grid" id="live-story-preview" data-rail="320">
     </div>
 </section>
 </div>
@@ -267,8 +222,8 @@
     <div class="footer-bottom"></div>
 </footer>
 
-<script src="site-data.js?v=14"></script>
-<script src="site.js?v=33"></script>
+<script src="site-data.js?v=20261217-inhoud2"></script>
+<script src="site.js?v=20261217-inhoud2"></script>
 <script src="search-navigation.js?v=9"></script>
 <script src="inspiration-tabs.js?v=21"></script>
 <script>
@@ -281,6 +236,8 @@
     // CTA-kaart. Andere pagina's blijven renderKeuzehulpCTA gebruiken.
     renderKeuzehulpHero('keuzehulp-block');
     renderBlogPreview('blog-preview', 'Vakantie');
+    renderRealStories('live-story-preview');
+    renderVerifiedOffers();
     renderNewsSocial('news-social');
     renderFooter();
 

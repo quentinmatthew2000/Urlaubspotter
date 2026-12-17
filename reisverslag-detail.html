@@ -59,13 +59,14 @@
     <div class="footer-bottom"></div>
 </footer>
 
-<script src="site-data.js?v=14"></script>
-<script src="site.js?v=33"></script>
+<script src="site-data.js?v=20261217-inhoud2"></script>
+<script src="site.js?v=20261217-inhoud2"></script>
 <script>
     renderHeader('');
     renderFooter();
 
     function bgImage(spec) {
+        if(typeof spec==='string'&&spec.startsWith('https://cdn.sanity.io/images/ao94wq02/test/'))return spec;
         const m = (spec || '').match(/^gradient:([^,]+),([^|]+)\|(.+)$/);
         if (!m) return '';
         const [, c1, c2, emoji] = m;
@@ -94,7 +95,7 @@
         document.title = `${story.title} · Urlaubspotter`;
         document.getElementById('bc-current').textContent = story.title;
         const dateStr = story.date ? new Date(story.date).toLocaleDateString('nl-NL', { year:'numeric', month:'long', day:'numeric' }) : '';
-        const paragraphs = (story.content || '').split(/\n\n+/).map(p => `<p>${p.trim()}</p>`).join('');
+        const paragraphs = story.contentHtml;
         article.innerHTML = `
             <a href="reisverslagen.html" class="article-back">← Alle reisverslagen</a>
             <div class="article-hero" style="background-image:url('${bgImage(story.image)}')"></div>
