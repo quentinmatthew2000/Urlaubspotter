@@ -1494,11 +1494,11 @@ function renderKeuzehulpHero(containerId) {
     // geen gold, geen decoratieve experimentele lagen. Calm,
     // trustworthy, premium-modern travel-platform register.
     el.innerHTML = `
-        <section class="kh-hero" aria-label="Start de keuzehulp">
+        <section class="kh-hero" aria-label="Keuzehulp">
             <div class="kh-hero-content">
                 <span class="kh-hero-eyebrow">Keuzehulp</span>
                 <h2 class="kh-hero-title">Vind de vakantie die bij je past.</h2>
-                <p class="kh-hero-lead">Beantwoord zeven korte vragen en wij stellen een persoonlijke lijst samen — accommodaties, bestemmingen en tips, op maat van jouw reisstijl.</p>
+                <p class="kh-hero-lead">Beantwoord zeven korte vragen en krijg maximaal zes passende accommodaties, met uitleg waarom ze bij je passen.</p>
                 <div class="kh-hero-actions">
                     <a class="btn btn-primary kh-hero-cta" href="Keuzehulp.html">Vind mijn vakantie</a>
                     <a class="kh-browse-link" href="accommodaties.html">Bekijk alle accommodaties</a>
@@ -1537,4 +1537,48 @@ function renderThemedCollections() {
              <div class="offer-body"><p><strong>${a.name}</strong><br><span>${t.good}</span></p><span class="offer-arrow" aria-hidden="true">›</span></div>
            </a>`).join('');
     }
+}
+
+// Eén inspiratieblok op de homepage. De oude themalinks blijven
+// werken, ook wanneer iemand via een link direct naar een thema gaat.
+function bindHomeEditorial() {
+    const box=document.getElementById('ontdek-meer');
+    if(!box)return;
+    const buttons=[...box.querySelectorAll('[data-editorial-view]')];
+    function show(key) {
+        for(const b of buttons) {
+            const on=b.dataset.editorialView===key;
+            b.setAttribute('aria-pressed',String(on));
+            const section=document.getElementById(b.getAttribute('aria-controls'));
+            section.hidden=!on;
+            if(on)section.querySelectorAll('[data-rail]').forEach(grid=>makeHorizontalRail(grid,{itemMinWidth:Number(grid.dataset.rail),threshold:2}));
+        }
+    }
+    function checkHash() {
+        const key=location.hash.slice(1);
+        if (!['thema-hond','thema-regen'].includes(key))return;
+        show('themas');
+        requestAnimationFrame(()=>document.getElementById(key)?.scrollIntoView({block:'start'}));
+    }
+    buttons.forEach(b=>b.addEventListener('click',()=>show(b.dataset.editorialView)));
+    window.addEventListener('hashchange', checkHash);
+    box.ownerDocument.querySelectorAll('a[href$="#thema-hond"],a[href$="#thema-regen"]').forEach(a=>a.addEventListener('click',()=>show('themas')));
+    show('themas');
+    checkHash();
+}
+
+// Compacte filterbalk: op telefoon eerst de resultaten, filters op verzoek.
+function bindResultFilters(buttonId, panelId) {
+    const button=document.getElementById(buttonId), panel=document.getElementById(panelId);
+    if(!button||!panel||button.dataset.bound)return;
+    button.dataset.bound="true";
+    const set=(on,focus=false)=>{
+        button.setAttribute('aria-expanded',String(on));
+        panel.classList.toggle('filters-open',on);
+        if(focus)button.focus();
+    };
+    set(false);
+    button.addEventListener('click',()=>set(button.getAttribute('aria-expanded')!=='true'));
+    panel.querySelector('[data-filter-done]')?.addEventListener('click',()=>set(false,true));
+    panel.addEventListener('keydown',e=>{if(e.key==='Escape'&&button.getClientRects().length){e.preventDefault();set(false,true);}});
 }

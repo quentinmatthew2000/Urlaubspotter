@@ -116,6 +116,7 @@ const app = {
         // Unified site header: alle pagina's delen dezelfde header via site.js
         if (typeof renderHeader === 'function') renderHeader('nav');
         this.bindTabs();
+        bindResultFilters('nav-toggle-filters','nav-result-filters');
         this.bindBrowserBack();
         const params = new URLSearchParams(window.location.search);
 
@@ -207,13 +208,12 @@ const app = {
     },
 
     goBack() {
-        // Deterministische back-navigation: altijd terug naar homepage.
-        // Geen browser-history detectie, geen referrer-checks, geen
-        // interne SPA-jumps meer — de oude varianten gaven onbe-
-        // trouwbaar gedrag op mobile (lege listing-views, willekeurige
-        // page-history-state, geen referrer bij bookmark-opens).
-        // Eén voorspelbaar gedrag = beter UX dan zes 'slimme' paden
-        // die elk hun eigen edge-cases hebben.
+        try {
+            const from=new URL(document.referrer);
+            const sameSite=from.origin===location.origin && from.pathname.startsWith(new URL('.',location.href).pathname);
+            const isResults=/(?:accommodaties|Niveau[234]-[^/]+|Keuzehulp|Navigatie)\.html$/i.test(from.pathname) && !from.searchParams.has('acc');
+            if(sameSite&&isResults&&history.length>1){history.back();return;}
+        }catch{}
         window.location.href = 'index.html';
     },
 
@@ -692,6 +692,9 @@ const app = {
         const grid = document.getElementById('accommodations-grid');
         const noResults = document.getElementById('no-results');
         document.getElementById('results-count').textContent = filtered.length;
+        const n = Object.entries(this.state.activeFilters).filter(([k])=>k!=='budget').reduce((i,[,v])=>i+v.length,0);
+        const filterButton=document.getElementById('nav-toggle-filters');
+        if(filterButton)filterButton.textContent='Filters'+(n?' ('+n+')':'');
 
         if (filtered.length === 0) {
             grid.innerHTML = '';
@@ -717,7 +720,7 @@ const app = {
             (acc.locationKeys || []).slice(0, 1).forEach(k => pushUnique(this.labels.location[k], tagLabels));
             (acc.facilityKeys || []).slice(0, 3).forEach(k => pushUnique(this.labels.facilities[k], tagLabels));
             return `
-                <div class="accommodation-card" onclick="app.goToDetail(${acc.id})">
+                <a class="accommodation-card" href="${USCatalog.detail(acc)}">
                     ${acc.image ? `<img src="${acc.image}" alt="${acc.alt||acc.name}" loading="lazy">` : ''}
                     <div class="accommodation-card-content">
                         <h3>${acc.name}</h3>
@@ -726,7 +729,7 @@ const app = {
                         <div class="accommodation-card-price">Bekijk park</div>
                         ${USCatalog.comparison(acc)}
                     </div>
-                </div>
+                </a>
             `;
         }).join('');
     },
@@ -903,13 +906,9 @@ const app = {
             }
         }
 
-        // In het kort
-        document.getElementById('ihk-list').innerHTML = `
-            <li><span class="ihk-icon">🧑</span><div><strong>Ideaal voor:</strong> ${acc.idealFor || acc.whoKeys.map(k => this.labels.who[k]).filter(Boolean).join(', ')}</div></li>
-            <li><span class="ihk-icon">🌳</span><div><strong>Ligging:</strong> ${acc.situated || acc.location}</div></li>
-            <li><span class="ihk-icon">⭐</span><div><strong>Redactielabel:</strong> ${USContent.label(acc)}</div></li>
-        `;
-
+        // Factual summary: who, reasons to choose, and a practical note.
+        document.getElementById('ihk-list').innerHTML = USCatalog.comparison({...acc,tags:[]},{whyLabel:"Waarom dit past"});
+        
         document.getElementById('detail-location').textContent = '📍 ' + acc.location;
         document.getElementById('detail-description').textContent = acc.description;
 
@@ -934,23 +933,21 @@ const app = {
         document.getElementById('sticky-cta-title').textContent = acc.name;
         document.getElementById('sticky-provider-link').href = acc.url;
 
-        // ===== Details-tab =====
-        document.getElementById('editorial-verdict').textContent = acc.editorial ||
-            'De redactie werkt aan een uitgebreid oordeel voor deze accommodatie.';
-        document.getElementById('detail-long-description').textContent = acc.longDescription;
-        // "Belangrijkste faciliteiten" is vervangen door het Reviews-blok (zie verderop).
-        document.getElementById('reviews-rail').innerHTML='<p>Er zijn nog geen geverifieerde gastreviews op Urlaubspotter.</p>';
-        for(const id of ['reviews-all-link','btn-write-review']){const el=document.getElementById(id);if(el)el.hidden=true;}
-
         // Reisverslagen van onze redactie
         const storiesEl = document.getElementById('editorial-stories');
         if ((acc.editorialStories || []).length === 0) {
-            storiesEl.innerHTML = `<p style="color:var(--secondary)">Er zijn nog geen redactie-reisverslagen voor deze accommodatie.</p>`;
+            storiesEl.innerHTML = '';
+            storiesEl.hidden=true;
+            const storiesHead=document.querySelector('.editorial-stories-heading');
+            if(storiesHead)storiesHead.hidden=true;
         } else {
+            storiesEl.hidden=false;
+            const storiesHead=document.querySelector('.editorial-stories-heading');
+            if(storiesHead)storiesHead.hidden=false;
             storiesEl.innerHTML = acc.editorialStories.map(s => `
                 <article class="story-card">
                     <div class="story-tags">
-                        <span class="story-verified">✓ ZELF BEZOCHT &amp; GEVERIFIEERD</span>
+                        <span class="story-verified">✓ Bezocht door de redactie</span>
                         
                     </div>
                     <h4 class="story-title">${s.title}</h4>
@@ -979,16 +976,9 @@ const app = {
         const typeNames={'tent':'Eigen tent','caravan':'Caravan','mobile-home':'Stacaravan','bungalow':'Vakantiehuis / bungalow','chalet':'Chalet','safari-tent':'Safaritent','villa':'Villa','hotel-kamer':'Hotelkamer','appartement':'Appartement'};
         document.getElementById('rooms-list').innerHTML=acc.accommodationTypes.map(k=>typeNames[k]).filter(Boolean)
             .map(n=>`<div class="room-item"><div class="room-body"><div class="room-name">${n}</div><p>Bekijk het actuele aanbod bij het park.</p></div></div>`).join('');
-        document.getElementById('rating-frame').textContent=USContent.label(acc);
-        document.getElementById('climate-months').textContent='Er zijn nog geen gecontroleerde klimaatcijfers toegevoegd.';
-        document.getElementById('hotspot-map').hidden=true;
-        const legend=document.querySelector('.hotspot-legend'); if(legend)legend.hidden=true;
-        document.getElementById('hotspots-list').innerHTML='';
-        document.getElementById('faq-accordion').textContent=acc.goodToKnow;
         document.getElementById('location-info').textContent=acc.location;
-        const controls=document.querySelector('.price-controls'); if(controls)controls.style.display='none';
-        document.getElementById('price-table').innerHTML=`<tbody><tr><td>Actuele prijs en beschikbaarheid</td><td><a class="btn-primary" href="${acc.url}">Naar het park →</a></td></tr></tbody>`;
-
+        document.getElementById('detail-info-note').textContent=acc.goodToKnow||'';
+        
         // Vergelijkbare accommodaties: match op zelfde where of gedeelde what,
         // huidige uitsluiten, altijd minstens 3 resultaten tonen (pad aan met
         // best-gewaardeerde populaire items als er te weinig matches zijn).

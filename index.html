@@ -4,9 +4,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Urlaubspotter · Vind jouw perfecte vakantie</title>
-    <link rel="stylesheet" href="site.css?v=20261217-niveaus7">
-    <link rel="stylesheet" href="search-navigation.css?v=11">
-    <link rel="stylesheet" href="inspiration-tabs.css?v=20261217-niveaus7">
+    <link rel="stylesheet" href="site.css?v=20261217-kiezen9">
+    <link rel="stylesheet" href="search-navigation.css?v=20261217-rust8">
+    <link rel="stylesheet" href="inspiration-tabs.css?v=20261217-rust8">
 </head>
 <body class="hp-home">
 
@@ -28,73 +28,33 @@
 <!-- Inspiratie-tabs (Populair / Reisgezelschap / Vakantietype / Bestemmingen) -->
 <div id="inspiration-tabs"></div>
 
-<!-- "Populaire combinaties" verwijderd — content leeft nu in
-     "Inspiratie voor jou" (tab Populair) hierboven. -->
-
-<!-- 3. BLOG — Blogs & Tips (sleepbaar) -->
-<section class="section">
+<section class="section home-editorial" id="ontdek-meer" aria-labelledby="home-editorial-title">
     <div class="section-head">
-        <div>
-            <span class="eyebrow">Inspiratie</span>
-            <h2>Blogs & Tips</h2>
-        </div>
-        <a class="link" href="blogs.html">Alle artikelen →</a>
+        <h2 id="home-editorial-title">Ontdek op je gemak</h2>
     </div>
-    <div class="blog-grid" id="blog-preview" data-rail="260"></div>
-</section>
-
-<!-- REDACTIE — Reisverslagen (sleepbaar). Verplaatst boven
-     Populaire accommodaties zodat inspiration-first de homepage-
-     tonaliteit zet i.p.v. catalog-first. Beide blokken blijven
-     horizontaal swipeable op mobiel via data-rail. -->
-<div class="section-bg-alt-wrap">
-<section class="section">
-    <div class="section-head">
-        <div>
-            <span class="eyebrow">Van de redactie</span>
-            <h2>Reisverslagen van onze redactie</h2>
-        </div>
-        <a class="link" href="reisverslagen.html">Alle reisverslagen →</a>
+    <div class="home-editorial-controls" role="group" aria-label="Kies wat je wilt ontdekken">
+        <button type="button" class="section-switch" data-editorial-view="themas" aria-pressed="true" aria-controls="editorial-themas">Thema’s</button>
+        <button type="button" class="section-switch" data-editorial-view="tips" aria-pressed="false" aria-controls="editorial-tips">Blogs &amp; tips</button>
+        <button type="button" class="section-switch" data-editorial-view="verslagen" aria-pressed="false" aria-controls="editorial-verslagen">Reisverslagen</button>
     </div>
-    <div class="editorial-grid" id="live-story-preview" data-rail="320">
+    <div class="home-editorial-panel" id="editorial-themas">
+        <section id="thema-hond">
+            <div class="section-head"><h3>Met je hond naar zee</h3><a class="link" href="blogs.html">Lees de gids →</a></div>
+            <div class="offer-grid" data-rail="305"></div>
+        </section>
+        <section id="thema-regen">
+            <div class="section-head"><h3>Campings met een goed regenplan</h3><a class="link" href="blogs.html">Lees de gids →</a></div>
+            <div class="offer-grid" data-rail="305"></div>
+        </section>
     </div>
-</section>
-</div>
-
-<!-- POPULAIRE ACCOMMODATIES (sleepbaar) -->
-<section class="section">
-    <div class="section-head">
-        <div>
-            <span class="eyebrow">Nu populair</span>
-            <h2>Populaire accommodaties</h2>
-        </div>
-        <a class="link" href="Navigatie.html">Bekijk alle →</a>
+    <div class="home-editorial-panel" id="editorial-tips" hidden>
+        <p class="home-editorial-more"><a class="link" href="blogs.html">Alle artikelen →</a></p>
+        <div class="blog-grid" id="blog-preview" data-rail="270"></div>
     </div>
-    <div class="listing-grid" id="popular-listing" data-rail="280"></div>
-</section>
-
-<!-- 8. Redactionele selectie -->
-<div class="section-bg-alt-wrap">
-<section class="section" id="thema-hond">
-    <div class="section-head"><div class="offer-head"><span class="offer-icon" aria-hidden="true">🐾</span><div><span class="eyebrow">Van de redactie</span><h2>Met je hond naar zee</h2></div></div><a class="link" href="blogs.html">Lees de gids →</a></div>
-    <div class="offer-grid" data-rail="380"></div>
-</section>
-</div>
-
-<!-- 9. Redactionele selectie -->
-<section class="section" id="thema-regen">
-    <div class="section-head"><div class="offer-head"><span class="offer-icon" aria-hidden="true">☂</span><div><span class="eyebrow">Van de redactie</span><h2>Campings met een goed regenplan</h2></div></div><a class="link" href="blogs.html">Lees de gids →</a></div>
-    <div class="offer-grid" data-rail="380"></div>
-</section>
-
-<!-- De drie tegel-rijen onderaan (Wie / Wat / Waar) zijn verwijderd
-     omdat ze het oude discovery-systeem dupliceerden. De Keuzehulp-
-     CTA bovenaan is nu het primaire onboarding-blok; Inspiratie-tabs
-     verzorgen de granulaire navigatie. -->
-
-<!-- NIEUWSBRIEF + SOCIAL -->
-<section class="section">
-    <div class="news-social" id="news-social"></div>
+    <div class="home-editorial-panel" id="editorial-verslagen" hidden>
+        <p class="home-editorial-more"><a class="link" href="reisverslagen.html">Alle reisverslagen →</a></p>
+        <div class="editorial-grid" id="live-story-preview" data-rail="300"></div>
+    </div>
 </section>
 
 <footer class="site-footer">
@@ -102,30 +62,24 @@
     <div class="footer-bottom"></div>
 </footer>
 
-<script src="site-data.js?v=20261217-niveaus7"></script>
-<script src="site.js?v=20261217-niveaus7"></script>
-<script src="search-navigation.js?v=9"></script>
+<script src="site-data.js?v=20261217-kiezen9"></script>
+<script src="site.js?v=20261217-kiezen9"></script>
+<script src="search-navigation.js?v=20261217-kiezen9"></script>
 <script src="inspiration-tabs.js?v=20261217-niveaus7"></script>
 <script>
     renderHeader('home');
     renderSearchNavigation('hero-searchbar');
     renderInspirationTabs('inspiration-tabs', {compactHome:true});
 
-    renderListingPreview('popular-listing', SITE_DATA.accommodations.slice(0, 8), { limit: 8 });
     // Homepage gebruikt de emotionele hero-banner i.p.v. de compacte
     // CTA-kaart. Andere pagina's blijven renderKeuzehulpCTA gebruiken.
     renderKeuzehulpHero('keuzehulp-block');
     renderBlogPreview('blog-preview', 'Vakantie');
     renderRealStories('live-story-preview');
     renderThemedCollections();
-    renderNewsSocial('news-social');
     renderFooter();
 
-    // Activeer horizontale rails op alle [data-rail] blokken
-    document.querySelectorAll('[data-rail]').forEach(el => {
-        const min = parseInt(el.dataset.rail, 10) || 300;
-        makeHorizontalRail(el, { itemMinWidth: min });
-    });
+    bindHomeEditorial();
 </script>
 </body>
 </html>

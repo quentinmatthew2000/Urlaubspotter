@@ -7,15 +7,15 @@
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="0">
     <title>Wie + Wat · Urlaubspotter</title>
-    <link rel="stylesheet" href="site.css?v=20261217-niveaus7">
-    <link rel="stylesheet" href="inspiration-tabs.css?v=20261217-niveaus7">
+    <link rel="stylesheet" href="site.css?v=20261217-kiezen9">
+    <link rel="stylesheet" href="inspiration-tabs.css?v=20261217-rust8">
     <!-- Premium category hero — applyPremiumPage() overlay'd op deze
          pagina via premium-page.js. Themes adapteren zich aan {who,
          what, sub} context. Hero verbergt de vanilla breadcrumb +
          section.tight kop, mountet de inspiratie-tabs (sub-aware),
          en injecteert de Tips + Stories carousels gescoord tegen
          de actieve context. -->
-    <link rel="stylesheet" href="premium-hero.css?v=20261217-niveaus7">
+    <link rel="stylesheet" href="premium-hero.css?v=20261217-rust8">
 </head>
 <body>
 
@@ -71,18 +71,6 @@
     <div class="cat-grid small" id="campingtype-tiles"></div>
 </section>
 
-<!-- DERDE DIMENSIE: WAAR — landen -->
-<section class="section">
-    <div class="section-head">
-        <div>
-            <span class="eyebrow">Kies nu een bestemming</span>
-            <h2>Naar welk land wil je?</h2>
-            <p class="lead">Kies eerst op landniveau. Op de volgende stap kun je nog per regio filteren.</p>
-        </div>
-    </div>
-    <div class="cat-grid small" id="where-tiles"></div>
-</section>
-
 <!-- BLOG — Tips (sleepbaar) -->
 <div class="section-bg-alt-wrap">
 <section class="section">
@@ -104,47 +92,7 @@
      contextuele Inspiratie voor jou tabs. -->
 
 <!-- REDACTIE — direct boven de nieuwsbrief (sleepbaar) -->
-<div class="section-bg-alt-wrap">
-<section class="section">
-    <div class="section-head">
-        <div>
-            <span class="eyebrow">Van de redactie</span>
-            <h2>Reisverslagen van onze redactie</h2>
-            <p class="lead">Onze redactie test jaarlijks honderden accommodaties. Lees hun eerlijke ervaringen en tips.</p>
-        </div>
-        <a class="link" href="reisverslagen.html">Alle reisverslagen →</a>
-    </div>
-    <div class="editorial-grid" data-rail="320">
-        <article class="editorial-card">
-            <div class="editorial-card-img" style="background: linear-gradient(135deg, #4facfe 0%, #00c6ff 100%);">🏕️</div>
-            <div class="editorial-card-body">
-                <span class="editorial-author">Door Lisa · Redacteur kamperen</span>
-                <h3>3 dagen op Camping De Lakens — eerlijke review</h3>
-                <p>Wat viel ons op bij deze populaire camping aan de Noordzee?</p>
-                <a class="link" href="reisverslag-detail.html?id=1">Lees het verslag →</a>
-            </div>
-        </article>
-        <article class="editorial-card">
-            <div class="editorial-card-img" style="background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);">⛰️</div>
-            <div class="editorial-card-body">
-                <span class="editorial-author">Door Mark · Redacteur bergvakanties</span>
-                <h3>Een week wandelen in Zuid-Tirol</h3>
-                <p>Hotel, hut of appartement — waar verblijf je als wandelaar het best?</p>
-                <a class="link" href="reisverslag-detail.html?id=2">Lees het verslag →</a>
-            </div>
-        </article>
-        <article class="editorial-card">
-            <div class="editorial-card-img" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);">🧖</div>
-            <div class="editorial-card-body">
-                <span class="editorial-author">Door Anouk · Redacteur wellness</span>
-                <h3>Wellness-weekenden in Nederland getest</h3>
-                <p>Van thermen in Limburg tot saunalandschap op de Veluwe.</p>
-                <a class="link" href="reisverslag-detail.html?id=3">Lees het verslag →</a>
-            </div>
-        </article>
-    </div>
-</section>
-</div>
+
 
 <section class="section">
     <div class="news-social" id="news-social"></div>
@@ -155,10 +103,10 @@
     <div class="footer-bottom"></div>
 </footer>
 
-<script src="site-data.js?v=20261217-niveaus7"></script>
+<script src="site-data.js?v=20261217-kiezen9"></script>
 <script src="sub-context.js?v=1"></script>
 <script src="context-copy.js?v=1"></script>
-<script src="site.js?v=20261217-niveaus7"></script>
+<script src="site.js?v=20261217-kiezen9"></script>
 <script src="inspiration-tabs.js?v=20261217-niveaus7"></script>
 <script src="premium-page.js?v=20261217-niveaus7"></script>
 <script>
@@ -227,10 +175,7 @@
     // "Wellness Hotels voor koppels" doorklikt naar "Wellness Hotels
     // voor koppels in Italië" zonder z'n sub-context te verliezen.
     const subParam = sub ? `&sub=${sub}` : '';
-    renderCategoryTiles('where-tiles', DATA.countries(), {
-        linkBuilder: (v) => `Niveau4-WieWatWaar.html?who=${who}&what=${what}&where=${v}${subParam}`,
-        gradient: SITE_DATA.gradients.where
-    });
+
     // Legacy regions-tiles NL carousel removed \u2014 vervangen door
     // contextuele Inspiratie voor jou tabs.
 

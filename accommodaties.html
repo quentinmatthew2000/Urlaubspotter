@@ -4,8 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Accommodaties · Urlaubspotter</title>
-    <link rel="stylesheet" href="site.css?v=20261217-niveaus7">
-    <link rel="stylesheet" href="search-navigation.css?v=11">
+    <link rel="stylesheet" href="site.css?v=20261217-kiezen9">
+    <link rel="stylesheet" href="search-navigation.css?v=20261217-rust8">
     <style>
         /* Niveau 4 — alle filters actief. Sidebar + resultaten, met
            zichtbare actieve-filter-chips bovenaan. */
@@ -30,8 +30,8 @@
         .ac-filter-group:last-child { margin-bottom: 0; }
         .ac-filter-group h4 {
             font-size: 0.78rem;
-            text-transform: uppercase;
-            letter-spacing: 0.08em;
+            text-transform: none;
+            letter-spacing: 0;
             color: var(--secondary);
             margin-bottom: 10px;
             font-weight: 700;
@@ -151,60 +151,32 @@
 </nav>
 
 <div class="ac-layout">
-    <button class="ac-toggle-filters" id="toggle-filters">Filters tonen / verbergen</button>
+    <div class="ac-main-head result-toolbar"><div><h1>Accommodaties</h1><p class="count" aria-live="polite"><span id="count">0</span> resultaten</p></div>
+        <button type="button" class="result-filter-toggle" id="toggle-filters" aria-controls="sidebar" aria-expanded="false">Filters</button>
+    </div>
 
-    <aside class="ac-sidebar" id="sidebar">
+    <aside class="ac-sidebar result-filters" id="sidebar" aria-label="Accommodaties filteren">
         <div class="ac-filter-group">
-            <h4>Type</h4>
+            <label for="f-type">Type</label>
             <select id="f-type">
                 <option value="">Alle types</option>
             </select>
         </div>
         <div class="ac-filter-group">
-            <h4>Doelgroep</h4>
+            <label for="f-doelgroep">Doelgroep</label>
             <select id="f-doelgroep" multiple size="4" style="min-height:120px"></select>
         </div>
         <div class="ac-filter-group">
-            <h4>Land / regio</h4>
+            <label for="f-land">Land of regio</label>
             <select id="f-land">
                 <option value="">Alle bestemmingen</option>
             </select>
         </div>
-        <!-- Reisdata-filter is bewust verborgen op de resultatenpagina
-             (Wanneer wordt later opnieuw geactiveerd zodra het backend-
-             beschikbaarheidsmodel klaar is). De input-elementen blijven
-             aanwezig zodat applyFilters niets stukmaakt. -->
-        <div class="ac-filter-group" hidden style="display:none">
-            <h4>Reisdata</h4>
-            <div class="ac-date-row">
-                <input type="date" id="f-van" aria-label="Van" />
-                <input type="date" id="f-tot" aria-label="Tot" />
-            </div>
-        </div>
-        <div class="ac-filter-group">
-            <h4>Prijs per nacht</h4>
-            <input type="range" id="f-price" min="50" max="300" step="5" value="300">
-            <div class="ac-price-label">
-                <span>€50</span>
-                <span>max <strong id="price-val">€300</strong></span>
-            </div>
-        </div>
+        <button type="button" class="result-filter-done" data-filter-done>Toon resultaten</button>
         <button class="ac-reset" id="reset">Filters wissen</button>
     </aside>
 
-    <main>
-        <div class="ac-main-head">
-            <div>
-                <h1>Accommodaties</h1>
-                <p class="count"><span id="count">0</span> resultaten</p>
-            </div>
-            <div class="ac-sort">
-                <label for="sort">Sorteer:</label>
-                <select id="sort">
-                    <option value="popular">Populair</option>
-                </select>
-            </div>
-        </div>
+    <main class="ac-results">
         <div class="ac-active-filters" id="active-filters"></div>
         <div class="listing-grid" id="listing"></div>
     </main>
@@ -215,9 +187,9 @@
     <div class="footer-bottom"></div>
 </footer>
 
-<script src="site-data.js?v=20261217-niveaus7"></script>
-<script src="site.js?v=20261217-niveaus7"></script>
-<script src="search-navigation.js?v=9"></script>
+<script src="site-data.js?v=20261217-kiezen9"></script>
+<script src="site.js?v=20261217-kiezen9"></script>
+<script src="search-navigation.js?v=20261217-kiezen9"></script>
 <script>
     renderHeader('nav');
     renderFooter();
@@ -243,25 +215,17 @@
 
     if (qp.get('type'))      fType.value = qp.get('type');
     if (qp.get('land'))      fLand.value = qp.get('land');
-    if (qp.get('van'))       document.getElementById('f-van').value = qp.get('van');
-    if (qp.get('tot'))       document.getElementById('f-tot').value = qp.get('tot');
     if (qp.get('doelgroep')) {
         const wanted = new Set(qp.get('doelgroep').split(','));
         Array.from(fDoelgroep.options).forEach(o => { o.selected = wanted.has(o.value); });
     }
 
-    const qText = (qp.get('q') || '').trim().toLowerCase();
+    let qText = (qp.get('q') || '').trim().toLowerCase();
 
     // ---- Refs ----------------------------------------------------------
-    const priceInput  = document.getElementById('f-price');
-    if(priceInput)priceInput.parentElement.hidden=true;
-    const priceVal    = document.getElementById('price-val');
-    const sortSel     = document.getElementById('sort');
     const listingEl   = document.getElementById('listing');
     const countEl     = document.getElementById('count');
     const activeWrap  = document.getElementById('active-filters');
-    const fVan        = document.getElementById('f-van');
-    const fTot        = document.getElementById('f-tot');
 
     function selectedDoelgroep() {
         return Array.from(fDoelgroep.selectedOptions).map(o => o.value);
@@ -305,8 +269,6 @@
         const type = fType.value;
         const doelgroep = selectedDoelgroep();
         const land = fLand.value;
-        const maxPrice = parseInt(priceInput.value, 10);
-        priceVal.textContent = `€${maxPrice}`;
 
         let list = SITE_DATA.accommodations.slice();
 
@@ -331,12 +293,12 @@
             (a.location || '').toLowerCase().includes(qText)
         );
 
-        const mode = sortSel.value;
-        if (mode === 'rating')          list = [...list].sort((a, b) => b.rating - a.rating);
-        else if (mode === 'price-asc')  list = [...list].sort((a, b) => a.price - b.price);
-        else if (mode === 'price-desc') list = [...list].sort((a, b) => b.price - a.price);
 
         countEl.textContent = list.length;
+        const params = new URLSearchParams(location.search);
+        for(const [k,v] of Object.entries({type,land,doelgroep:doelgroep.join(',')})) {if(v)params.set(k,v);else params.delete(k);}
+        const query=params.toString(); history.replaceState(null,'',location.pathname+(query?'?'+query:''));
+        document.getElementById('toggle-filters').textContent = 'Filters'+((type?1:0)+(land?1:0)+doelgroep.length ? ' ('+((type?1:0)+(land?1:0)+doelgroep.length)+')' : '');
         renderResults(list);
         renderActiveFilters({ type, doelgroep, land });
     }
@@ -369,7 +331,7 @@
                 e.preventDefault();
                 const idx = parseInt(btn.dataset.chipIdx, 10);
                 const fn = chipRemovers[idx];
-                if (fn) fn();
+                if (fn) { fn(); (activeWrap.querySelector('button') || document.getElementById('toggle-filters')).focus(); }
             });
         });
     }
@@ -384,24 +346,19 @@
     renderActiveFilters = function (...args) { chipRemovers = []; return _origRender.apply(this, args); };
 
     // ---- Bindings ------------------------------------------------------
-    [fType, fLand, priceInput, sortSel, fVan, fTot].forEach(el => el.addEventListener('input', applyFilters));
+    [fType, fLand].forEach(el => el.addEventListener('input', applyFilters));
     fDoelgroep.addEventListener('change', applyFilters);
 
     document.getElementById('reset').addEventListener('click', () => {
         fType.value = '';
         Array.from(fDoelgroep.options).forEach(o => { o.selected = false; });
         fLand.value = '';
-        fVan.value = '';
-        fTot.value = '';
-        priceInput.value = 300;
-        sortSel.value = 'popular';
+        qText='';
         history.replaceState(null, '', location.pathname);
         applyFilters();
     });
 
-    document.getElementById('toggle-filters').addEventListener('click', () => {
-        document.getElementById('sidebar').classList.toggle('collapsed');
-    });
+    bindResultFilters('toggle-filters','sidebar');
 
     applyFilters();
 </script>

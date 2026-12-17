@@ -382,7 +382,7 @@
                         ${whoSectionHTML(state)}
                         ${whatSectionHTML(state)}
                         ${whereSectionHTML(state)}
-                        ${whenSectionHTML(state)}
+                        
                     </div>
                     <div class="sn-modal-footer">
                         <button type="button" class="sn-clear" data-sn-clear>Alles wissen</button>
@@ -426,7 +426,7 @@
                     ${whoSectionHTML(state)}
                     ${whatSectionHTML(state)}
                     ${whereSectionHTML(state)}
-                    ${whenSectionHTML(state)}
+                    
                 `;
                 // Scroll de uitgeklapte sectie in beeld zodat de inhoud
                 // (vooral de Waar-lijst op desktop) altijd zichtbaar is.
@@ -571,7 +571,7 @@
                     // Wat / Wanneer wil instellen.)
                     state.whereSelected = whereItem.dataset.snWhere;
                     state.whereQuery = "";
-                    state.activeSection = "when";
+                    state.activeSection = null;
                     renderModalBody();
                     return;
                 }
@@ -662,8 +662,6 @@
                 params.set("q", state.whereQuery);
             }
 
-            if (state.dateRange.start) params.set("van", state.dateRange.start);
-            if (state.dateRange.end)   params.set("tot", state.dateRange.end);
 
             const qs = params.toString();
             window.location.href = "accommodaties.html" + (qs ? "?" + qs : "");

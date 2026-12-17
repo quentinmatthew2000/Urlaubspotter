@@ -378,7 +378,7 @@ img { max-width: 100%; height: auto; }
     -webkit-box-orient: vertical;
     overflow: hidden;
 }
-.detail-stars { color: #c8a567; font-size: 0.92rem; letter-spacing: 2px; line-height: 1; }
+.detail-stars { color: #c8a567; font-size: 0.92rem; letter-spacing: 0; line-height: 1; }
 
 .detail-header-actions {
     display: flex;
@@ -530,9 +530,9 @@ button.usp-more:hover .usp-circle {
 .ihk-title {
     color: var(--brand, var(--primary));
     font-size: 0.78rem;
-    letter-spacing: 0.12em;
+    letter-spacing: 0;
     margin-bottom: 16px;
-    text-transform: uppercase;
+    text-transform: none;
 }
 .ihk-title span { font-weight: 700; }
 .ihk-list { list-style: none; display: grid; grid-template-columns: 1fr; gap: 10px; }
@@ -598,8 +598,8 @@ button.usp-more:hover .usp-circle {
        duidelijk gemerkt als "redactie-stem". */
     font-size: 0.74rem;
     font-weight: 700;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
+    letter-spacing: 0;
+    text-transform: none;
     color: var(--brand, #1e6cd6);
 }
 .editorial-icon { font-size: 0.95rem; opacity: 0.9; color: var(--brand, #1e6cd6); }
@@ -654,8 +654,8 @@ button.usp-more:hover .usp-circle {
     font-size: 0.68rem;
     color: var(--text-muted, var(--secondary));
     font-weight: 700;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
+    letter-spacing: 0;
+    text-transform: none;
     margin-bottom: 12px;
 }
 .story-verified {
@@ -667,7 +667,7 @@ button.usp-more:hover .usp-circle {
     color: #1f7a4d;
     border-radius: 999px;
     font-weight: 700;
-    letter-spacing: 0.04em;
+    letter-spacing: 0;
     font-size: 0.68rem;
 }
 .story-rating { color: #b88a2b; font-weight: 700; letter-spacing: 0.03em; font-size: 0.72rem; }
@@ -1013,7 +1013,7 @@ button.usp-more:hover .usp-circle {
 .review-stars {
     color: #ffb300;
     font-size: 1.1rem;
-    letter-spacing: 2px;
+    letter-spacing: 0;
 }
 .review-title {
     margin: 0;
@@ -1335,3 +1335,12 @@ button.usp-more:hover .usp-circle {
     html { scroll-behavior: auto; }
     *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
 }
+
+/* One booking action and a compact summary before the secondary detail tabs. */
+#page-detail .detail-container {padding-bottom:122px}
+#page-detail .ihk-title {font-family:var(--font-display,Inter,system-ui,sans-serif);font-size:1.04rem;letter-spacing:0;text-transform:none}
+#ihk-list .stay-compare {font-size:.92rem;margin:0;gap:12px}
+#ihk-list .stay-compare > div:last-child {padding:.6rem .7rem}
+#page-detail .sticky-cta .btn-primary {min-height:44px;line-height:1.3}
+#page-detail .editorial-stories[hidden],#page-detail .editorial-stories-heading[hidden] {display:none!important}
+@media (max-width:768px){#page-detail .sticky-cta .btn-primary {white-space:normal}}

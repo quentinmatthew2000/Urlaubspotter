@@ -4,8 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Urlaubspotter - Vind jouw perfecte vakantie</title>
-    <link rel="stylesheet" href="site.css?v=20261217-niveaus7">
-    <link rel="stylesheet" href="navigatie.css?v=22">
+    <link rel="stylesheet" href="site.css?v=20261217-kiezen9">
+    <link rel="stylesheet" href="navigatie.css?v=20261217-kiezen9">
 </head>
 <body>
 <!-- Unified site header — gerenderd via renderHeader() uit site.js -->
@@ -91,7 +91,11 @@
     <!-- PAGE: LISTING (Niveau 4) -->
     <div id="page-listing" class="page">
         <div class="listing-layout">
-            <aside class="sidebar">
+            <div class="listing-header result-toolbar">
+                <div><h2>Jouw resultaten</h2><p class="results-count" aria-live="polite"><span id="results-count">0</span> accommodaties</p></div>
+                <button type="button" class="result-filter-toggle" id="nav-toggle-filters" aria-controls="nav-result-filters" aria-expanded="false">Filters</button>
+            </div>
+            <aside class="sidebar result-filters" id="nav-result-filters" aria-label="Resultaten filteren">
                 <h3>🔍 Resultaten verfijnen</h3>
                 <div class="filter-group compact">
                     <h4>👥 Wie?</h4>
@@ -114,29 +118,14 @@
                     <div class="filter-chips-compact" id="sidebar-filter-location"></div>
                 </div>
                 <div class="filter-group compact">
-                    <h4>💰 Budget</h4>
-                    <div class="filter-chips-compact" id="sidebar-filter-budget"></div>
-                </div>
-                <div class="filter-group compact">
                     <h4>✨ Faciliteiten</h4>
                     <div class="filter-chips-compact" id="sidebar-filter-facilities"></div>
                 </div>
-                <button class="btn-text" onclick="app.clearFilters()">Filters wissen</button>
+                <button type="button" class="result-filter-done" data-filter-done>Toon resultaten</button>
+                <button type="button" class="btn-text" onclick="app.clearFilters()">Filters wissen</button>
             </aside>
 
             <main class="main-content">
-                <div class="listing-header">
-                    <div>
-                        <h2>Jouw resultaten</h2>
-                        <p class="results-count"><span id="results-count">0</span> accommodaties</p>
-                    </div>
-                    <div class="sort-controls">
-                        <label for="sort-select">Sorteer op:</label>
-                        <select id="sort-select" onchange="app.updateListing()">
-                            <option value="default">Standaard</option>
-                        </select>
-                    </div>
-                </div>
                 <div class="accommodations-grid" id="accommodations-grid"></div>
                 <div id="no-results" class="no-results">
                     Geen accommodaties gevonden die aan jouw criteria voldoen.
@@ -177,105 +166,36 @@
             </div>
             <div class="gallery-thumbnails" id="gallery-thumbnails"></div>
 
-            <!-- USP icoonrij (WIFI, Pool, Hond, Natuur, TV, Fiets, Meer) -->
-            <div class="usp-row" id="usp-row"></div>
-
-            <!-- Contextuele tag-pills (Adult Only, Aan zee, Wellness, ...).
-                 Wordt gevuld door renderDetail() via _buildDisplayTags() —
-                 unified vocabulary uit labels.{what,location,facilities}
-                 + acc.tags. Werkt zowel voor hardcoded navigatie-records
-                 als voor synthesized records uit SITE_DATA. -->
-            <div class="detail-tags" id="detail-tags"></div>
-
-            <!-- "In het kort" blok -->
-            <div class="in-het-kort">
-                <h3 class="ihk-title">🔍 <span>IN HET KORT</span></h3>
-                <ul class="ihk-list" id="ihk-list"></ul>
-            </div>
-
             <p id="detail-location" class="location"></p>
-            <p id="detail-description" class="description"></p>
+            <section class="in-het-kort" aria-labelledby="detail-summary-title">
+                <h2 class="ihk-title" id="detail-summary-title">In het kort</h2>
+                <div id="ihk-list"></div>
+            </section>
 
             <div class="tabs">
                 <div class="tab-buttons">
                     <button class="tab-button active" data-tab="details">Details</button>
-                    <button class="tab-button" data-tab="rooms">Kamers</button>
+                    <button class="tab-button" data-tab="rooms">Verblijven</button>
                     <button class="tab-button" data-tab="info">Info</button>
-                    <button class="tab-button" data-tab="prices">Prijzen</button>
                 </div>
 
                 <div id="tab-details" class="tab-content active">
-                    <!-- Oordeel van de redactie -->
-                    <div class="editorial-card">
-                        <div class="editorial-header">
-                            <span class="editorial-icon">✎</span>
-                            <h3>OORDEEL VAN DE REDACTIE</h3>
-                        </div>
-                        <p id="editorial-verdict"></p>
-                    </div>
-
-                    <h3 style="margin-top: 36px;">Over deze accommodatie</h3>
-                    <p id="detail-long-description"></p>
-
-                    <!-- REVIEWS BLOCK (vervangt de oude "Belangrijkste faciliteiten"-lijst) -->
-                    <div class="reviews-block">
-                        <div class="reviews-head">
-                            <h3>Reviews</h3>
-                            <a class="link" id="reviews-all-link" href="#">alle <span id="reviews-total">0</span> reviews →</a>
-                        </div>
-                        <div class="reviews-rail" id="reviews-rail" data-rail="340"></div>
-                        <div class="reviews-actions">
-                            <button type="button" class="btn-review" id="btn-write-review">Schrijf review</button>
-                        </div>
-                    </div>
-
+                    <p id="detail-description" class="description"></p>
+                    <div class="detail-tags" id="detail-tags"></div>
                     <!-- Reisverslagen van onze redactie -->
                     <h3 class="editorial-stories-heading" style="margin-top: 36px;">Reisverslagen van onze redactie</h3>
                     <div id="editorial-stories" class="editorial-stories"></div>
                 </div>
 
                 <div id="tab-rooms" class="tab-content">
-                    <h3>Beschikbare kamertypes</h3>
+                    <h3>Verblijfstypes op het park</h3>
                     <div id="rooms-list"></div>
                 </div>
 
                 <div id="tab-info" class="tab-content">
-                    <!-- Beoordelingskader -->
-                    <h3 style="margin-top: 0;">Beoordelingskader</h3>
-                    <div class="rating-frame" id="rating-frame"></div>
-
-                    <!-- Locatie & hotspots -->
-                    <h3 class="hotspot-heading" style="margin-top: 36px;">Locatie &amp; hotspots</h3>
-                    <div class="hotspot-map" id="hotspot-map"></div>
-                    <p class="hotspot-legend">
-                        <span class="legend-dot legend-dot-blue"></span> Blauw = accommodatie ·
-                        <span class="legend-dot legend-dot-yellow"></span> geel = bezienswaardigheden
-                    </p>
-                    <ul id="hotspots-list" class="hotspots-list"></ul>
-
-                    <!-- Klimaat (verplaatst onder Beoordelingskader / hotspots) -->
-                    <div class="climate-block" style="margin-top: 36px;">
-                        <h3 id="climate-title">Weer & Klimaat</h3>
-                        <div class="climate-months" id="climate-months"></div>
-                    </div>
-
-                    <h3 style="margin-top: 36px;">Veelgestelde vragen</h3>
-                    <div id="faq-accordion"></div>
-
-                    <h3 style="margin-top: 30px;">Locatie &amp; praktische info</h3>
+                    <h3>Locatie</h3>
                     <p id="location-info"></p>
-                </div>
-
-                <div id="tab-prices" class="tab-content">
-                    <h3>Prijs en beschikbaarheid</h3>
-                    <div class="price-controls">
-                        <label for="price-date">Aankomstdatum:</label>
-                        <input type="date" id="price-date">
-                        <label for="price-sort">Sorteer:</label>
-                        <select id="price-sort" onchange="app.sortPrices()">
-                        </select>
-                    </div>
-                    <table class="price-comparison" id="price-table"></table>
+                    <div id="detail-info-note"></div>
                 </div>
             </div>
 
@@ -289,15 +209,15 @@
         <div class="sticky-cta" id="sticky-cta">
             <div class="sticky-cta-info">
                 <span class="sticky-cta-title" id="sticky-cta-title"></span>
-                <span class="sticky-cta-price">Actuele prijzen en beschikbaarheid</span>
+
             </div>
-            <a class="btn-primary" id="sticky-provider-link" target="_blank" rel="noopener noreferrer">Bekijk bij het park ↗</a>
+            <a class="btn-primary" id="sticky-provider-link" target="_blank" rel="noopener noreferrer">Bekijk prijs en beschikbaarheid bij het park ↗</a>
         </div>
     </div>
 </div>
 
-<script src="site-data.js?v=20261217-niveaus7"></script>
-<script src="site.js?v=20261217-niveaus7"></script>
-<script src="navigatie.js?v=20261217-niveaus7"></script>
+<script src="site-data.js?v=20261217-kiezen9"></script>
+<script src="site.js?v=20261217-kiezen9"></script>
+<script src="navigatie.js?v=20261217-kiezen9"></script>
 </body>
 </html>

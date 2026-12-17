@@ -46,12 +46,12 @@ window.URLAUBSPOTTER_CMS = {"rows":[{"_id":"park-beach-resort-nieuwvliet-bad","a
     }
     const parks=list(cms.rows).map(map).filter(Boolean);
     const audienceNames={'families-babies':'gezinnen met baby’s en peuters','families-kids':'gezinnen met kinderen','families-teens':'gezinnen met tieners',couples:'stellen',friends:'vriendengroepen',seniors:'senioren',solo:'soloreizigers',pets:'reizigers met een hond'};
-    const comparison=a=>{
+    const comparison=(a,{whyLabel="Waarom leuk"}={})=>{
         const keys=(a.who||[]).filter(k=>!(k==='families-kids'&&(a.who||[]).includes('families-babies')));
         const people=keys.map(k=>audienceNames[k]).filter(Boolean).slice(0,2).join(' · ');
         const facts=(a.tags||[]).slice(0,2).map(esc).join(' · ') || (a.fitReason||'');
         return '<dl class="stay-compare">' + (people?'<div><dt>Voor wie</dt><dd>'+esc(people)+'</dd></div>':'')
-           + (facts?'<div><dt>Waarom leuk</dt><dd>'+facts+'</dd></div>':'')
+           + (facts?'<div><dt>'+esc(whyLabel)+'</dt><dd>'+facts+'</dd></div>':'')
            + (a.goodToKnow?'<div><dt>Goed om te weten</dt><dd>'+a.goodToKnow+'</dd></div>':'') + '</dl>';
     };
     window.USCatalog = {parks,error:cms.error===true,esc,imagePath,comparison,

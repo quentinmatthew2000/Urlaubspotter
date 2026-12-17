@@ -73,8 +73,8 @@
     display: inline-block;
     font-size: 0.72rem;
     font-weight: 700;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
+    letter-spacing: 0;
+    text-transform: none;
     color: var(--ph-accent);
     margin-bottom: 14px;
     opacity: 0.85;
@@ -464,8 +464,8 @@
     display: block;
     font-size: 0.72rem;
     font-weight: 700;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
+    letter-spacing: 0;
+    text-transform: none;
     color: var(--ph-tips-accent);
     margin-bottom: 8px;
     opacity: 0.85;
@@ -561,8 +561,8 @@
     display: inline-block;
     font-size: 0.68rem;
     font-weight: 700;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
+    letter-spacing: 0;
+    text-transform: none;
     color: var(--ph-tips-accent);
 }
 .ph-tip-title {
@@ -684,8 +684,8 @@
     font-size: 0.72rem;
     font-weight: 700;
     color: var(--ph-stories-text-soft);
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
+    text-transform: none;
+    letter-spacing: 0;
 }
 .ph-story-title {
     font-size: 1.1rem;

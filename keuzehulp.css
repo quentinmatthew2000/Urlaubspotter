@@ -247,8 +247,8 @@ body {
     font-weight: 700;
     color: var(--text-muted, #5a6478);
     margin: 22px 0 10px;
-    text-transform: uppercase;
-    letter-spacing: 0.1em;
+    text-transform: none;
+    letter-spacing: 0;
 }
 .step > .section-sub:first-of-type { margin-top: 4px; }
 
