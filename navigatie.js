@@ -774,6 +774,12 @@ const app = {
             </div>
         `).join('');
 
+        const photoLink = document.getElementById('detail-official-photos');
+        const fitzRoyPhotos = acc.cmsId === 'park-fitz-roy';
+        photoLink.hidden = !fitzRoyPhotos;
+        if(fitzRoyPhotos) photoLink.href = 'https://fitz-roy.nl/urban-hotel/';
+        else photoLink.removeAttribute('href');
+
         const escape=USCatalog.esc;
         const clean = list => [...new Map(list.filter(Boolean).map(x=>[x.trim().toLowerCase(),x.trim()])).values()];
         const audience=clean((acc.whoKeys||[]).map(k=>this.labels.who[k]));

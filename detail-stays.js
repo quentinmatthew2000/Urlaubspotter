@@ -1,5 +1,37 @@
 /* Redactionele selectie. Typefoto’s uitsluitend met bevestigde match en gebruiksrechten. */
 window.USDetailStays = {
+  "park-fitz-roy": [
+  {
+    "name": "Standaardkamer",
+    "meta": "25 m² · via lift bereikbaar",
+    "note": "Kingsize bed en inloopdouche.",
+    "url": "https://fitz-roy.nl/urban-hotel/"
+  },
+  {
+    "name": "Patiokamer",
+    "meta": "25 m² · begane grond",
+    "note": "Kijkt uit op de Urban Garden.",
+    "url": "https://fitz-roy.nl/urban-hotel/"
+  },
+  {
+    "name": "Superiorkamer",
+    "meta": "30 m² · alleen via de trap",
+    "note": "Met kingsize bed en inloopdouche.",
+    "url": "https://fitz-roy.nl/urban-hotel/"
+  },
+  {
+    "name": "Junior suite",
+    "meta": "38 m²",
+    "note": "Met ligbad voor twee en een aparte inloopdouche.",
+    "url": "https://fitz-roy.nl/urban-hotel/"
+  },
+  {
+    "name": "Residential Suite",
+    "meta": "70 m²",
+    "note": "De grootste suite, met jetbad en inloopdouche.",
+    "url": "https://fitz-roy.nl/urban-hotel/"
+  }
+],
   "park-de-zandstuve": [
     {
       "name": "Vechtdallodge",

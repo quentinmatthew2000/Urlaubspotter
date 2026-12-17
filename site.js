@@ -395,20 +395,23 @@ function renderListingPreview(containerId, accommodations, { limit = 6, photosOn
         return;
     }
     el.innerHTML = list.map(a => {
-        const signals = buildMatchSignals(a);
+        const hotel = a.what.includes('hotel');
+        const photoHint = a.cmsId === 'park-fitz-roy';
+        const place=DATA.label('where', a.where);
         return `
-        <a class="listing-card" href="Navigatie.html?acc=${a.id}">
-            <div class="listing-card-img" style="background: ${gradientFor(a)}">
+        <a class="listing-card${a.photo ? '' : ' listing-card--text'}" href="Navigatie.html?acc=${a.id}">
+            ${a.photo? `<div class="listing-card-img" style="background: ${gradientFor(a)}">
                 ${USCatalog.photo(a)}
-                ${a.photo ? '' : `<span class="listing-card-art" aria-hidden="true">${USIcon(a.type)}</span><span class="listing-image-note">Geen foto beschikbaar</span>`}
-                <span class="listing-card-badge">${DATA.label('where', a.where)}</span>
-            </div>
+                <span class="listing-card-badge">${place}</span>
+            </div>` : ''}
             <div class="listing-card-body">
+                ${!a.photo && place ? `<span class="listing-card-category">${place}</span>` : ''}
                 <h3>${a.name}</h3>
                 <p class="listing-card-loc">${USIcon('pin')} ${a.location}</p>
                 ${USCatalog.comparison(a)}
+                ${photoHint ? '<p class="listing-card-gallery-note">Kamerfoto’s bij het hotel</p>' : ''}
                 <div class="listing-card-foot">
-                    <span class="listing-card-rating">${USCatalog.badge(a)}</span><span class="listing-card-price">Bekijk park</span>
+                    <span class="listing-card-rating">${USCatalog.badge(a)}</span><span class="listing-card-price">${hotel?'Bekijk hotel':a.what.includes('camping')?'Bekijk camping':'Bekijk park'}</span>
                 </div>
             </div>
         </a>`;

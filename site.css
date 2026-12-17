@@ -2511,3 +2511,16 @@ body.nav-open {touch-action:auto}
 .subtype-guide--visual .subtype-cover-placeholder svg {width:27px;height:27px}
 .subtype-guide--visual .subtype-photo-grid a:focus-visible {outline:2px solid #185c88;outline-offset:-3px}
 @media (max-width:640px) {.subtype-guide--visual .subtype-photo-grid {grid-auto-columns:minmax(128px,41%)}}
+
+/* Beknopte vergelijkingskaarten: geen gelijke hoogte forceren. */
+.listing-card {align-self:start}
+.listing-card .listing-card-foot {margin-top:0;padding-top:8px}
+.listing-card .stay-compare {gap:5px;margin:6px 0 9px}
+.listing-card .stay-compare > div:last-child {padding:0;background:none;border-radius:0}
+.listing-card .stay-compare > div:last-child dd {display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
+.listing-card--text .listing-card-body {padding-top:13px}
+.listing-card-category {align-self:flex-start;border-radius:20px;padding:3px 8px;margin:0 0 7px;background:#edf3f7;color:#325675;font-size:.73rem;font-weight:700}
+.listing-card-gallery-note {margin:0 0 6px;font-size:.78rem;color:#35546d}
+.context-advice-section.section {padding-top:2px;padding-bottom:17px}
+.context-advice-section .context-advice {margin-top:0}
+.context-advice-section .context-advice ul {margin-bottom:0}

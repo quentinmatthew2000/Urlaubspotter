@@ -702,7 +702,7 @@
     // Per actieve zoekdimensie één concreet punt; geen aannames over een verblijf.
     function adviceForContext(ctx) {
         const subtype = {
-            'hotel|boutique':['boutique','Bekijk de route van station of parkeerplaats naar de ingang. Vraag bij je kamertype naar trappen, een lift en de indeling van de badkamer.'],
+            'hotel|boutique':['boutique','Bekijk de foto’s van je exacte kamertype. De kamers kunnen per verdieping verschillen in sfeer, licht en indeling.'],
             'hotel|design':['','Bekijk foto’s van je exacte kamertype: zit er een deur tussen slaapgedeelte en badkamer, en kun je goed verduisteren?'],
             'hotel|city':['','Bekijk de looproute naar de plekken die je wilt bezoeken. Vraag om een kamer aan de rustige kant als het hotel aan een drukke straat ligt.'],
             'hotel|adult-only':['','Controleer de minimumleeftijd én of die ook voor het zwembad en restaurant geldt.'],
@@ -785,8 +785,9 @@
         // Eén uit elke actieve dimensie eerst. Op verdiepend niveau
         // voegt een tweede subtip alleen iets toe als er plek over is.
         const firstGroup = ctx.what === 'hotel' && ctx.sub === 'boutique' && ctx.who === 'seniors'
-            ? groupTips[1] : groupTips[0];
-        const topical = [typeTips[0],firstGroup,placeTip,typeTips[1],groupTips[1]].filter(Boolean);
+            ? 'Wil je na een stadswandeling rustig kunnen lezen of uitrusten? Vergelijk of jouw kamer een fijne zitplek heeft en vraag naar de rustigste kant van het pand.' : groupTips[0];
+        const boutique = ctx.what === 'hotel' && ctx.sub === 'boutique';
+        const topical = (boutique ? [typeTips[0], typeTips[1], placeTip || firstGroup] : [typeTips[0],firstGroup,placeTip,typeTips[1],groupTips[1]]).filter(Boolean);
         if (topical.length<2 && placeTip) topical.push('Kies één uitstapje dat je sowieso wilt doen en vergelijk verblijven op de reistijd daarheen, ook zonder auto.');
         return [...new Set([...topical,...generic])].slice(0,activeDimensionCount(ctx)>1 ? 3 : 2);
     }
@@ -797,11 +798,11 @@
         const results=listing?.closest('section');
         const anchor=level===4
             ? (document.querySelector('.subtype-guide')||results)
-            : (results||document.querySelector('.ph-hero'));
+            : (document.querySelector('.ph-hero')||results);
         if(!anchor) return;
         const tips = adviceForContext(ctx);
         const esc=USCatalog.esc;
-        anchor.insertAdjacentHTML('afterend',`<section class="section" aria-labelledby="context-check-heading">
+        anchor.insertAdjacentHTML('afterend',`<section class="section context-advice-section" aria-labelledby="context-check-heading">
           <div class="discover-advice context-advice">
             <h2 id="context-check-heading">Hier zou ik op letten</h2>
             <ul>${tips.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>
