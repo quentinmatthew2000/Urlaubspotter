@@ -2502,3 +2502,12 @@ body.nav-open {touch-action:auto}
   .choice-reminder-card a{grid-column:2}
   .choice-reminder-icon{width:30px;height:30px}
 }
+
+.subtype-guide--visual {padding-top:14px;padding-bottom:10px}
+.subtype-guide--visual h2 {margin-bottom:9px}
+.subtype-guide--visual .subtype-photo-grid {grid-auto-columns:minmax(139px,185px)}
+.subtype-guide--hotel .subtype-cover-placeholder {background:linear-gradient(145deg,#edf4f9,#d4e4ee);color:#345c78}
+.subtype-guide--holiday-park .subtype-cover-placeholder {background:linear-gradient(145deg,#edf4ee,#dae8dd);color:#356650}
+.subtype-guide--visual .subtype-cover-placeholder svg {width:27px;height:27px}
+.subtype-guide--visual .subtype-photo-grid a:focus-visible {outline:2px solid #185c88;outline-offset:-3px}
+@media (max-width:640px) {.subtype-guide--visual .subtype-photo-grid {grid-auto-columns:minmax(128px,41%)}}

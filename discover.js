@@ -44,11 +44,11 @@ window.USDiscover = (() => {
         root.innerHTML=hits.map(([t,rows])=>desc(t,rows,ctx)).join('');
         return hits.length;
     }
-    function contextThemes(ctx) {
-        const anchor=(document.getElementById('listing')||document.getElementById('matches-listing'))?.closest('section')||document.getElementById('inspiration-tabs')||document.querySelector('.ph-hero');
+    function contextThemes(ctx, {aboveResults=false}={}) {
+        const anchor=(aboveResults&&document.getElementById('inspiration-tabs'))||(document.getElementById('listing')||document.getElementById('matches-listing'))?.closest('section')||document.getElementById('inspiration-tabs')||document.querySelector('.ph-hero');
         if(!anchor||document.querySelector('.level-themes'))return;
         const el=document.createElement('section'),grid=document.createElement('div');
-        el.className='section level-themes discover-level';
+        el.className='section level-themes discover-level'+(aboveResults?' level-themes--early':'');
         grid.className='discover-theme-grid';
         if(!cards(grid,ctx,true))return;
         el.innerHTML='<div class="section-head"><div><h2>Thema’s die bij je zoekopdracht passen</h2><p class="lead">Kies een thema voor tips en de bijbehorende accommodaties.</p></div></div>';

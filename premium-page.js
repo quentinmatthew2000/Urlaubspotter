@@ -318,6 +318,7 @@
                 return {
                     tag: entry.category || 'Inspiratie',
                     photo: entry.photo,
+                    photoCaption: entry.photoCaption,
                     emoji: g.emoji,
                     gradient: g.gradient,
                     title: entry.title,
@@ -352,10 +353,12 @@
 
     function tipsTitleForContext(ctx) {
         const { what, sub } = ctx;
-        const subLabel = safeSubLabelLocal(what, sub);
-        if (subLabel) return `Tips over ${subLabel.toLowerCase()}`;
-        if (what) return `Tips over ${DATA.label('what', what).toLowerCase()}`;
-        return 'Tips per vakantietype';
+        const specific={
+            'hotel|wellness':'Tips voor je wellnessverblijf','hotel|boutique':'Tips voor een fijn verblijf in een boutiquehotel',
+            'camping|waterpark':'Tips voor kamperen met een waterpark','holiday-park|zwemparadijs':'Tips voor een vakantie met waterpret'
+        }[[what,sub].join('|')];
+        if(specific)return specific;
+        return {hotel:'Tips voor je hotelverblijf',camping:'Handige kampeertips','holiday-park':'Tips voor je verblijf op een vakantiepark',wellness:'Tips voor je wellnessverblijf',glamping:'Tips voor glamping','city-trip':'Tips voor je stedentrip'}[what]||'Tips die bij je vakantie passen';
     }
 
     function storiesTitleForContext(/* ctx */) {
@@ -480,15 +483,13 @@
     function applyPremiumTips(config) {
         if (document.querySelector('.ph-tips') || !config.cards?.length) return;
 
-        const anchor = document.querySelector('.ph-layout-niveau4 .search-matches') || document.querySelector('.level-themes') || document.querySelector('.ph-premium-page :is(#listing,#matches-listing)')?.closest('section') || document.getElementById('inspiration-tabs')
+        const anchor = document.querySelector('.ph-layout-niveau4 .subtype-guide') || document.querySelector('.ph-layout-niveau4 .search-matches') || document.querySelector('.level-themes:not(.level-themes--early)') || document.querySelector('.ph-premium-page :is(#listing,#matches-listing)')?.closest('section') || document.getElementById('inspiration-tabs')
             || document.querySelector('.ph-hero');
         if (!anchor) return;
 
         const cardsHTML = (config.cards || []).map(c => `
-            <a class="ph-tip-card" href="${c.href}">
-                <div class="ph-tip-img" style="background: ${c.gradient}">
-                    ${c.photo ? `<img src="${c.photo}" alt="" loading="lazy">` : `<span class="ph-tip-emoji" aria-hidden="true">${window.USIcon?.('book')||''}</span>`}
-                </div>
+            <a class="ph-tip-card${c.photo?'':' ph-tip-card--text'}" href="${c.href}">
+                ${c.photo?`<div class="ph-tip-img"><img src="${c.photo}" alt="" loading="lazy" decoding="async">${c.photoCaption?`<span class="ph-photo-caption">${c.photoCaption}</span>`:''}</div>`:''}
                 <div class="ph-tip-body">
                     <span class="ph-tip-tag">${c.tag}</span>
                     <h3 class="ph-tip-title">${c.title}</h3>
@@ -610,20 +611,7 @@
         return n;
     }
 
-    // Op Niveau 3 (2 actieve dimensies) wil de gebruiker eerst de
-    // aanbevelingen zien, dán pas de Inspiratie-tabs. We verplaatsen
-    // daarom het accommodatie-listing-blok naar DIRECT onder de hero,
-    // en de inspiratie-mount erónder. ph-tips / ph-stories volgen
-    // automatisch omdat die na #inspiration-tabs worden geïnjecteerd.
-    //
-    // Doel-volgorde op Niveau 3 (na deze reorder):
-    //   1. Hero
-    //   2. Voor jou geselecteerd (listing)
-    //   3. Inspiratie voor jou (#inspiration-tabs)
-    //   4. Tips per vakantietype (.ph-tips — later injected)
-    //   5. Reisverslagen (.ph-stories — later injected)
-    //   6. De ultieme zoektool (#keuzehulp-block — later moved)
-    //   7. Rest van de pagina (Wie/Waar carousels etc.)
+    // Levels 2/3 start with discovery; level 4 starts with exact results.
     function arrangeCategoryPage(level, mount) {
         const hero=document.querySelector('.ph-hero');
         const listing=document.getElementById('listing')||document.getElementById('matches-listing');
@@ -640,28 +628,40 @@
 
     function renderSubtypeStrip(ctx, level) {
         const types=SITE_DATA.labels.subLabels[ctx.what];
-        if(level>3 || !types || !window.USCategoryRoute || document.querySelector('.subtype-guide'))return;
-        const after=document.getElementById('inspiration-tabs')||document.querySelector('.ph-hero');
+        if(level<2 || !types || !window.USCategoryRoute || document.querySelector('.subtype-guide'))return;
+        const results=(document.getElementById('listing')||document.getElementById('matches-listing'))?.closest('section');
+        const after=level===4 ? results : (document.getElementById('inspiration-tabs')||document.querySelector('.ph-hero'));
         if(!after)return;
         const base={...ctx,sub:null};
-        const name={hotel:'Hoteltypes',camping:'Campingtypes','holiday-park':'Vakantieparktypes'}[ctx.what];
+        const name={hotel:'Welk hotel past bij je?',camping:'Campingtypes','holiday-park':'Ontdek de soorten vakantieparken'}[ctx.what];
         const esc=USCatalog.esc;
-        const choices=[[null,'Alles'],...Object.entries(types)];
-        const isCamping=ctx.what==='camping';
-        const stores=choices.map(([sub,label])=>{
+        const shortLabels={
+            camping:{'':'Alle campings',waterpark:'Met aquapark',honden:'Met de hond',zee:'Aan zee',kids:'Kindercampings'},
+            hotel:{'':'Alle hotels',boutique:'Boutiquehotels',wellness:'Wellnesshotels',design:'Designhotels',city:'Hotels in het centrum',resort:'Resorts'},
+            'holiday-park':{'':'Alle vakantieparken',zwemparadijs:'Met zwemparadijs',kids:'Voor gezinnen'}
+        }[ctx.what]||{};
+        const stores=[[null,'Alles'],...Object.entries(types)].map(([sub,label])=>{
             const rows=DATA.filterWithSub({...base,sub,exactSub:true});
-            const cover=rows.filter(a=>a.photo).find(a=>a.type==='camping')||rows.find(a=>a.photo);
-            return {sub,label,cover,count:rows.length};
+            const photos=rows.filter(a=>a.photo);
+            return {sub,label,photos,count:rows.length};
         });
+        if(!stores[0].count)return;
+        const used=new Set();
+        for(const entry of [...stores].sort((a,b)=>(a.sub?a.photos.length:999)-(b.sub?b.photos.length:999))){
+            entry.cover=entry.photos.find(a=>!used.has(a.photo))||entry.photos[0];
+            if(entry.cover)used.add(entry.cover.photo);
+        }
         const card=({sub,label,cover,count},empty=false)=>{
            const active=(ctx.sub||null)===sub;
-           const title = esc(isCamping?(sub==='waterpark'?'Met aquapark':sub==='honden'?'Met de hond':sub==='zee'?'Aan zee':sub==='kids'?'Kindercampings':sub===null?'Alle campings':label):label);
-           const coverHTML=isCamping&&!empty?(cover?`<img alt="" src="${cover.photo}" loading="lazy" decoding="async" width="300" height="180">`:`<div class="subtype-cover-placeholder">${window.USIcon?.('camping')||''}</div>`):'';
-           return `<a href="${esc(window.USCategoryRoute({...base,sub}))}"${active?' aria-current="page"':''}${empty?' class="type-empty"':''}>${coverHTML}<span class="subtype-card-label"><strong>${title}</strong>${isCamping&&!empty?`<small>${count} ${count===1?'adres':'adressen'}</small>`:''}</span></a>`;
+           const title = esc(shortLabels[sub||'']||label);
+           const coverHTML=empty?'':cover?`<img alt="" src="${cover.photo}" loading="lazy" decoding="async" width="300" height="180">`
+               :`<div class="subtype-cover-placeholder" aria-hidden="true">${window.USIcon?.(sub||ctx.what)||''}</div>`;
+           return `<a href="${esc(window.USCategoryRoute({...base,sub}))}"${active?' aria-current="page"':''}${empty?' class="type-empty"':''}>${coverHTML}<span class="subtype-card-label"><strong>${title}</strong>${empty?'':`<small>${count} ${count===1?'adres':'adressen'}</small>`}</span></a>`;
         };
         const backed=stores.filter(x=>!x.sub||ctx.sub===x.sub||x.count);
         const waiting=stores.filter(r=>!backed.includes(r));
-        after.insertAdjacentHTML('afterend',`<nav class="section subtype-guide${isCamping?' subtype-guide--camping':''}" aria-label="${name}"><h2>${name}</h2><div class="${isCamping?'subtype-photo-grid':'subtype-pills'}">${backed.map(r=>card(r)).join('')}</div>
+        if(backed.length<2&&!waiting.length)return;
+        after.insertAdjacentHTML('afterend',`<nav class="section subtype-guide subtype-guide--visual subtype-guide--${esc(ctx.what)}" aria-label="${name}"><h2>${name}</h2><div class="subtype-photo-grid">${backed.map(r=>card(r)).join('')}</div>
            ${waiting.length?`<details class="subtype-waiting"><summary>Bekijk andere types</summary><p>Voor deze types hebben we nog geen adressen binnen je selectie.</p><div class="subtype-pills">${waiting.map(r=>card(r,true)).join('')}</div></details>`:''}</nav>`);
     }
 
@@ -774,7 +774,7 @@
 
         arrangeCategoryPage(level,document.getElementById('inspiration-tabs'));
         renderSubtypeStrip(ctx,level);
-        if(level===2||level===3) window.USDiscover?.contextThemes(ctx);
+        if(level===2||level===3) window.USDiscover?.contextThemes(ctx,{aboveResults:level===2});
         const tips=tipsForContext(ctx,4);
         const stories=storiesForContext(ctx,5);
 

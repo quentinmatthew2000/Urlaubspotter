@@ -4,8 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Urlaubspotter - Vind jouw perfecte vakantie</title>
-    <link rel="stylesheet" href="site.css?v=20261217-ontdek12">
-    <link rel="stylesheet" href="navigatie.css?v=20261217-kiezen9">
+    <link rel="stylesheet" href="site.css?v=20261217-verblijf1">
+    <link rel="stylesheet" href="navigatie.css?v=20261217-verblijf1">
 </head>
 <body>
 <!-- Unified site header — gerenderd via renderHeader() uit site.js -->
@@ -168,39 +168,54 @@
 
             <p id="detail-location" class="location"></p>
             <section class="in-het-kort" aria-labelledby="detail-summary-title">
-                <h2 class="ihk-title" id="detail-summary-title">In het kort</h2>
+                <div class="detail-fit-heading">
+                    <span>Onze inschatting</span>
+                    <h2 id="detail-summary-title">Past dit verblijf bij je?</h2>
+                </div>
                 <div id="ihk-list"></div>
             </section>
 
             <div class="tabs">
-                <div class="tab-buttons">
-                    <button class="tab-button active" data-tab="details">Details</button>
-                    <button class="tab-button" data-tab="rooms">Verblijven</button>
-                    <button class="tab-button" data-tab="info">Info</button>
+                <div class="tab-buttons" role="tablist" aria-label="Over deze accommodatie">
+                    <button class="tab-button active" id="detail-tab-details" data-tab="details" type="button" role="tab" aria-controls="tab-details" aria-selected="true">Details</button>
+                    <button class="tab-button" id="detail-tab-rooms" data-tab="rooms" type="button" role="tab" aria-controls="tab-rooms" aria-selected="false" tabindex="-1">Verblijven</button>
+                    <button class="tab-button" id="detail-tab-info" data-tab="info" type="button" role="tab" aria-controls="tab-info" aria-selected="false" tabindex="-1">Info</button>
+                    <button class="tab-button" id="detail-tab-prices" data-tab="prices" type="button" role="tab" aria-controls="tab-prices" aria-selected="false" tabindex="-1">Prijzen</button>
                 </div>
 
-                <div id="tab-details" class="tab-content active">
+                <div id="tab-details" class="tab-content active" role="tabpanel" aria-labelledby="detail-tab-details" tabindex="0">
+                    <h3>Over deze accommodatie</h3>
                     <p id="detail-description" class="description"></p>
-                    <div class="detail-tags" id="detail-tags"></div>
-                    <!-- Reisverslagen van onze redactie -->
-                    <h3 class="editorial-stories-heading" style="margin-top: 36px;">Reisverslagen van onze redactie</h3>
+                    <div class="detail-feature-groups" id="detail-tags"></div>
+                    <h3 class="editorial-stories-heading">Reisverslagen van de redactie</h3>
                     <div id="editorial-stories" class="editorial-stories"></div>
                 </div>
 
-                <div id="tab-rooms" class="tab-content">
-                    <h3>Verblijfstypes op het park</h3>
+                <div id="tab-rooms" class="tab-content" role="tabpanel" aria-labelledby="detail-tab-rooms" tabindex="0" hidden>
+                    <h3>Kamers en verblijfstypes</h3>
                     <div id="rooms-list"></div>
+                    <p id="detail-pet-stays" class="detail-tab-note" hidden></p>
                 </div>
 
-                <div id="tab-info" class="tab-content">
-                    <h3>Locatie</h3>
-                    <p id="location-info"></p>
-                    <div id="detail-info-note"></div>
+                <div id="tab-info" class="tab-content" role="tabpanel" aria-labelledby="detail-tab-info" tabindex="0" hidden>
+                    <h3>Locatie &amp; praktische info</h3>
+                    <dl id="location-info" class="detail-info-grid"></dl>
+                    <p id="detail-info-note" class="detail-tab-note"></p>
+                    <p id="detail-editorial-note" class="detail-tab-note"></p>
+                </div>
+
+                <div id="tab-prices" class="tab-content" role="tabpanel" aria-labelledby="detail-tab-prices" tabindex="0" hidden>
+                    <div class="detail-price-panel">
+                        <span class="detail-panel-kicker">Rechtstreeks bij de aanbieder</span>
+                        <h3>Prijs en beschikbaarheid</h3>
+                        <p>Wij tonen geen live prijzen. Bekijk bij de aanbieder wat jouw verblijf op de gewenste data kost en welke bijkomende kosten gelden.</p>
+                        <a class="btn btn-primary" id="detail-provider-link" target="_blank" rel="noopener noreferrer">Naar de aanbieder <span aria-hidden="true">↗</span></a>
+                    </div>
                 </div>
             </div>
 
             <section class="alternatives-section">
-                <h2>💡 Vergelijkbare accommodaties</h2>
+                <h2>Vergelijkbare accommodaties</h2>
                 <div class="cards-grid" id="alternatives-grid"></div>
             </section>
         </div>
@@ -216,8 +231,9 @@
     </div>
 </div>
 
-<script src="site-data.js?v=20261217-ontdek12"></script>
+<script src="site-data.js?v=20261217-verblijf1"></script>
 <script src="site.js?v=20261217-ontdek12"></script>
-<script src="navigatie.js?v=20261217-ontdek10"></script>
+<script src="detail-stays.js?v=20261217-verblijf1"></script>
+<script src="navigatie.js?v=20261217-verblijf1"></script>
 </body>
 </html>

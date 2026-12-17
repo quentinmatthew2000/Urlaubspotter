@@ -244,3 +244,8 @@
 }
 
 .it-empty {grid-column:1/-1;color:var(--text-muted,#54677c);font-size:.9rem;margin:0;padding:12px 0}
+@media(min-width:640px) {
+    .it-contextual .it-grid.it-is-collapsed .it-extra-desktop {display:none}
+    .it-contextual .it-grid:not(:has(.it-extra-desktop)) + .it-more {display:none}
+    .it-contextual .it-grid:has(.it-extra-desktop) + .it-more:not([hidden]) {display:block}
+}

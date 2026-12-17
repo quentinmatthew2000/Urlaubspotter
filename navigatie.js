@@ -179,8 +179,16 @@ const app = {
     },
 
     bindTabs() {
-        document.querySelectorAll('.tab-button').forEach(btn => {
-            btn.addEventListener('click', e => this.switchTab(e.target.dataset.tab));
+        const tabs = [...document.querySelectorAll('.tab-button')];
+        tabs.forEach((btn, i) => {
+            btn.addEventListener('click', () => this.switchTab(btn.dataset.tab));
+            btn.addEventListener('keydown', e => {
+                const next = {ArrowRight:(i+1)%tabs.length,ArrowLeft:(i+tabs.length-1)%tabs.length,Home:0,End:tabs.length-1}[e.key];
+                if(next === undefined) return;
+                e.preventDefault();
+                tabs[next].focus({preventScroll:true});
+                this.switchTab(tabs[next].dataset.tab, false);
+            });
         });
     },
 
@@ -747,10 +755,9 @@ const app = {
         // (acc.rating/10) + de reviews-rail verderop.
         document.getElementById('detail-title').textContent = acc.name;
         const verified = acc.editorialStatus === 'VERIFIED';
-        const explanation = verified ? 'Bezocht door de redactie' : 'Door de redactie geselecteerd, niet persoonlijk bezocht';
-        document.getElementById('detail-editorial-label').innerHTML = USCatalog.badge(acc) + ' <span>'+USCatalog.esc(explanation)+'</span>';
-        const starsEl = document.getElementById('detail-stars');
-        if (starsEl) starsEl.innerHTML = '';
+        const status=document.getElementById('detail-editorial-label');
+        status.dataset.kind=verified?'verified':'curated';
+        status.innerHTML='<span aria-hidden="true">'+(window.USIcon?.(verified?'check':'book')||'')+'</span><span>'+(verified?'Verified · Bezocht door de redactie':'Curated · Geselecteerd door de redactie')+'</span>';
 
         // Slider
         const mainPhoto=document.getElementById('detail-main-image');
@@ -767,149 +774,22 @@ const app = {
             </div>
         `).join('');
 
-        // USP-row is samengevoegd met #detail-tags hieronder: alle
-        // feature-cards (facilities, type, doelgroep, sfeer, ligging,
-        // context) komen nu in ÉÉN canonical .detail-tags grid. De
-        // oude tweede rij was visueel verwarrend omdat het dezelfde
-        // accommodatie-traits als feature-cards toonde, alleen
-        // verdeeld over 2 visueel-gelijke blokken. We leegen de
-        // #usp-row mount zodat hij niet rendert (CSS `.usp-row:empty
-        // { display: none }`). Facility-labels worden mee opgenomen
-        // in de unified tag-list verderop. De TAG_ICONS map hieronder
-        // bevat al alle facility-emoji's via de canonieke labels.
-        const facilityKeys = acc.facilityKeys || [];
-        const uspRow = document.getElementById('usp-row');
-        if (uspRow) {
-            uspRow.innerHTML = '';
-            uspRow.classList.remove('has-overflow', 'expanded');
-        }
+        const escape=USCatalog.esc;
+        const tagsEl=document.getElementById('detail-tags');
+        const clean = list => [...new Map(list.filter(Boolean).map(x=>[x.trim().toLowerCase(),x.trim()])).values()];
+        const exactFeatures=clean(acc.tags||[]);
+        const stayTypes=clean([...(acc.whatKeys||[]).filter(k=>['camping','hotel','holiday-park','glamping'].includes(k)).map(k=>k==='camping'?'Camping':this.labels.what[k]),...(acc.locationKeys||[]).map(k=>this.labels.location[k])]);
+        const facilities=exactFeatures.filter(x=>!stayTypes.some(y=>y.toLowerCase()===x.toLowerCase()) && !/^voor (gezinnen|koppels|vrienden|senioren)|^alleen reizend/i.test(x));
+        const pills=items=>'<ul class="detail-feature-list">'+items.map(x=>'<li>'+escape(x)+'</li>').join('')+'</ul>';
+        tagsEl.innerHTML=(facilities.length?'<section><h4>Faciliteiten en kenmerken</h4>'+pills(facilities)+'</section>':'')+(stayTypes.length?'<section><h4>Type en omgeving</h4>'+pills(stayTypes)+'</section>':'');
+        tagsEl.hidden=!tagsEl.innerHTML;
 
-        // Contextuele feature-card tags. Bouwt één geünifieerde lijst
-        // op uit:
-        //   • acc.tags  (synthesized-from-SITE_DATA records dragen
-        //                hier de canonieke string-labels — bv.
-        //                "Appartement", "Adult Only", "Aan zee")
-        //   • acc.whatKeys      → this.labels.what[k]
-        //   • acc.locationKeys  → this.labels.location[k]
-        //   • acc.facilityKeys  → this.labels.facilities[k]
-        // Dedupe via Set zodat we geen "Hotel · Hotel" krijgen.
-        // Iedere tag wordt als feature-card met icon-circle + label
-        // gerendered (.detail-tag) i.p.v. een flat pill — visueel
-        // afgestemd op .usp-item zodat de detail-page één
-        // feature-card vocabulaire heeft. TAG_ICONS hieronder bouwt
-        // het icoon op via de canonieke tag-label.
-        const TAG_ICONS = {
-            // Accommodatie-type
-            'Hotel': '🏨', 'Kamperen': '⛺', 'Camping': '⛺', 'Vakantiepark': '🎡',
-            'Glamping': '✨', 'Bungalow': '🏡', 'Chalet': '🏔️', 'Resort': '🌴',
-            'Villa': '🏛️', 'Appartement': '🏢', 'B&B': '🛌',
-            'Boutique': '🛎️', 'Design': '🎨',
-            // Ligging
-            'Aan zee': '🌊', 'Aan het strand': '🏖️', 'In de bergen': '⛰️',
-            'Aan een meer': '🚤', 'Nabij natuur': '🌲', 'Nabij natuur/bos': '🌲',
-            'Centraal gelegen': '📍', 'Afgelegen': '🌌', 'Stad': '🏙️',
-            'In de stad': '🏙️', 'Bos': '🌲', 'Natuur': '🌲',
-            'Bergen': '⛰️', 'Europa': '🌍',
-            // Faciliteiten
-            'Binnenzwembad': '🏊', 'Glijbanen': '🛝', 'Kinderpret': '🎠',
-            'All-inclusive': '🍽️', 'Sport & Spel': '⚽', 'Outdoor activiteiten': '🧗',
-            'Ontspanning': '🧘', 'Bezienswaardigheden': '📷', 'Fietsroutes': '🚴',
-            'Looproutes': '🥾', 'Diervriendelijk': '🐕', 'Luxe': '✨',
-            'Entertainment': '🎭', 'Open bar': '🍸', 'Live muziek': '🎵',
-            'Wateractiviteiten': '🌊', 'Feestelijk': '🎉',
-            // Audience
-            'Adult Only': '🥂', 'Volwassenen': '👥', 'Voor koppels': '💑',
-            'Voor gezinnen': '👨‍👩‍👧', 'Voor gezinnen met kinderen': '👨‍👩‍👧',
-            'Voor gezinnen met tieners': '🧑', "Voor gezinnen met baby's": '👶',
-            'Voor senioren': '👴', 'Voor vrienden': '👫', 'Voor solo': '🚶',
-            'Voor alleen reizenden': '🚶', 'Met huisdier': '🐕',
-            // Vacation style
-            'Weekendje weg': '🗓️', 'Zonvakantie': '☀️', 'Wintervakantie': '❄️',
-            'Wintersport': '⛷️', 'Wellness': '💆', 'Cultuur': '🎭',
-            'Romantisch': '💕', 'Avontuur': '🧭', 'Stedentrip': '🌆',
-            'Citytrip': '🌆', 'Actief / Avontuur': '🧭', 'Actief': '🏃',
-            // Country
-            'Italië': '🍝', 'Spanje': '🥘', 'Frankrijk': '🗼', 'Duitsland': '🍺',
-            'Nederland': '🇳🇱', 'België': '🍫', 'Portugal': '🍷', 'Kroatië': '⛵',
-            'Oostenrijk': '🎿'
-        };
-        const tagsEl = document.getElementById('detail-tags');
-        if (tagsEl) {
-            // EENE canonieke feature-tag grid voor de hele detail-pagina.
-            // Bouwt 1 geünifieerde lijst op uit:
-            //   • acc.facilityKeys  → this.labels.facilities[k]  (was usp-row)
-            //   • acc.tags           (canonieke string-labels)
-            //   • acc.whatKeys       → this.labels.what[k]
-            //   • acc.locationKeys   → this.labels.location[k]
-            // Set-dedupe zodat we geen "Hotel · Hotel" of "Adult Only ·
-            // Adult Only" krijgen wanneer een tag-string en een
-            // facility-key naar dezelfde label resolven.
-            //
-            // Recommendation-phrasings die NIET in de feature-tag grid
-            // horen — die zijn redactionele aanbevelings-context
-            // (eerder thuis in "Ideaal voor" of de editorial-card),
-            // geen harde accommodatie-trait. "Weekendje weg" is ook
-            // de canonieke label voor what='city-trip' — we remappen
-            // dat naar "Stedentrip" (een echte verblijfsstijl) zodat
-            // de what-key visueel blijft maar niet als marketing-
-            // phrase leest.
-            const RECOMMENDATION_PHRASES = new Set([
-                'Weekendje weg',
-                'Korte vakantie',
-                'Lang weekend',
-                'Last minutes',
-                'Lastminute'
-            ]);
-            const WHAT_FEATURE_REMAP = {
-                'city-trip': 'Stedentrip'
-            };
-            const seen = new Set();
-            const displayTags = [];
-            const add = (txt) => {
-                if (!txt || seen.has(txt)) return;
-                if (RECOMMENDATION_PHRASES.has(txt)) return;
-                seen.add(txt); displayTags.push(txt);
-            };
-            // Volgorde-strategie: AUDIENCE eerst (acc.whoKeys mapped
-            // naar canonical "Voor X" labels via WHO_AUDIENCE_LABEL),
-            // dan type, ligging, facilities, en als laatste acc.tags.
-            // De audience-first volgorde zorgt dat
-            // _pickAudienceHighlights in site.js direct de juiste
-            // canonical audience-tags vindt zonder ze uit acc.tags te
-            // moeten halen (die bevatten meestal characteristics, geen
-            // audience-signalen).
-            (acc.whoKeys || []).forEach(k => {
-                var lbl = (typeof WHO_AUDIENCE_LABEL !== 'undefined') ? WHO_AUDIENCE_LABEL[k] : null;
-                if (lbl) add(lbl);
-            });
-            (acc.whatKeys || []).forEach(k => add(WHAT_FEATURE_REMAP[k] || this.labels.what[k]));
-            (acc.locationKeys || []).forEach(k => add(this.labels.location[k]));
-            (acc.facilityKeys || []).forEach(k => add(this.labels.facilities[k]));
-            (acc.tags || []).forEach(add);
-            // Gedeelde renderer uit site.js produceert nu de
-            // "Highlights + More" structuur (3 premium chips +
-            // expandable "+ N kenmerken"). Fallback: als
-            // renderFeatureTags ontbreekt (oude cache), val terug
-            // op de oorspronkelijke inline render zodat de pagina
-            // nooit blank blijft.
-            if (typeof renderFeatureTags === 'function') {
-                renderFeatureTags('detail-tags', displayTags);
-            } else {
-                tagsEl.innerHTML = displayTags
-                    .map(t => `
-                        <div class="detail-tag">
-                            <span class="detail-tag-circle" aria-hidden="true">${TAG_ICONS[t] || '•'}</span>
-                            <span class="detail-tag-label">${t}</span>
-                        </div>
-                    `)
-                    .join('');
-            }
-        }
+        const audience=clean((acc.whoKeys||[]).map(k=>this.labels.who[k]));
+        const summary=(term,content,cls='')=>content?'<div class="detail-fit-item '+cls+'"><dt>'+term+'</dt><dd>'+escape(content)+'</dd></div>':'';
+        const primary=acc.editorial||'';
+        document.getElementById('ihk-list').innerHTML='<dl class="detail-fit-grid">'+summary('Waarom deze plek past',primary,'detail-fit-main')+summary('Voor wie',audience.join(' · '))+summary('Goed om vooraf te weten',acc.goodToKnow||'','detail-fit-note')+'</dl>';
 
-        // Factual summary: who, reasons to choose, and a practical note.
-        document.getElementById('ihk-list').innerHTML = USCatalog.comparison({...acc,tags:[]},{whyLabel:"Waarom dit past"});
-        
-        document.getElementById('detail-location').textContent = '📍 ' + acc.location;
+        document.getElementById('detail-location').innerHTML='<span aria-hidden="true">'+(window.USIcon?.('pin')||'')+'</span> '+escape(acc.location);
         document.getElementById('detail-description').textContent = acc.description;
 
         // Favoriet-knop: schone SVG-hartje i.p.v. emoji. Active-state vult
@@ -931,7 +811,13 @@ const app = {
 
         // Sticky CTA
         document.getElementById('sticky-cta-title').textContent = acc.name;
-        document.getElementById('sticky-provider-link').href = acc.url;
+        let propertyUrl = '';
+        try { const u=new URL(acc.url); if(u.protocol==='https:'||u.protocol==='http:')propertyUrl=u.href; } catch {}
+        for (const id of ['sticky-provider-link','detail-provider-link']) {
+            const link=document.getElementById(id);
+            link.hidden=!propertyUrl;
+            if(propertyUrl)link.href=propertyUrl;else link.removeAttribute('href');
+        }
 
         // Reisverslagen van onze redactie
         const storiesEl = document.getElementById('editorial-stories');
@@ -972,13 +858,28 @@ const app = {
         // Het oude inline "Beoordelingen van gasten" blok is vervangen door
         // renderReviewsRail() bovenaan de Details-tab.
 
-        // Original tabs stay in place; only supported values are filled.
-        const typeNames={'tent':'Eigen tent','caravan':'Caravan','mobile-home':'Stacaravan','bungalow':'Vakantiehuis / bungalow','chalet':'Chalet','safari-tent':'Safaritent','villa':'Villa','hotel-kamer':'Hotelkamer','appartement':'Appartement'};
-        document.getElementById('rooms-list').innerHTML=acc.accommodationTypes.map(k=>typeNames[k]).filter(Boolean)
-            .map(n=>`<div class="room-item"><div class="room-body"><div class="room-name">${n}</div><p>Bekijk het actuele aanbod bij het park.</p></div></div>`).join('');
-        document.getElementById('location-info').textContent=acc.location;
+        const typeNames={'tent':'Plaats voor eigen tent','caravan':'Caravanplaats','camper':'Camperplaats','mobile-home':'Stacaravan','bungalow':'Vakantiehuis / bungalow','chalet':'Chalet','safari-tent':'Safaritent','villa':'Villa','hotel-kamer':'Hotelkamer','appartement':'Appartement'};
+        const names=clean(acc.accommodationTypes.map(k=>typeNames[k]));
+        const actual=(window.USDetailStays||{})[acc.cmsId]||[];
+        const stayTitle=document.querySelector('#tab-rooms h3');
+        stayTitle.textContent=acc.whatKeys.includes('hotel')?'Kamers en suites':acc.whatKeys.includes('camping')?'Kampeerplaatsen en huurverblijven':'Huisjes en andere verblijven';
+        const providerLabel=acc.whatKeys.includes('hotel')?'het hotel':acc.whatKeys.includes('camping')?'de camping':'het park';
+        const stayCard=({name,meta,note,url,photo,alt,source})=>{
+            const details=photo&&source?`<figure class="detail-stay-photo"><img src="${escape(photo)}" alt="${escape(alt||name)}" loading="lazy" decoding="async" width="600" height="400"><figcaption><a href="${escape(source)}" target="_blank" rel="noopener noreferrer">Foto: Kids Vakantiegids</a></figcaption></figure>`:'';
+            return `<article class="detail-stay-card${details?' detail-stay-card--photo':''}">${details}<div class="detail-stay-body"><h4>${escape(name)}</h4><p class="detail-stay-meta">${escape(meta)}</p><p>${escape(note)}</p><a class="detail-stay-link" href="${escape(url)}" target="_blank" rel="noopener noreferrer">${photo?'Bekijk dit verblijf':'Bekijk bij '+providerLabel} <span aria-hidden="true">↗</span></a></div></article>`;
+        };
+        document.getElementById('rooms-list').innerHTML=actual.length
+            ? '<p class="detail-tab-note">Een selectie van verblijfstypes. Bekijk bij '+providerLabel+' alle varianten en de beschikbaarheid voor jouw data.</p><div class="detail-stay-grid">'+actual.map(stayCard).join('')+'</div>'
+            : (names.length?'<ul class="detail-room-list">'+names.map(n=>'<li>'+escape(n)+'</li>').join('')+'</ul>':'')+'<p class="detail-tab-note">De aanbieder toont de exacte varianten, foto’s en beschikbaarheid.</p>'+(propertyUrl?'<a class="detail-stay-link" href="'+escape(propertyUrl)+'" target="_blank" rel="noopener noreferrer">Bekijk de verblijven bij '+providerLabel+' <span aria-hidden="true">↗</span></a>':'');
+        const pets=clean((acc.petAccommodationTypes||[]).map(k=>typeNames[k]));
+        const petsEl=document.getElementById('detail-pet-stays');
+        petsEl.hidden=!pets.length;
+        petsEl.textContent=pets.length?'Met huisdier: '+pets.join(', ')+'. Vraag bij het boeken naar de voorwaarden.':'';
+        const locationPairs=[['Plaats',acc.town],['Regio',acc.region||acc.whereLabel],['Land',acc.country==='netherlands'?'Nederland':this.labels.where[acc.whereKey]],...(!acc.town?[['Ligging',acc.location]]:[])];
+        document.getElementById('location-info').innerHTML=locationPairs.filter(([,v])=>typeof v==='string'&&v).map(([k,v])=>'<div><dt>'+k+'</dt><dd>'+escape(v)+'</dd></div>').join('');
         document.getElementById('detail-info-note').textContent=acc.goodToKnow||'';
-        
+        document.getElementById('detail-editorial-note').textContent=verified?'De redactie heeft deze accommodatie bezocht. Voor actuele openingstijden en voorwaarden kijk je bij de aanbieder.':'De redactie heeft deze accommodatie geselecteerd op beschikbare informatie en heeft haar niet zelf bezocht.';
+
         // Vergelijkbare accommodaties: match op zelfde where of gedeelde what,
         // huidige uitsluiten, altijd minstens 3 resultaten tonen (pad aan met
         // best-gewaardeerde populaire items als er te weinig matches zijn).
@@ -1157,12 +1058,17 @@ const app = {
     },
 
     // ========== UI HELPERS ==========
-    switchTab(tabName) {
-        document.querySelectorAll('.tab-button').forEach(b => b.classList.remove('active'));
-        document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
-        document.querySelector(`[data-tab="${tabName}"]`).classList.add('active');
-        const pane = document.getElementById(`tab-${tabName}`);
-        pane.classList.add('active');
+    switchTab(tabName, scroll=true) {
+        const controls=[...document.querySelectorAll('.tab-button')];
+        if(!controls.some(b=>b.dataset.tab===tabName))return;
+        for(const b of controls){
+            const active=b.dataset.tab===tabName;
+            b.classList.toggle('active',active);
+            b.setAttribute('aria-selected',String(active));b.tabIndex=active?0:-1;
+            const pane=document.getElementById(b.getAttribute('aria-controls'));
+            pane.classList.toggle('active',active);pane.hidden=!active;
+        }
+        if(!scroll)return;
 
         // Scroll altijd naar de top van het tab-blok, ook als de gebruiker ver
         // naar beneden gescrold staat. Explicit met window.scrollTo zodat we
@@ -1174,7 +1080,8 @@ const app = {
         // verschuiven doordat een andere pane in beeld kwam).
         requestAnimationFrame(() => {
             const siteHeader = document.querySelector('.site-header');
-            const headerH = siteHeader ? siteHeader.offsetHeight : 64;
+            const categoryStrip = document.querySelector('#page-detail .hero-searchbar, #hero-searchbar');
+            const headerH = (siteHeader?.offsetHeight || 64) + (categoryStrip?.offsetHeight || 0);
             const tabsTop = tabs.getBoundingClientRect().top + window.pageYOffset;
             const targetY = Math.max(0, tabsTop - headerH - 8);
             window.scrollTo({ top: targetY, behavior: 'smooth' });

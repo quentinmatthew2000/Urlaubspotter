@@ -1079,20 +1079,26 @@
                 const target=new URL(it.href,location.href);
                 if(!/^Niveau[234]-/.test(target.pathname.split('/').pop()))continue;
                 const q={...base};
-                if(id==='populair' && ['who','what','where','region','sub'].some(k=>base[k]&&target.searchParams.get(k)&&target.searchParams.get(k)!==base[k]))continue;
+                if(id==='populair') {
+                    if(['who','what','sub'].some(k=>base[k]&&target.searchParams.get(k)&&target.searchParams.get(k)!==base[k]))continue;
+                    if(base.where&&(target.searchParams.has('region')||(target.searchParams.has('where')&&target.searchParams.get('where')!==base.where)))continue;
+                    if(base.region&&(target.searchParams.has('where')||(target.searchParams.has('region')&&target.searchParams.get('region')!==base.region)))continue;
+                }
                 for(const k of ['who','what','where','region','sub']) if(target.searchParams.get(k))q[k]=target.searchParams.get(k);
                 if(target.searchParams.has('where'))q.region=null;
                 if(target.searchParams.has('region'))q.where=null;
                 if(target.searchParams.has('what') && q.what!==base.what && !target.searchParams.has('sub'))q.sub=null;
                 if(id==='vakantietype' && target.searchParams.has('what')&&!target.searchParams.has('sub'))q.sub=null;
-                if(!exactMatches(q).length) continue;
+                const matching=exactMatches(q);
+                if(!matching.length) continue;
+                if(['who','what','where','region','sub'].every(k=>(q[k]||null)===(base[k]||null)))continue;
                 const fields=Object.entries(q).filter(([,v])=>v);
                 const dest=q.where||q.region;
                 let path=q.who&&q.what&&dest?'Niveau4-WieWatWaar.html':q.who&&q.what?'Niveau3-WieWat.html':q.who&&dest?'Niveau3-WieWaar.html':q.what&&dest?'Niveau3-WaarWat.html':q.who?'Niveau2-Wie.html':q.what?'Niveau2-Wat.html':'Niveau2-Waar.html';
                 const href=path+'?'+new URLSearchParams(fields).toString();
                 if(seen.has(href))continue;
                 seen.add(href);
-                ready.push({...it,href});
+                ready.push({...it,href,coverage:matching.length});
             }
             return ready;
         }
@@ -1100,14 +1106,18 @@
             if(id==='populair'){
                 if (hasContextWat&&hasContextWie&&hasContextWaar) return exactMatches(base).filter(a=>a.photo).slice(0,8).map(a=>({icon:'⌂',title:a.name,href:USCatalog.detail(a),escaped:true}));
                 const ids=isSingleWie?['vakantietype','bestemmingen']:isSingleWaar?['vakantietype','reisgezelschap']:['bestemmingen','reisgezelschap','vakantietype'];
-                return validChoices(id,ids.flatMap(fallbackOptions)).slice(0,8);
+                return validChoices(id,ids.flatMap(fallbackOptions)).sort((a,b)=>b.coverage-a.coverage);
             }
             return validChoices(id,fallbackOptions(id));
         }
         function fallbackOptions(id) {
             if(id==='reisgezelschap')return DATA.who().filter(([k])=>k!==base.who).map(([k,t])=>({icon:DATA.icon(k),title:t,href:NIVWIE(k)}));
             if(id==='vakantietype')return [...(WHAT_REFINEMENTS[base.what]||[]),...DATA.what().filter(([k])=>k!==base.what).map(([k,t])=>({icon:DATA.icon(k),title:t,href:NIVWAT(k)}))];
-            if(id==='bestemmingen')return [...DATA.countries(),...DATA.whereNL()].filter(([k])=>k!==base.where).map(([k,t])=>({icon:DATA.icon(k),title:t,href:NIVWAAR(k)}));
+            if(id==='bestemmingen')return [
+                ...DATA.countries(),...DATA.whereNL()
+            ].filter(([k])=>k!==base.where).map(([k,t])=>({icon:DATA.icon(k),title:t,href:NIVWAAR(k)})).concat(
+                Object.entries(SITE_DATA.labels.regions).filter(([k])=>k!==base.region).map(([k,r])=>({icon:'⌂',title:r.displayName||r.label,href:'Niveau2-Waar.html?region='+encodeURIComponent(k)}))
+            );
             return [];
         }
         const TAB_LABEL_OVERRIDES = hasAnyContext
@@ -1130,7 +1140,10 @@
             if(!contextual)return legacy;
             if(hasContextWat&&hasContextWie&&hasContextWaar)return contextOptions(activeTab);
             const fits=validChoices(activeTab,legacy);
-            return fits.length?fits:contextOptions(activeTab);
+            const seen=new Set(fits.map(x=>x.href));
+            const supplementary=contextOptions(activeTab).filter(x=>!seen.has(x.href));
+            const merged=[...fits,...supplementary];
+            return activeTab==='populair'?merged.slice(0,14):merged;
         }
         const showMore = () => compact && visibleChoices().length>4;
 
@@ -1230,7 +1243,7 @@
             const fold=compact&&items.length>4;
             if(!items.length)return '<p class="it-empty">Bij deze filters zijn nog geen extra combinaties beschikbaar.</p>';
             return items.map((it,i) => `
-                <a class="it-item${fold && i>=4 ? " it-extra-item" : ""}" href="${it.href}">
+                <a class="it-item${fold && i>=4 ? " it-extra-item"+(i>=8?" it-extra-desktop":"") : ""}" href="${it.href}">
                     <span class="it-item-icon" aria-hidden="true">${window.USIcon?.(it.title) || ""}</span>
                     <span class="it-item-title">${it.escaped?it.title:escapeHTML(it.title)}</span>
                 </a>
@@ -1239,7 +1252,7 @@
 
         function render() {
             container.innerHTML = `
-                <section class="it-section${compact?" it-home-compact":""}" aria-label="Inspiratie voor jou">
+                <section class="it-section${compact?" it-home-compact":""}${contextual?" it-contextual":""}" aria-label="Inspiratie voor jou">
                     <h2 class="it-title">Inspiratie voor jou</h2>
                     <div class="it-tabs">
                         <div class="it-tabs-track" role="tablist" data-it-track>

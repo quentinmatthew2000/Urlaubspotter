@@ -1344,3 +1344,52 @@ button.usp-more:hover .usp-circle {
 #page-detail .sticky-cta .btn-primary {min-height:44px;line-height:1.3}
 #page-detail .editorial-stories[hidden],#page-detail .editorial-stories-heading[hidden] {display:none!important}
 @media (max-width:768px){#page-detail .sticky-cta .btn-primary {white-space:normal}}
+
+/* Detail pages: one quick reading block, four practical tabs and one chip style. */
+#page-detail .in-het-kort {margin:20px 0 15px;padding:clamp(16px,3vw,26px);border:1px solid #dfe8ef;border-radius:16px;background:#f8fafc;box-shadow:none}
+.detail-fit-heading {margin-bottom:13px}
+.detail-fit-heading>span,.detail-panel-kicker {display:block;font-size:.73rem;font-weight:720;letter-spacing:.065em;text-transform:uppercase;color:#386280;margin-bottom:4px}
+.detail-fit-heading h2 {margin:0;font-size:clamp(1.19rem,3vw,1.58rem);color:#18314a;font-weight:730}
+.detail-fit-grid {margin:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px 22px}
+.detail-fit-item dt,.detail-info-grid dt {font-size:.82rem;font-weight:740;color:#253f56}
+.detail-fit-item dd,.detail-info-grid dd {margin:3px 0 0;color:#43566a;font-size:.92rem;line-height:1.55}
+.detail-fit-main {grid-column:1/-1}
+.detail-fit-main dd {color:#273e53}
+.detail-fit-note {border-left:2px solid #9ab9d1;padding-left:9px}
+#page-detail .detail-editorial-label {display:inline-flex;font-size:.77rem;gap:4px;line-height:1.2;font-weight:650;color:#39566c}
+#page-detail .detail-editorial-label[data-kind="verified"]{color:#226358}
+.detail-editorial-label svg,#page-detail #detail-location svg {width:14px;height:14px;vertical-align:-2px}
+#page-detail .tabs {margin-top:19px}
+#page-detail .tab-buttons {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;margin-bottom:20px;top:var(--nav-detail-sticky-top,var(--header-h,72px))!important}
+#page-detail .tab-button {padding:11px 3px;text-align:center;min-height:44px;font-size:clamp(.77rem,2.7vw,.92rem);color:#41576b}
+#page-detail .tab-button.active {color:#175b94;border-color:#2070aa;background:#f4f8fc}
+#page-detail .tab-button:focus-visible {outline:2px solid #174b81;outline-offset:-3px}
+#page-detail .tab-content[hidden] {display:none!important}
+.detail-feature-groups {display:grid;gap:14px;margin:17px 0}
+.detail-feature-groups h4 {margin:0 0 7px;font-size:.87rem;font-weight:730;color:#243f56}
+.detail-feature-list,.detail-room-list {display:flex;flex-wrap:wrap;list-style:none;padding:0;gap:6px;margin:0}
+.detail-feature-list li,.detail-room-list li {border:1px solid #dee7ee;background:#f5f8fa;color:#344f65;padding:5px 9px;border-radius:7px;font-size:.83rem;line-height:1.24}
+.detail-info-grid {margin:0;display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(125px,1fr))}
+.detail-info-grid>div {padding:8px;border-top:1px solid #e4ebf0}
+.detail-tab-note {margin:12px 0;color:#455b6e;line-height:1.5;font-size:.9rem}
+.detail-price-panel {background:#f4f8fb;border:1px solid #dbe6ef;border-radius:14px;padding:clamp(14px,3vw,22px)}
+#page-detail .detail-price-panel h3 {margin:0 0 7px}
+.detail-price-panel p {margin:0 0 13px;color:#425870;max-width:65ch}
+.editorial-stories-heading {margin-top:20px}
+@media (max-width:490px) {
+    .detail-fit-grid {grid-template-columns:1fr;gap:10px}
+    .detail-fit-main {grid-column:auto}
+}
+.detail-stay-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
+.detail-stay-card {min-width:0;background:#fff;border:1px solid #dfe7ef;border-radius:12px;overflow:hidden}
+.detail-stay-body {padding:12px}
+.detail-stay-body h4 {margin:0 0 4px;color:#213e56;font-size:1rem}
+.detail-stay-body p {margin:0 0 7px;font-size:.88rem;line-height:1.45;color:#45586a}
+.detail-stay-body .detail-stay-meta {font-weight:650;color:#31546f}
+.detail-stay-photo {margin:0;position:relative;background:#edf2f6}
+.detail-stay-photo img {display:block;width:100%;height:auto;aspect-ratio:1.72;object-fit:cover}
+.detail-stay-photo figcaption {position:absolute;bottom:5px;left:6px;padding:2px 6px;background:#1f3547e8;border-radius:4px;font-size:.66rem}
+.detail-stay-photo figcaption a {color:#fff;text-decoration:underline}
+.detail-stay-link {display:inline-flex;align-items:center;gap:4px;min-height:30px;font-size:.85rem;font-weight:690;color:#185789;text-decoration:none}
+.detail-stay-link:hover,.detail-stay-link:focus-visible {text-decoration:underline}
+@media (max-width:530px) {.detail-stay-grid {grid-template-columns:1fr}}

@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
     <title>Blogs &amp; Tips · Urlaubspotter</title>
-    <link rel="stylesheet" href="site.css?v=20261217-ontdek12">
+    <link rel="stylesheet" href="site.css?v=20261217-verblijf1">
     <style>
         /* ========= BLOGS & TIPS — magazine layout ========= */
         .bg-hero {
@@ -236,6 +236,7 @@
             color: var(--secondary);
             padding: 40px 0;
         }
+    .bg-featured-card--text{grid-template-columns:1fr!important;border-top:3px solid #d5e4ef}.bg-card--text{border-top:3px solid #d5e4ef}.bg-no-photo-tag{display:block;color:#2d5a78;font-size:.8rem;margin-bottom:4px;font-weight:650}
     </style>
 </head>
 <body>
@@ -269,7 +270,7 @@
     <div class="footer-bottom"></div>
 </footer>
 
-<script src="site-data.js?v=20261217-ontdek12"></script>
+<script src="site-data.js?v=20261217-verblijf1"></script>
 <script src="site.js?v=20261217-ontdek12"></script>
 <script>
     renderHeader('');
@@ -342,11 +343,10 @@
         const first = list[0];
         const rest = list.slice(1);
         featuredEl.innerHTML = `
-            <a class="bg-featured-card" href="blog-detail.html?id=${first.id}">
-                <div class="bg-featured-img" style="background-image:url('${bgImage(first.image)}');">
-                    <span class="bg-badge">${first.category || 'Algemeen'}</span>
-                </div>
+            <a class="bg-featured-card${first.photo?'':' bg-featured-card--text'}" href="blog-detail.html?id=${first.id}">
+                ${first.photo?`<div class="bg-featured-img" style="background-image:url('${bgImage(first.photo)}');"><span class="bg-badge">${first.category || 'Algemeen'}</span></div>`:''}
                 <div class="bg-featured-body">
+                    ${first.photo?'':'<span class="bg-no-photo-tag">'+first.category+'</span>'}
                     <span class="meta">${first.date ? formatDate(first.date) + ' · ' : ''}${readMinutes(first)} min lezen</span>
                     <h2>${first.title}</h2>
                     <p>${first.intro || ''}</p>
@@ -355,11 +355,10 @@
             </a>
         `;
         gridEl.innerHTML = rest.map(b => `
-            <a class="bg-card" href="blog-detail.html?id=${b.id}">
-                <div class="bg-card-img" style="background-image:url('${bgImage(b.image)}');">
-                    <span class="bg-badge">${b.category || 'Algemeen'}</span>
-                </div>
+            <a class="bg-card${b.photo?'':' bg-card--text'}" href="blog-detail.html?id=${b.id}">
+                ${b.photo?`<div class="bg-card-img" style="background-image:url('${bgImage(b.photo)}');"><span class="bg-badge">${b.category || 'Algemeen'}</span></div>`:''}
                 <div class="bg-card-body">
+                    ${b.photo?'':'<span class="bg-no-photo-tag">'+b.category+'</span>'}
                     <span class="bg-card-meta">${b.date ? formatDate(b.date) + ' · ' : ''}${readMinutes(b)} min lezen</span>
                     <h3>${b.title}</h3>
                     <p>${b.intro || ''}</p>
