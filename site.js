@@ -348,16 +348,16 @@ function renderListingPreview(containerId, accommodations, { limit = 6 } = {}) {
     if (!el) return;
     const list = accommodations.slice(0, limit);
     if (list.length === 0) {
-        el.innerHTML = `<div class="listing-empty">Geen accommodaties gevonden — <a href="Navigatie.html">bekijk alle</a></div>`;
+        el.innerHTML = `<div class="listing-empty">${USCatalog.error ? 'Sanity is niet bereikbaar. Probeer het later opnieuw.' : 'Geen gepubliceerde accommodaties voor deze selectie.'}</div>`;
         return;
     }
     el.innerHTML = list.map(a => {
         const signals = buildMatchSignals(a);
         return `
-        <a class="listing-card" href="Navigatie.html?acc=${a.id}">
+        <a class="listing-card" href="${USCatalog.detail(a)}">
             <div class="listing-card-img" style="background: ${gradientFor(a)}">
-                <img src="${photoUrlFor(a, 640, 420)}" alt="${a.name}" loading="lazy" onerror="this.style.display='none'"/>
-                <span class="listing-card-emoji" aria-hidden="true">${a.emoji || '✦'}</span>
+                ${USCatalog.photo(a)}
+                ${a.photo ? '' : `<span class="listing-card-emoji" aria-hidden="true">${a.emoji || '✦'}</span>`}
                 <span class="listing-card-badge">${DATA.label('where', a.where)}</span>
             </div>
             <div class="listing-card-body">
@@ -367,8 +367,7 @@ function renderListingPreview(containerId, accommodations, { limit = 6 } = {}) {
                     ${signals.map(s => `<li class="listing-card-match-row">${_MATCH_CHECK_SVG}<span>${s}</span></li>`).join('')}
                 </ul>
                 <div class="listing-card-foot">
-                    <span class="listing-card-rating">★ ${a.rating.toFixed(1)} · ${a.reviews}</span>
-                    <span class="listing-card-price">€${a.price}<small>/nacht</small></span>
+                    ${USCatalog.badge(a)}
                 </div>
             </div>
         </a>`;
@@ -789,6 +788,9 @@ function photoUrlForEditorial(item, w = 720, h = 460) {
 }
 
 // ============ HEADER / FOOTER INJECT ============
+function hasEditorial(type) {
+    return (window.URLAUBSPOTTER_CMS?.editorial || []).some(x=>x?._type===type && typeof x._id==='string' && !/^(drafts|versions)\./.test(x._id));
+}
 function renderHeader(activePage = '') {
     const header = document.querySelector('.site-header .inner');
     if (!header) return;
@@ -816,97 +818,12 @@ function renderHeader(activePage = '') {
             <div class="site-search-results" id="site-search-results" role="listbox"></div>
         </div>
         <nav class="site-nav">
-            <a href="Homepagina.html" ${activePage === 'home' ? 'class="active"' : ''}>Home</a>
-            <a href="Keuzehulp.html" ${activePage === 'keuzehulp' ? 'class="active"' : ''}>Keuzehulp</a>
-            <a href="alle-vakanties.html" ${activePage === 'nav' ? 'class="active"' : ''}>Alle vakanties</a>
-            <a href="alle-vakanties.html?deal=aanbieding" ${activePage === 'deals' ? 'class="active"' : ''}>Alle aanbiedingen</a>
-            <a href="alle-vakanties.html?deal=lastminute" ${activePage === 'lastminute' ? 'class="active"' : ''}>Alle Last Minutes</a>
-            <span class="has-dropdown">
-                <a href="Niveau2-Wat.html" ${activePage === 'wat' ? 'class="active"' : ''}>Vakantietypen</a>
-                <div class="nav-dropdown wide">
-                    <div class="nav-dd-col">
-                        <h5>🏨 Hotels</h5>
-                        <a href="Niveau2-Wat.html?what=hotel">Alle hotels</a>
-                        <a href="Niveau2-Wat.html?what=hotel&sub=boutique">Boutique hotels</a>
-                        <a href="Niveau2-Wat.html?what=hotel&sub=wellness">Wellness hotels</a>
-                        <a href="Niveau2-Wat.html?what=hotel&sub=adult-only">Adult Only hotels</a>
-                        <a href="Niveau2-Wat.html?what=hotel&sub=all-inclusive">All-inclusive hotels</a>
-                        <a href="Niveau2-Wat.html?what=hotel&sub=design">Design hotels</a>
-                        <a href="Niveau2-Wat.html?what=hotel&sub=city">Centrumgelegen hotels</a>
-                        <a href="Niveau2-Wat.html?what=hotel&sub=resort">Resorts</a>
-                    </div>
-                    <div class="nav-dd-col">
-                        <h5>🏕️ Kamperen</h5>
-                        <a href="Niveau2-Wat.html?what=camping">Alle campings</a>
-                        <a href="Niveau2-Wat.html?what=camping&sub=glamping">Glamping</a>
-                        <a href="Niveau2-Wat.html?what=camping&sub=waterpark">Camping met waterpark</a>
-                        <a href="Niveau2-Wat.html?what=camping&sub=natuur">Camping in de natuur</a>
-                        <a href="Niveau2-Wat.html?what=camping&sub=kids">Kindercampings</a>
-                        <a href="Niveau2-Wat.html?what=camping&sub=honden">Hondvriendelijke campings</a>
-                        <a href="Niveau2-Wat.html?what=camping&sub=zee">Campings aan zee</a>
-                    </div>
-                    <div class="nav-dd-col">
-                        <h5>🏡 Vakantieparken</h5>
-                        <a href="Niveau2-Wat.html?what=holiday-park">Alle vakantieparken</a>
-                        <a href="Niveau2-Wat.html?what=holiday-park&sub=zwemparadijs">Met zwemparadijs</a>
-                        <a href="Niveau2-Wat.html?what=holiday-park&sub=attractiepark">Met attractiepark</a>
-                        <a href="Niveau2-Wat.html?what=holiday-park&sub=luxe">Luxe parken</a>
-                        <a href="Niveau2-Wat.html?what=holiday-park&sub=kids">Kindvriendelijk</a>
-                        <a href="Niveau2-Wat.html?what=holiday-park&sub=natuur">In de natuur</a>
-                    </div>
-                    <div class="nav-dd-col">
-                        <h5>🗓️ Andere types</h5>
-                        <a href="Niveau2-Wat.html?what=glamping">Glamping</a>
-                        <a href="Niveau2-Wat.html?what=wellness">Wellness</a>
-                        <a href="Niveau2-Wat.html?what=city-trip">Weekendje weg</a>
-                        <a href="Niveau2-Wat.html?what=sun">Zonvakantie</a>
-                        <a href="Niveau2-Wat.html?what=winter">Wintersport</a>
-                        <a href="Niveau2-Wat.html?what=adventure-trip">Actief / Avontuur</a>
-                    </div>
-                </div>
-            </span>
-            <span class="has-dropdown">
-                <a href="Niveau2-Waar.html" ${activePage === 'waar' ? 'class="active"' : ''}>Bestemmingen</a>
-                <div class="nav-dropdown wide">
-                    <div class="nav-dd-col">
-                        <h5>🌍 Continenten & regio's</h5>
-                        <a href="Niveau2-Waar.html?region=europa">Europa</a>
-                        <a href="Niveau2-Waar.html?region=azie">Azië</a>
-                        <a href="Niveau2-Waar.html?region=afrika">Afrika</a>
-                        <a href="Niveau2-Waar.html?region=scandinavie">Scandinavië</a>
-                        <a href="Niveau2-Waar.html?region=bergen">Bergen</a>
-                        <a href="Niveau2-Waar.html?region=aan-zee">Aan zee</a>
-                    </div>
-                    <div class="nav-dd-col">
-                        <h5>🇳🇱 Nederland</h5>
-                        ${DATA.whereNL().map(([v,l]) => `<a href="Niveau2-Waar.html?where=${v}">${l}</a>`).join('')}
-                    </div>
-                    <div class="nav-dd-col">
-                        <h5>🇪🇺 Europese landen</h5>
-                        ${DATA.whereEU().map(([v,l]) => `<a href="Niveau2-Waar.html?where=${v}">${l}</a>`).join('')}
-                    </div>
-                </div>
-            </span>
-            <span class="has-dropdown">
-                <a href="Niveau2-Wie.html" ${activePage === 'wie' ? 'class="active"' : ''}>Reisgezelschap</a>
-                <div class="nav-dropdown">
-                    <div class="nav-dd-col">
-                        <h5>👨‍👩‍👧 Gezinnen</h5>
-                        <a href="Niveau2-Wie.html?who=families-babies">Gezinnen met baby's</a>
-                        <a href="Niveau2-Wie.html?who=families-kids">Gezinnen met kinderen</a>
-                        <a href="Niveau2-Wie.html?who=families-teens">Gezinnen met tieners</a>
-                    </div>
-                    <div class="nav-dd-col">
-                        <h5>🥂 Volwassenen</h5>
-                        <a href="Niveau2-Wie.html?who=couples">Koppels</a>
-                        <a href="Niveau2-Wie.html?who=friends">Vrienden</a>
-                        <a href="Niveau2-Wie.html?who=seniors">Senioren</a>
-                        <a href="Niveau2-Wie.html?who=solo">Alleen reizend</a>
-                        <a href="Niveau2-Wie.html?who=pets">Met huisdieren</a>
-                    </div>
-                </div>
-            </span>
-            <a href="over-ons.html" ${activePage === 'over' ? 'class="active"' : ''}>Over ons</a>
+            <a href="index.html" ${activePage === 'home' ? 'aria-current="page"' : ''}>Home</a>
+            <a href="gidsen.html" ${activePage === 'guides' ? 'aria-current="page"' : ''}>Gidsen</a>
+            ${hasEditorial('blogArticle')?'<a href="blogs.html">Blogs</a>':''}
+            ${hasEditorial('tripReport')?'<a href="reisverslagen.html">Reisverslagen</a>':''}
+            <a href="alle-vakanties.html" ${activePage === 'nav' ? 'aria-current="page"' : ''}>Alle parken</a>
+            <a href="Keuzehulp.html" ${activePage === 'keuzehulp' ? 'aria-current="page"' : ''}>Keuzehulp</a>
         </nav>
     `;
     bindMobileNav(header);
@@ -1255,7 +1172,7 @@ function renderSiteSearchResults(q) {
 
     // 2) Tags: wat / waar / wie — labels die de query bevatten
     const labelHits = (dim) => Object.entries(SITE_DATA.labels[dim] || {})
-        .filter(([, label]) => match(label))
+        .filter(([value, label]) => match(label) && DATA.filter({[dim.startsWith('where') ? 'where' : dim]:value}).length > 0)
         .slice(0, 5);
 
     const whatHits = labelHits('what');
@@ -1266,7 +1183,7 @@ function renderSiteSearchResults(q) {
     if (accs.length) {
         groups.push(`<div class="ss-group-title">Accommodaties</div>` +
             accs.map(a => `
-                <a class="ss-item" href="Navigatie.html?acc=${a.id}">
+                <a class="ss-item" href="${USCatalog.detail(a)}">
                     <span class="ss-icon">${a.emoji || '🏝️'}</span>
                     <span class="ss-body"><span class="ss-name">${a.name}</span><span class="ss-meta">${a.location}</span></span>
                 </a>`).join(''));
@@ -1295,7 +1212,7 @@ function renderSiteSearchResults(q) {
                     <span class="ss-body"><span class="ss-name">${l}</span><span class="ss-meta">Reisgezelschap</span></span>
                 </a>`).join(''));
     }
-    if (!groups.length) return `<div class="ss-empty">Geen resultaten voor "${q}"</div>`;
+    if (!groups.length) return `<div class="ss-empty">Geen resultaten voor "${USCatalog.esc(q)}"</div>`;
     return groups.join('');
 }
 
@@ -1313,56 +1230,19 @@ function renderFooter() {
     const footer = document.querySelector('.site-footer .footer-inner');
     if (!footer) return;
     footer.innerHTML = `
-        <div class="footer-col">
-            <h4>Urlaubspotter</h4>
-            <p style="font-size:0.9rem; line-height:1.6;">Jouw onafhankelijke gids voor de perfecte vakantie — van camping in Drenthe tot luxe chalet in Oostenrijk.</p>
-        </div>
-        <div class="footer-col">
-            <h4>Vakantietype</h4>
-            <ul>
-                <li><a href="Niveau2-Wat.html">Alle types</a></li>
-                <li><a href="Navigatie.html?what=camping">Camping</a></li>
-                <li><a href="Navigatie.html?what=holiday-park">Vakantieparken</a></li>
-                <li><a href="Navigatie.html?what=glamping">Glamping</a></li>
-                <li><a href="Navigatie.html?what=hotel">Hotels</a></li>
-            </ul>
-        </div>
-        <div class="footer-col">
-            <h4>Bestemmingen</h4>
-            <ul>
-                <li><a href="Niveau2-Waar.html">Alle bestemmingen</a></li>
-                <li><a href="Navigatie.html?where=zeeland">Zeeland</a></li>
-                <li><a href="Navigatie.html?where=drenthe">Drenthe</a></li>
-                <li><a href="Navigatie.html?where=spanje">Spanje</a></li>
-                <li><a href="Navigatie.html?where=oostenrijk">Oostenrijk</a></li>
-            </ul>
-        </div>
-        <div class="footer-col">
-            <h4>Reisgezelschap</h4>
-            <ul>
-                <li><a href="Niveau2-Wie.html">Alle doelgroepen</a></li>
-                <li><a href="Navigatie.html?who=families-kids">Gezinnen</a></li>
-                <li><a href="Navigatie.html?who=couples">Koppels</a></li>
-                <li><a href="Navigatie.html?who=seniors">Senioren</a></li>
-                <li><a href="Navigatie.html?who=pets">Met huisdieren</a></li>
-            </ul>
-        </div>
-        <div class="footer-col">
-            <h4>Hulp & info</h4>
-            <ul>
-                <li><a href="Keuzehulp.html">Keuzehulp</a></li>
-                <li><a href="#">Over ons</a></li>
-                <li><a href="#">Contact</a></li>
-                <li><a href="#">Veelgestelde vragen</a></li>
-                <li><a href="#">Privacy</a></li>
-            </ul>
-        </div>
+        <div class="footer-col"><h4>Urlaubspotter</h4><p>Een keuzehulp voor je volgende gezinsvakantie.</p></div>
+        <div class="footer-col"><h4>Ontdek</h4><ul>
+            <li><a href="gidsen.html">Vakantiegidsen</a></li>
+            <li><a href="alle-vakanties.html">Alle parken</a></li>
+            <li><a href="Keuzehulp.html">Keuzehulp</a></li>
+            <li><a href="gidsen.html#labels">Uitleg van de labels</a></li>
+        </ul></div>
     `;
     const bottom = document.querySelector('.site-footer .footer-bottom');
     if (bottom) {
         bottom.innerHTML = `
             <span>© ${new Date().getFullYear()} Urlaubspotter · Alle rechten voorbehouden</span>
-            <span>Onafhankelijke vakantiegids · Geen affiliate sturing</span>
+            <span>Nederlandse proefversie · Boeken bij de aanbieder</span>
         `;
     }
 }

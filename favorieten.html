@@ -256,8 +256,10 @@
             .compare-footer { padding: 12px 16px 16px; }
         }
     </style>
+<meta name="robots" content="noindex,nofollow">
+<link rel="stylesheet" href="sanity-preview.css?v=1">
 </head>
-<body>
+<body data-no-searchnav>
 
 <header class="site-header"><div class="inner"></div></header>
 
@@ -289,8 +291,10 @@
     <div class="footer-bottom"></div>
 </footer>
 
+<script src="sanity-catalog.js?v=20261217-demo1"></script>
+<script src="sanity-adapter.js?v=13"></script>
 <script src="site-data.js?v=14"></script>
-<script src="site.js?v=33"></script>
+<script src="site.js?v=35"></script>
 <script>
     renderHeader('favorites');
     renderFooter();
@@ -539,14 +543,13 @@
                 <div class="compare-hero" style="background: ${grad}">
                     <span class="compare-hero-badge">${whereLabel || acc.location}</span>
                     <button type="button" class="compare-remove" aria-label="Verwijderen uit lijst" data-remove="${acc.id}" title="Verwijderen uit lijst">×</button>
-                    <span aria-hidden="true">${acc.emoji || '🏝️'}</span>
+                    <span aria-hidden="true">${USCatalog.photo(acc) || acc.emoji || '🏝️'}</span>
                 </div>
                 <div class="compare-body">
                     <h3 class="compare-title">${acc.name}</h3>
                     <p class="compare-loc">📍 ${acc.location}</p>
                     <div class="compare-meta-row">
-                        <span class="compare-rating">★ ${acc.rating.toFixed(1)} <span class="compare-rating-count">· ${acc.reviews} reviews</span></span>
-                        <span class="compare-price">€${acc.price}<small> /nacht</small></span>
+                        ${USCatalog.badge(acc)}
                     </div>
                 </div>
                 <p class="compare-summary">${summary}</p>
@@ -556,7 +559,7 @@
                     ${renderUSPGroup('Voorzieningen & sfeer', facilities, false)}
                 </div>
                 <div class="compare-footer">
-                    <a class="compare-cta" href="Navigatie.html?acc=${acc.id}">Bekijk accommodatie →</a>
+                    <a class="compare-cta" href="${USCatalog.detail(acc)}">Bekijk accommodatie →</a>
                 </div>
             </article>
         `;

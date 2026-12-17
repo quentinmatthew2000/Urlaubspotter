@@ -1,0 +1,7 @@
+.cms-editorial-label{display:inline-block;font-size:.875rem;line-height:1.4;padding:.2rem .55rem;border-radius:.4rem;background:#edf2f7;color:#233e52;font-weight:650;letter-spacing:.04em}
+.acd-hero{position:relative;overflow:hidden}
+.acd-hero img,.compare-hero img,.accommodation-card-image img,.listing-card-img img{width:100%;height:100%;object-fit:cover;display:block}
+.acd-hero img,.compare-hero img{position:absolute;inset:0}
+.compare-hero-badge,.compare-remove{z-index:1}
+.cms-favorite{display:block;margin-top:1rem;padding:.55rem .8rem;border:1px solid currentColor;border-radius:.5rem;background:white;color:#233e52;cursor:pointer}
+.cms-favorite[aria-pressed="true"]{background:#edf2f7}

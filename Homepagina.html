@@ -6,289 +6,38 @@
     <title>Urlaubspotter · Vind jouw perfecte vakantie</title>
     <link rel="stylesheet" href="site.css?v=37">
     <link rel="stylesheet" href="search-navigation.css?v=11">
-    <link rel="stylesheet" href="inspiration-tabs.css?v=7">
+    <link rel="stylesheet" href="gidsen.css?v=1">
+<meta name="robots" content="noindex,nofollow">
+<link rel="stylesheet" href="sanity-preview.css?v=1">
 </head>
-<body class="hp-home">
+<body class="hp-home" data-no-searchnav>
 
 <header class="site-header"><div class="inner"></div></header>
 
-<!-- Search-navigation mount. Op .hp-home wordt de oude "Begin je
-     zoektocht"-pill verborgen (zie site.css); wat zichtbaar blijft
-     zijn de sticky category-tabs (Resorts & Hotels / Campings /
-     Vakantieparken) — fungeren als hero/top-strip. -->
-<div id="hero-searchbar"></div>
-
-<!-- MAIN DISCOVERY ENTRY — de dark premium Keuzehulp-CTA is nu
-     hét centrale onboarding-blok van de homepage. Vervangt de
-     oude "Begin je zoektocht" search-flow + de tegel-rijen
-     onderaan. Eén premium discovery-systeem, geen duplicatie.
-     Wordt gevuld door renderKeuzehulpHero('keuzehulp-block'). -->
+<main>
+<p class="demo-notice">Nederlandse proefversie · Bekijk de gidsen, keuzehulp en parkprofielen. Boeken doe je bij de aanbieder.</p>
 <div id="keuzehulp-block"></div>
-
-<!-- Inspiratie-tabs (Populair / Reisgezelschap / Vakantietype / Bestemmingen) -->
-<div id="inspiration-tabs"></div>
-
-<!-- "Populaire combinaties" verwijderd — content leeft nu in
-     "Inspiratie voor jou" (tab Populair) hierboven. -->
-
-<!-- 3. BLOG — Blogs & Tips (sleepbaar) -->
-<section class="section">
-    <div class="section-head">
-        <div>
-            <span class="eyebrow">Inspiratie</span>
-            <h2>Blogs & Tips</h2>
-        </div>
-        <a class="link" href="blogs.html">Alle artikelen →</a>
-    </div>
-    <div class="blog-grid" id="blog-preview" data-rail="260"></div>
-</section>
-
-<!-- REDACTIE — Reisverslagen (sleepbaar). Clean section voor
-     redactie-content op licht-grijze wash, zodat het ritme tussen
-     Blog en Populaire accommodaties duidelijk blijft zonder
-     visuele zwaarte. -->
-<div class="section-bg-alt-wrap">
-<section class="section">
-    <div class="section-head">
-        <div>
-            <span class="eyebrow">Van de redactie</span>
-            <h2>Reisverslagen van onze redactie</h2>
-        </div>
-        <a class="link" href="reisverslagen.html">Alle reisverslagen →</a>
-    </div>
-    <div class="editorial-grid" data-rail="320">
-        <article class="editorial-card">
-            <div class="editorial-card-img" style="background: linear-gradient(135deg, #4facfe 0%, #00c6ff 100%);">🏕️</div>
-            <div class="editorial-card-body">
-                <span class="editorial-author">Door Lisa · Redacteur kamperen</span>
-                <h3>3 dagen op Camping De Lakens — eerlijke review</h3>
-                <p>Wat viel ons op bij deze populaire camping aan de Noordzee? We sliepen er met ons gezin en beoordelen alles: van sanitair tot avondanimatie.</p>
-                <a class="link" href="reisverslag-detail.html?id=1">Lees het verslag →</a>
-            </div>
-        </article>
-        <article class="editorial-card">
-            <div class="editorial-card-img" style="background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);">⛰️</div>
-            <div class="editorial-card-body">
-                <span class="editorial-author">Door Mark · Redacteur bergvakanties</span>
-                <h3>Een week wandelen in Zuid-Tirol</h3>
-                <p>Hotel, hut of appartement — waar verblijf je als wandelaar het best? Mark test drie opties in de Dolomieten en deelt zijn voorkeuren.</p>
-                <a class="link" href="reisverslag-detail.html?id=2">Lees het verslag →</a>
-            </div>
-        </article>
-        <article class="editorial-card">
-            <div class="editorial-card-img" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);">🧖</div>
-            <div class="editorial-card-body">
-                <span class="editorial-author">Door Anouk · Redacteur wellness</span>
-                <h3>Wellness-weekenden in Nederland getest</h3>
-                <p>Van thermen in Limburg tot saunalandschap op de Veluwe. Anouk boekt vier wellness-hotels en geeft per plek haar gouden tips.</p>
-                <a class="link" href="reisverslag-detail.html?id=3">Lees het verslag →</a>
-            </div>
-        </article>
-        <article class="editorial-card">
-            <div class="editorial-card-img" style="background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);">🌴</div>
-            <div class="editorial-card-body">
-                <span class="editorial-author">Door Kevin · Redacteur zonvakanties</span>
-                <h3>Vergelijking: Griekse eilanden voor gezinnen</h3>
-                <p>Kreta, Rhodos of Kos? Kevin verbleef op alle drie en deelt per eiland de sterke en zwakke punten voor families met jonge kinderen.</p>
-                <a class="link" href="reisverslag-detail.html?id=4">Lees het verslag →</a>
-            </div>
-        </article>
-        <article class="editorial-card">
-            <div class="editorial-card-img" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">🎿</div>
-            <div class="editorial-card-body">
-                <span class="editorial-author">Door Esther · Redacteur wintersport</span>
-                <h3>5 onbekende skigebieden in Oostenrijk</h3>
-                <p>Weg van de drukte — Esther zocht rustige skidorpen uit die nog betaalbaar zijn en bezocht er vijf in één seizoen.</p>
-                <a class="link" href="reisverslag-detail.html?id=5">Lees het verslag →</a>
-            </div>
-        </article>
-    </div>
-</section>
-</div>
-
-<!-- POPULAIRE ACCOMMODATIES (sleepbaar) -->
-<section class="section">
-    <div class="section-head">
-        <div>
-            <span class="eyebrow">Nu populair</span>
-            <h2>Populaire accommodaties</h2>
-        </div>
-        <a class="link" href="Navigatie.html">Bekijk alle →</a>
-    </div>
-    <div class="listing-grid" id="popular-listing" data-rail="280"></div>
-</section>
-
-<!-- 8. AANBIEDINGEN (sleepbaar) -->
-<div class="section-bg-alt-wrap">
-<section class="section">
-    <div class="section-head">
-        <div class="offer-head">
-            <span class="offer-icon">€</span>
-            <div>
-                <span class="eyebrow">Deals</span>
-                <h2>De beste kindervakantie aanbiedingen</h2>
-            </div>
-        </div>
-        <a class="link" href="alle-vakanties.html?deal=aanbieding">Bekijk alle aanbiedingen →</a>
-    </div>
-    <div class="offer-grid" data-rail="380">
-        <a class="offer-card" href="alle-vakanties.html?deal=aanbieding">
-            <div class="offer-img" style="background: linear-gradient(135deg, #4facfe 0%, #00c6ff 100%);">
-                <span class="offer-badge">-€300 p.p.</span>
-                🏖️
-            </div>
-            <div class="offer-body">
-                <p>Tot € 300 korting p.p. op je zonvakantie bij Sunweb</p>
-                <span class="offer-arrow">›</span>
-            </div>
-        </a>
-        <a class="offer-card" href="alle-vakanties.html?deal=aanbieding">
-            <div class="offer-img" style="background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);">
-                <span class="offer-badge">-35%</span>
-                🌊
-            </div>
-            <div class="offer-body">
-                <p>Meivakantie Deals met korting tot 35% | Voordeeluitjes</p>
-                <span class="offer-arrow">›</span>
-            </div>
-        </a>
-        <a class="offer-card" href="alle-vakanties.html?deal=aanbieding">
-            <div class="offer-img" style="background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);">
-                <span class="offer-badge">-20%</span>
-                🏕️
-            </div>
-            <div class="offer-body">
-                <p>Vroegboekkorting: 20% korting op campings in Zeeland</p>
-                <span class="offer-arrow">›</span>
-            </div>
-        </a>
-        <a class="offer-card" href="alle-vakanties.html?deal=aanbieding">
-            <div class="offer-img" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
-                <span class="offer-badge">Gratis upgrade</span>
-                🏨
-            </div>
-            <div class="offer-body">
-                <p>Gratis upgrade naar familiekamer bij Landal parken</p>
-                <span class="offer-arrow">›</span>
-            </div>
-        </a>
-        <a class="offer-card" href="alle-vakanties.html?deal=aanbieding">
-            <div class="offer-img" style="background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);">
-                <span class="offer-badge">Kids gratis</span>
-                👶
-            </div>
-            <div class="offer-body">
-                <p>Kinderen tot 12 gratis op geselecteerde Spanje-reizen</p>
-                <span class="offer-arrow">›</span>
-            </div>
-        </a>
-    </div>
-</section>
-</div>
-
-<!-- 9. LAST MINUTES (sleepbaar) -->
-<section class="section">
-    <div class="section-head">
-        <div class="offer-head">
-            <span class="offer-icon">⏱</span>
-            <div>
-                <span class="eyebrow">Laatste plekken</span>
-                <h2>Last minute reizen</h2>
-            </div>
-        </div>
-        <a class="link" href="alle-vakanties.html?deal=lastminute">Bekijk alle last minutes →</a>
-    </div>
-    <div class="offer-grid" data-rail="380">
-        <a class="offer-card" href="alle-vakanties.html?deal=lastminute">
-            <div class="offer-img" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);">
-                <span class="offer-badge">Vertrek deze week</span>
-                ☀️
-            </div>
-            <div class="offer-body">
-                <p>8 dagen Costa Brava vanaf € 389 p.p. — all-inclusive</p>
-                <span class="offer-arrow">›</span>
-            </div>
-        </a>
-        <a class="offer-card" href="alle-vakanties.html?deal=lastminute">
-            <div class="offer-img" style="background: linear-gradient(135deg, #84fab0 0%, #8fd3f4 100%);">
-                <span class="offer-badge">Dit weekend</span>
-                🏡
-            </div>
-            <div class="offer-body">
-                <p>Last minute weekend Veluwe — bungalow voor 4 personen</p>
-                <span class="offer-arrow">›</span>
-            </div>
-        </a>
-        <a class="offer-card" href="alle-vakanties.html?deal=lastminute">
-            <div class="offer-img" style="background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);">
-                <span class="offer-badge">Nog 2 plekken</span>
-                ⛰️
-            </div>
-            <div class="offer-body">
-                <p>Last minute wandelweek Zuid-Tirol — incl. halfpension</p>
-                <span class="offer-arrow">›</span>
-            </div>
-        </a>
-        <a class="offer-card" href="alle-vakanties.html?deal=lastminute">
-            <div class="offer-img" style="background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);">
-                <span class="offer-badge">Vertrek morgen</span>
-                🛳️
-            </div>
-            <div class="offer-body">
-                <p>Mini-cruise Kiel — 3 dagen vanaf € 149 p.p.</p>
-                <span class="offer-arrow">›</span>
-            </div>
-        </a>
-        <a class="offer-card" href="alle-vakanties.html?deal=lastminute">
-            <div class="offer-img" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
-                <span class="offer-badge">-40%</span>
-                🏨
-            </div>
-            <div class="offer-body">
-                <p>Last minute citytrip Berlijn — 3 sterren hotel incl. ontbijt</p>
-                <span class="offer-arrow">›</span>
-            </div>
-        </a>
-    </div>
-</section>
-
-<!-- De drie tegel-rijen onderaan (Wie / Wat / Waar) zijn verwijderd
-     omdat ze het oude discovery-systeem dupliceerden. De Keuzehulp-
-     CTA bovenaan is nu het primaire onboarding-blok; Inspiratie-tabs
-     verzorgen de granulaire navigatie. -->
-
-<!-- NIEUWSBRIEF + SOCIAL -->
-<section class="section">
-    <div class="news-social" id="news-social"></div>
-</section>
+<section id="home-guides" class="guide-wrap" aria-labelledby="home-guide-title" hidden></section>
+<section id="home-editorial" class="guide-wrap" aria-labelledby="editorial-home-title" hidden></section>
+</main>
 
 <footer class="site-footer">
     <div class="footer-inner"></div>
     <div class="footer-bottom"></div>
 </footer>
 
+<script src="sanity-catalog.js?v=20261217-demo1"></script>
+<script src="sanity-adapter.js?v=13"></script>
 <script src="site-data.js?v=14"></script>
-<script src="site.js?v=33"></script>
-<script src="search-navigation.js?v=9"></script>
-<script src="inspiration-tabs.js?v=21"></script>
+<script src="site.js?v=35"></script>
+<script src="gidsen.js?v=1"></script>
+<script src="redactie.js?v=1"></script>
 <script>
     renderHeader('home');
-    renderSearchNavigation('hero-searchbar');
-    renderInspirationTabs('inspiration-tabs');
-
-    renderListingPreview('popular-listing', SITE_DATA.accommodations.slice(0, 8), { limit: 8 });
-    // Homepage gebruikt de emotionele hero-banner i.p.v. de compacte
-    // CTA-kaart. Andere pagina's blijven renderKeuzehulpCTA gebruiken.
     renderKeuzehulpHero('keuzehulp-block');
-    renderBlogPreview('blog-preview', 'Vakantie');
-    renderNewsSocial('news-social');
+    USGuides.render('home-guides','',true);
+    USEditorial.home('home-editorial');
     renderFooter();
-
-    // Activeer horizontale rails op alle [data-rail] blokken
-    document.querySelectorAll('[data-rail]').forEach(el => {
-        const min = parseInt(el.dataset.rail, 10) || 300;
-        makeHorizontalRail(el, { itemMinWidth: min });
-    });
 </script>
 </body>
 </html>

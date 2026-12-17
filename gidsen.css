@@ -1,0 +1,28 @@
+.guide-wrap{max-width:1180px;margin:0 auto;padding:clamp(24px,5vw,56px) clamp(16px,4vw,36px);color:#152b27}
+.guide-wrap [hidden],#home-guides[hidden]{display:none}
+.guide-wrap h1{font-size:clamp(2rem,4.5vw,3.55rem);line-height:1.08;max-width:22ch;margin:.4em 0}
+.guide-wrap h2{font-size:clamp(1.45rem,3vw,2rem);line-height:1.23;margin:.75em 0 .45em}
+.guide-wrap p{font-size:1rem;line-height:1.58;margin:.55em 0 1em}
+.guide-wrap .guide-intro{font-size:1.16rem;max-width:62ch}
+.guide-wrap a{color:#145341;text-decoration:underline;text-underline-offset:.18em}
+.guide-wrap a:focus-visible{outline:2px solid #145341;outline-offset:4px}
+.guide-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:18px;margin:20px 0}
+.guide-grid:has(> :only-child){grid-template-columns:minmax(0,440px)}
+.guide-card{border:1px solid #d5e0dc;border-radius:16px;overflow:hidden;background:#fff;min-width:0}
+.guide-card img{aspect-ratio:16/9;width:100%;height:auto;object-fit:cover;display:block;background:#edf5ee}
+.guide-card-copy{padding:16px 18px}
+.guide-card h3{margin:0;font-size:1.25rem;line-height:1.27}
+.guide-card .guide-count{font-weight:700;color:#25594a;margin:0 0 7px;font-size:.88rem}
+.guide-card .guide-place{font-size:.92rem;color:#39564e;margin:.35em 0}
+.guide-tip{background:#edf5f1;border-radius:16px;padding:17px 20px;margin:24px 0;max-width:78ch;scroll-margin-top:100px}
+.guide-tip p:last-child{margin-bottom:0}
+.guide-back{display:inline-flex;min-height:44px;align-items:center}
+.editorial-article{max-width:760px}
+.editorial-article h1{max-width:none}
+.editorial-article figure{margin:1rem 0 1.7rem}
+.editorial-article img{display:block;width:100%;height:auto;max-height:430px;object-fit:cover;border-radius:14px}
+.editorial-article figcaption{font-size:.9rem;margin:.5rem 0;color:#39564e}
+.editorial-article ul,.editorial-article ol{padding-left:1.35rem}
+.editorial-article li{margin:.65rem 0}
+
+.demo-notice{margin:0;padding:10px 16px;text-align:center;background:#edf5ee;color:#153a30;line-height:1.45;font-size:1rem}
