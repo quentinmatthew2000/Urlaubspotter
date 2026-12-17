@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Urlaubspotter - Vind jouw perfecte vakantie</title>
-    <link rel="stylesheet" href="site.css?v=37">
+    <link rel="stylesheet" href="site.css?v=20261217-fotos3">
     <link rel="stylesheet" href="navigatie.css?v=22">
 </head>
 <body>
@@ -161,6 +161,7 @@
                 </button>
                 <div class="detail-header-title">
                     <h1 id="detail-title"></h1>
+                    <div id="detail-editorial-label" class="detail-editorial-label"></div>
                 </div>
                 <div class="detail-header-actions">
                     <button id="detail-fav-btn" class="icon-btn fav-btn" aria-label="Favoriet" aria-pressed="false" type="button">♡</button>
@@ -169,7 +170,7 @@
 
             <!-- Foto slider -->
             <div class="detail-slider">
-                <img id="detail-main-image" alt="Accommodatie" class="slider-image" loading="lazy">
+                <img id="detail-main-image" alt="Accommodatie" class="slider-image" fetchpriority="high">
                 <div class="slider-counter"><span id="slider-index">1</span>/<span id="slider-total">1</span></div>
                 <button class="slider-nav slider-prev" onclick="app.sliderNav(-1)" aria-label="Vorige">‹</button>
                 <button class="slider-nav slider-next" onclick="app.sliderNav(1)" aria-label="Volgende">›</button>
@@ -194,19 +195,6 @@
 
             <p id="detail-location" class="location"></p>
             <p id="detail-description" class="description"></p>
-
-            <!-- Prijs & CTA -->
-            <div class="price-section">
-                <div class="price-block">
-                    <span class="price-label">Vanaf</span>
-                    <span id="detail-price" class="price"></span>
-                    <span class="price-unit" id="price-unit">per nacht</span>
-                </div>
-                <div class="price-toggle">
-                    <button class="toggle-btn active" data-toggle="night" onclick="app.togglePriceView('night')">Per nacht</button>
-                    <button class="toggle-btn" data-toggle="person" onclick="app.togglePriceView('person')">Per persoon</button>
-                </div>
-            </div>
 
             <div class="tabs">
                 <div class="tab-buttons">
@@ -297,19 +285,19 @@
             </section>
         </div>
 
-        <!-- Sticky CTA — "Bekijk prijzen" altijd zichtbaar -->
+        <!-- Vaste directe link naar het park -->
         <div class="sticky-cta" id="sticky-cta">
             <div class="sticky-cta-info">
                 <span class="sticky-cta-title" id="sticky-cta-title"></span>
-                <span class="sticky-cta-price"><strong id="sticky-cta-price"></strong></span>
+                <span class="sticky-cta-price">Actuele prijzen en beschikbaarheid</span>
             </div>
-            <button class="btn-primary" onclick="app.switchTab('prices')">Bekijk prijzen</button>
+            <a class="btn-primary" id="sticky-provider-link" target="_blank" rel="noopener noreferrer">Bekijk bij het park ↗</a>
         </div>
     </div>
 </div>
 
-<script src="site-data.js?v=20261217-inhoud2"></script>
-<script src="site.js?v=20261217-inhoud2"></script>
-<script src="navigatie.js?v=20261217-inhoud2"></script>
+<script src="site-data.js?v=20261217-fotos3"></script>
+<script src="site.js?v=20261217-fotos3"></script>
+<script src="navigatie.js?v=20261217-fotos3"></script>
 </body>
 </html>

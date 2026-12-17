@@ -367,7 +367,7 @@ function renderListingPreview(containerId, accommodations, { limit = 6 } = {}) {
                     ${signals.map(s => `<li class="listing-card-match-row">${_MATCH_CHECK_SVG}<span>${s}</span></li>`).join('')}
                 </ul>
                 <div class="listing-card-foot">
-                    <span class="listing-card-rating">${USContent.label(a)}</span><span class="listing-card-price">Bekijk park</span>
+                    <span class="listing-card-rating">${USCatalog.badge(a)}</span><span class="listing-card-price">Bekijk park</span>
                 </div>
             </div>
         </a>`;
@@ -774,19 +774,7 @@ function photoUrlFor(acc, w = 640, h = 420) {
 }
 // Editorial photo voor blog/story-entries — gebruikt categorie of tag-hint
 function photoUrlForEditorial(item, w = 720, h = 460) {
-    if (item.photo) return item.photo;
-    const cat = (item.category || '').toLowerCase();
-    const map = {
-        'kamperen': 'camping,nature', 'wellness': 'spa,relaxation',
-        'wintersport': 'ski,alps,winter', 'bestemmingen': 'travel,europe',
-        'reistips': 'travel,suitcase', 'inspiratie': 'travel,landscape',
-        'hotels': 'boutique-hotel,interior', 'citytrip': 'city,europe',
-        'glamping': 'glamping,nature', 'vakantiepark': 'pool,resort',
-        'luxe': 'luxury-hotel,pool'
-    };
-    let q = map[cat] || 'travel,europe';
-    const seed = encodeURIComponent('upspot-blog-' + item.id);
-    return `https://source.unsplash.com/${w}x${h}/?${encodeURIComponent(q)}&sig=${seed}`;
+    return item.photo || '';
 }
 
 // ============ HEADER / FOOTER INJECT ============
@@ -1429,8 +1417,8 @@ function renderBlogPreview(containerId, topic = '') {
             return `
                 <a class="blog-card" href="blog-detail.html?id=${b.id}">
                     <div class="blog-img" style="background: ${bg}">
-                        <img src="${photo}" alt="${b.title}" loading="lazy" onerror="this.style.display='none'"/>
-                        <span class="blog-img-emoji" aria-hidden="true">${emoji}</span>
+                        ${photo ? `<img src="${photo}" alt="${b.title}" loading="lazy">` : ''}
+                        ${photo ? '' : `<span class="blog-img-emoji" aria-hidden="true">${emoji}</span>`}
                     </div>
                     <div class="blog-body">
                         <div class="blog-tag">${b.category}</div>

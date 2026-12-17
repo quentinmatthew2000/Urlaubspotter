@@ -116,7 +116,7 @@
                                     ${a.tags.map(t => `<span class="tag">${t}</span>`).join('')}
                                 </div>
                                 <div class="listing-card-foot">
-                                    <span class="listing-card-rating">${USContent.label(a)}</span><span class="listing-card-price">Bekijk park</span>
+                                    <span class="listing-card-rating">${USCatalog.badge(a)}</span><span class="listing-card-price">Bekijk park</span>
                                 </div>
                             </div>
                         </a>`;

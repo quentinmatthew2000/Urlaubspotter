@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
     <title>Reisverslagen · Urlaubspotter</title>
-    <link rel="stylesheet" href="site.css?v=37">
+    <link rel="stylesheet" href="site.css?v=20261217-fotos3">
     <style>
         /* ========= REISVERSLAGEN — magazine layout ========= */
         .rv-hero {
@@ -269,8 +269,8 @@
     <div class="footer-bottom"></div>
 </footer>
 
-<script src="site-data.js?v=20261217-inhoud2"></script>
-<script src="site.js?v=20261217-inhoud2"></script>
+<script src="site-data.js?v=20261217-fotos3"></script>
+<script src="site.js?v=20261217-fotos3"></script>
 <script>
     renderHeader('');
     renderNewsSocial('news-social');
@@ -279,6 +279,7 @@
     // SVG-data-URI uit het bestaande gradient|emoji formaat. Iedere
     // story heeft een eigen kleurverloop + iconisch emoji als hero.
     function bgImage(spec) {
+        if (/^parkfotos\/[a-f0-9]{40}\.webp$/.test(spec || '')) return spec;
         if(typeof spec==='string'&&spec.startsWith('https://cdn.sanity.io/images/ao94wq02/test/'))return spec;
         const m = (spec || '').match(/^gradient:([^,]+),([^|]+)\|(.+)$/);
         if (!m) return '';

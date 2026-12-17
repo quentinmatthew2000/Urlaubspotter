@@ -718,7 +718,7 @@ const app = {
                     <div class="accommodation-card-content">
                         <h3>${acc.name}</h3>
                         <p class="accommodation-card-location">${acc.location}</p>
-                        <div class="accommodation-card-rating">${USContent.label(acc)}</div>
+                        <div class="accommodation-card-rating">${USCatalog.badge(acc)}</div>
                         <div class="accommodation-card-price">Bekijk park</div>
                         <div class="accommodation-card-tags">
                             ${tagLabels.map(t => `<span class="tag">${t}</span>`).join('')}
@@ -741,11 +741,18 @@ const app = {
         // Sterren-rating is nog steeds zichtbaar in "In het Kort"
         // (acc.rating/10) + de reviews-rail verderop.
         document.getElementById('detail-title').textContent = acc.name;
+        const verified = acc.editorialStatus === 'VERIFIED';
+        const explanation = verified ? 'Persoonlijk bezocht door '+acc.visitedBy : 'Door de redactie geselecteerd, niet persoonlijk bezocht';
+        document.getElementById('detail-editorial-label').innerHTML = USCatalog.badge(acc) + ' <span>'+USCatalog.esc(explanation)+'</span>';
         const starsEl = document.getElementById('detail-stars');
         if (starsEl) starsEl.innerHTML = '';
 
         // Slider
         const mainPhoto=document.getElementById('detail-main-image');
+        const slideWrap=mainPhoto.closest('.detail-slider');
+        slideWrap.hidden=acc.images.length===0;
+        slideWrap.querySelectorAll('.slider-counter,.slider-nav').forEach(el=>el.hidden=acc.images.length<2);
+        document.getElementById('gallery-thumbnails').hidden=acc.images.length<2;
         if(acc.images.length){mainPhoto.src=acc.images[0];mainPhoto.alt=acc.alt||acc.name;mainPhoto.hidden=false;}else{mainPhoto.removeAttribute('src');mainPhoto.hidden=true;}
         document.getElementById('slider-index').textContent = acc.images.length ? 1 : 0;
         document.getElementById('slider-total').textContent = acc.images.length;
@@ -920,11 +927,10 @@ const app = {
             applyFavState();
             favBtn.onclick = () => { toggleFavorite(acc.id); applyFavState(); };
         }
-        document.getElementById('detail-price').textContent = 'Bij de aanbieder';
 
         // Sticky CTA
         document.getElementById('sticky-cta-title').textContent = acc.name;
-        document.getElementById('sticky-cta-price').textContent = 'Bekijk beschikbaarheid';
+        document.getElementById('sticky-provider-link').href = acc.url;
 
         // ===== Details-tab =====
         document.getElementById('editorial-verdict').textContent = acc.editorial ||
@@ -980,8 +986,6 @@ const app = {
         document.getElementById('location-info').textContent=acc.location;
         const controls=document.querySelector('.price-controls'); if(controls)controls.style.display='none';
         document.getElementById('price-table').innerHTML=`<tbody><tr><td>Actuele prijs en beschikbaarheid</td><td><a class="btn-primary" href="${acc.url}">Naar het park →</a></td></tr></tbody>`;
-        document.getElementById('price-unit').textContent='';
-        for(const selector of ['.price-toggle','.price-label']){const el=document.querySelector(selector);if(el)el.style.display='none';}
 
         // Vergelijkbare accommodaties: match op zelfde where of gedeelde what,
         // huidige uitsluiten, altijd minstens 3 resultaten tonen (pad aan met
@@ -1024,12 +1028,12 @@ const app = {
                 : '';
             return `
                 <a class="card" href="Navigatie.html?acc=${a.id}" style="text-decoration:none;color:inherit;">
-                    <div class="card-img-fallback" style="display:flex;align-items:center;justify-content:center;font-size:2.6rem;background:linear-gradient(135deg,${c1} 0%,${c2} 100%);color:white;">${emoji}</div>
+                    <div class="card-img-fallback" style="display:flex;align-items:center;justify-content:center;font-size:2.6rem;background:linear-gradient(135deg,${c1} 0%,${c2} 100%);color:white;">${USCatalog.photo(a) || emoji}</div>
                     <div class="card-content">
                         <h3>${a.name}</h3>
                         <p class="card-location">📍 ${a.location}</p>
                         ${matchesHtml}
-                        <div class="card-price">${USContent.label(a)}</div>
+                        <div class="card-price">${USCatalog.badge(a)}</div>
                     </div>
                 </a>
             `;
