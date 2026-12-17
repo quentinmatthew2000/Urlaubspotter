@@ -1078,6 +1078,7 @@
                 const target=new URL(it.href,location.href);
                 if(!/^Niveau[234]-/.test(target.pathname.split('/').pop()))continue;
                 const q={...base};
+                if(id==='populair' && ['who','what','where','region','sub'].some(k=>base[k]&&target.searchParams.get(k)&&target.searchParams.get(k)!==base[k]))continue;
                 for(const k of ['who','what','where','region','sub']) if(target.searchParams.get(k))q[k]=target.searchParams.get(k);
                 if(target.searchParams.has('where'))q.region=null;
                 if(target.searchParams.has('region'))q.where=null;
@@ -1229,7 +1230,7 @@
             if(!items.length)return '<p class="it-empty">Bij deze filters zijn nog geen extra combinaties beschikbaar.</p>';
             return items.map((it,i) => `
                 <a class="it-item${fold && i>=4 ? " it-extra-item" : ""}" href="${it.href}">
-                    <span class="it-item-icon" aria-hidden="true">${it.icon || ""}</span>
+                    <span class="it-item-icon" aria-hidden="true">${window.USIcon?.(it.title) || ""}</span>
                     <span class="it-item-title">${it.escaped?it.title:escapeHTML(it.title)}</span>
                 </a>
             `).join("");

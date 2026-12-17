@@ -4,8 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Urlaubspotter — Keuzehulp</title>
-    <link rel="stylesheet" href="site.css?v=20261217-kiezen9">
-    <link rel="stylesheet" href="keuzehulp.css?v=20261217-rust8">
+    <link rel="stylesheet" href="site.css?v=20261217-gids11">
+    <link rel="stylesheet" href="keuzehulp.css?v=20261217-gids11">
 <style>.option-card[hidden]{display:none!important}</style>
 </head>
 <body data-no-searchnav>
@@ -13,13 +13,18 @@
     <header class="site-header"><div class="inner"></div></header>
 
     <main class="kh-main">
+<div class="kh-shell">
+<section class="kh-intro" aria-labelledby="kh-intro-title">
+ <div><span class="home-finder-kicker">De Urlaubspotter-keuzehulp</span><h1 id="kh-intro-title">Welke vakantie past bij jou?</h1><p>Beantwoord zeven korte vragen. Je krijgt maximaal zes suggesties, met de reden dat ze bij jou passen.</p></div>
+ <figure><img src="43eaa0210ccd3de5cb9345e0aa19a5294b892acf.webp" alt="" width="1024" height="641" fetchpriority="high"><figcaption>Egmond aan Zee, Nederland</figcaption></figure>
+</section>
     <div id="app" class="app">
         <!-- Progress bar (oude topbar vervangen door unified header) -->
 
 
         <!-- Progress Bar -->
         <div class="progress-container">
-            <div class="progress-bar">
+            <div class="progress-bar" role="progressbar" aria-label="Voortgang keuzehulp" aria-valuemin="0" aria-valuemax="7" aria-valuenow="1">
                 <div class="progress-fill" id="progressFill"></div>
             </div>
             <div class="progress-text">
@@ -31,82 +36,67 @@
         <div class="container">
             <!-- STEP 1: Reisgezelschap -->
             <div id="step-1" class="step active">
-                <h1>Wie reizen er mee?</h1>
+                <h2 tabindex="-1">Wie reizen er mee?</h2>
                 <p class="subtitle">Selecteer je reisgezelschap (meerdere opties mogelijk)</p>
                 <div class="options-grid">
-                    <div class="option-card" data-value="families-babies"><div class="card-icon">👶</div><h3>Gezinnen met baby's</h3></div>
-                    <div class="option-card" data-value="families-kids"><div class="card-icon">👧</div><h3>Gezinnen met kinderen</h3></div>
-                    <div class="option-card" data-value="families-teens"><div class="card-icon">👦</div><h3>Gezinnen met tieners</h3></div>
-                    <div class="option-card" data-value="volwassenen"><div class="card-icon">🧑‍🤝‍🧑</div><h3>Volwassenen</h3></div>
-                    <div class="option-card" data-value="seniors"><div class="card-icon">👴</div><h3>Senioren</h3></div>
-                    <div class="option-card" data-value="couples"><div class="card-icon">💑</div><h3>Koppels</h3></div>
-                    <div class="option-card" data-value="friends"><div class="card-icon">👫</div><h3>Vrienden</h3></div>
-                    <div class="option-card" data-value="solo"><div class="card-icon">🧑</div><h3>Alleen reizend</h3></div>
-                    <div class="option-card" data-value="pets"><div class="card-icon">🐕</div><h3>Met huisdieren</h3></div>
-                    <div class="option-card no-preference" data-value="geen-voorkeur"><div class="card-icon">❓</div><h3>Geen voorkeur</h3></div>
+                    <button type="button" class="option-card" data-value="families-babies" aria-pressed="false"><span class="card-icon" aria-hidden="true"></span><span class="kh-option-title">Gezinnen met baby's</span></button>
+                    <button type="button" class="option-card" data-value="families-kids" aria-pressed="false"><span class="card-icon" aria-hidden="true"></span><span class="kh-option-title">Gezinnen met kinderen</span></button>
+                    <button type="button" class="option-card" data-value="families-teens" aria-pressed="false"><span class="card-icon" aria-hidden="true"></span><span class="kh-option-title">Gezinnen met tieners</span></button>
+                    <button type="button" class="option-card" data-value="volwassenen" aria-pressed="false"><span class="card-icon" aria-hidden="true"></span><span class="kh-option-title">Volwassenen</span></button>
+                    <button type="button" class="option-card" data-value="seniors" aria-pressed="false"><span class="card-icon" aria-hidden="true"></span><span class="kh-option-title">Senioren</span></button>
+                    <button type="button" class="option-card" data-value="couples" aria-pressed="false"><span class="card-icon" aria-hidden="true"></span><span class="kh-option-title">Koppels</span></button>
+                    <button type="button" class="option-card" data-value="friends" aria-pressed="false"><span class="card-icon" aria-hidden="true"></span><span class="kh-option-title">Vrienden</span></button>
+                    <button type="button" class="option-card" data-value="solo" aria-pressed="false"><span class="card-icon" aria-hidden="true"></span><span class="kh-option-title">Alleen reizend</span></button>
+                    <button type="button" class="option-card" data-value="pets" aria-pressed="false"><span class="card-icon" aria-hidden="true"></span><span class="kh-option-title">Met huisdieren</span></button>
+                    <button type="button" class="option-card no-preference" data-value="geen-voorkeur" aria-pressed="false"><span class="card-icon" aria-hidden="true"></span><span class="kh-option-title">Geen voorkeur</span></button>
                 </div>
             </div>
 
             <!-- STEP 2: Vakantietype -->
             <div id="step-2" class="step">
-                <h1>Wat voor soort vakantie?</h1>
+                <h2 tabindex="-1">Wat voor soort vakantie?</h2>
                 <p class="subtitle">Selecteer het vakantietype (meerdere opties mogelijk)</p>
                 <div class="options-grid">
-                    <div class="option-card" data-value="hotel"><div class="card-icon">🏨</div><h3>Hotels</h3></div>
-                    <div class="option-card" data-value="camping"><div class="card-icon">⛺</div><h3>Campings</h3></div>
-                    <div class="option-card" data-value="holiday-park"><div class="card-icon">🎡</div><h3>Vakantieparken</h3></div>
-                    <div class="option-card" data-value="city-trip"><div class="card-icon">🏙️</div><h3>Weekendjes weg</h3></div>
-                    <div class="option-card" data-value="sun"><div class="card-icon">☀️</div><h3>Zonvakanties</h3></div>
-                    <div class="option-card" data-value="winter"><div class="card-icon">⛷️</div><h3>Wintervakanties</h3></div>
-                    <div class="option-card" data-value="adult-only-trip"><div class="card-icon">🥂</div><h3>Adult Only</h3></div>
-                    <div class="option-card" data-value="ontspanning-vakantie"><div class="card-icon">💆</div><h3>Ontspanning</h3></div>
-                    <div class="option-card" data-value="actief-vakantie"><div class="card-icon">🧗</div><h3>Actief</h3></div>
-                    <div class="option-card no-preference" data-value="geen-voorkeur"><div class="card-icon">❓</div><h3>Geen voorkeur</h3></div>
+                    <button type="button" class="option-card" data-value="hotel" aria-pressed="false"><span class="card-icon" aria-hidden="true"></span><span class="kh-option-title">Hotels</span></button>
+                    <button type="button" class="option-card" data-value="camping" aria-pressed="false"><span class="card-icon" aria-hidden="true"></span><span class="kh-option-title">Campings</span></button>
+                    <button type="button" class="option-card" data-value="holiday-park" aria-pressed="false"><span class="card-icon" aria-hidden="true"></span><span class="kh-option-title">Vakantieparken</span></button>
+                    <button type="button" class="option-card" data-value="city-trip" aria-pressed="false"><span class="card-icon" aria-hidden="true"></span><span class="kh-option-title">Weekendjes weg</span></button>
+                    <button type="button" class="option-card" data-value="sun" aria-pressed="false"><span class="card-icon" aria-hidden="true"></span><span class="kh-option-title">Zonvakanties</span></button>
+                    <button type="button" class="option-card" data-value="winter" aria-pressed="false"><span class="card-icon" aria-hidden="true"></span><span class="kh-option-title">Wintervakanties</span></button>
+                    <button type="button" class="option-card" data-value="adult-only-trip" aria-pressed="false"><span class="card-icon" aria-hidden="true"></span><span class="kh-option-title">Adult Only</span></button>
+                    <button type="button" class="option-card" data-value="ontspanning-vakantie" aria-pressed="false"><span class="card-icon" aria-hidden="true"></span><span class="kh-option-title">Ontspanning</span></button>
+                    <button type="button" class="option-card" data-value="actief-vakantie" aria-pressed="false"><span class="card-icon" aria-hidden="true"></span><span class="kh-option-title">Actief</span></button>
+                    <button type="button" class="option-card no-preference" data-value="geen-voorkeur" aria-pressed="false"><span class="card-icon" aria-hidden="true"></span><span class="kh-option-title">Geen voorkeur</span></button>
                 </div>
             </div>
 
             <!-- STEP 3: Budget -->
             <div id="step-3" class="step">
-                <h1>Wat is je budget?</h1>
+                <h2 tabindex="-1">Wat is je budget?</h2>
                 <p class="subtitle">Selecteer een budgetcategorie (meerdere opties mogelijk)</p>
                 <div class="options-grid">
-                    <div class="option-card" data-value="budget">
-                        <div class="card-icon">💰</div>
-                        <h3>Budget</h3>
-                        <p class="card-description">€ – €€</p>
-                    </div>
-                    <div class="option-card" data-value="comfort">
-                        <div class="card-icon">🏨</div>
-                        <h3>Comfort</h3>
-                        <p class="card-description">€€ – €€€</p>
-                    </div>
-                    <div class="option-card" data-value="luxe">
-                        <div class="card-icon">👑</div>
-                        <h3>Luxe</h3>
-                        <p class="card-description">€€€ – €€€€</p>
-                    </div>
-                    <div class="option-card no-preference" data-value="geen-voorkeur">
-                        <div class="card-icon">❓</div>
-                        <h3>Geen voorkeur</h3>
-                    </div>
+                    <button type="button" class="option-card" data-value="budget" aria-pressed="false"><span class="card-icon" aria-hidden="true"></span><span class="kh-option-title">Budget</span><span class="card-description">€ – €€</span></button>
+                    <button type="button" class="option-card" data-value="comfort" aria-pressed="false"><span class="card-icon" aria-hidden="true"></span><span class="kh-option-title">Comfort</span><span class="card-description">€€ – €€€</span></button>
+                    <button type="button" class="option-card" data-value="luxe" aria-pressed="false"><span class="card-icon" aria-hidden="true"></span><span class="kh-option-title">Luxe</span><span class="card-description">€€€ – €€€€</span></button>
+                    <button type="button" class="option-card no-preference" data-value="geen-voorkeur" aria-pressed="false"><span class="card-icon" aria-hidden="true"></span><span class="kh-option-title">Geen voorkeur</span></button>
                 </div>
             </div>
 
             <!-- STEP 4: Bestemming -->
             <div id="step-4" class="step">
-                <h1>Waar wil je naartoe?</h1>
+                <h2 tabindex="-1">Waar wil je naartoe?</h2>
                 <p class="subtitle">Selecteer een bestemming (meerdere opties mogelijk)</p>
                 <div class="options-grid">
-                    <div class="option-card" data-value="duitsland"><div class="card-icon">🇩🇪</div><h3>Duitsland</h3></div>
-                    <div class="option-card" data-value="netherlands"><div class="card-icon">🇳🇱</div><h3>Nederland</h3></div>
-                    <div class="option-card" data-value="frankrijk"><div class="card-icon">🇫🇷</div><h3>Frankrijk</h3></div>
-                    <div class="option-card" data-value="italie"><div class="card-icon">🇮🇹</div><h3>Italië</h3></div>
-                    <div class="option-card" data-value="spanje"><div class="card-icon">🇪🇸</div><h3>Spanje</h3></div>
-                    <div class="option-card" data-value="europa"><div class="card-icon">🌍</div><h3>In Europa</h3></div>
-                    <div class="option-card" data-value="azie"><div class="card-icon">🌏</div><h3>In Azië</h3></div>
-                    <div class="option-card" data-value="afrika"><div class="card-icon">🦁</div><h3>In Afrika</h3></div>
-                    <div class="option-card" data-value="amerika"><div class="card-icon">🗽</div><h3>In Amerika</h3></div>
-                    <div class="option-card no-preference" data-value="geen-voorkeur"><div class="card-icon">❓</div><h3>Geen voorkeur</h3></div>
+                    <button type="button" class="option-card" data-value="duitsland" aria-pressed="false"><span class="card-icon" aria-hidden="true"></span><span class="kh-option-title">Duitsland</span></button>
+                    <button type="button" class="option-card" data-value="netherlands" aria-pressed="false"><span class="card-icon" aria-hidden="true"></span><span class="kh-option-title">Nederland</span></button>
+                    <button type="button" class="option-card" data-value="frankrijk" aria-pressed="false"><span class="card-icon" aria-hidden="true"></span><span class="kh-option-title">Frankrijk</span></button>
+                    <button type="button" class="option-card" data-value="italie" aria-pressed="false"><span class="card-icon" aria-hidden="true"></span><span class="kh-option-title">Italië</span></button>
+                    <button type="button" class="option-card" data-value="spanje" aria-pressed="false"><span class="card-icon" aria-hidden="true"></span><span class="kh-option-title">Spanje</span></button>
+                    <button type="button" class="option-card" data-value="europa" aria-pressed="false"><span class="card-icon" aria-hidden="true"></span><span class="kh-option-title">In Europa</span></button>
+                    <button type="button" class="option-card" data-value="azie" aria-pressed="false"><span class="card-icon" aria-hidden="true"></span><span class="kh-option-title">In Azië</span></button>
+                    <button type="button" class="option-card" data-value="afrika" aria-pressed="false"><span class="card-icon" aria-hidden="true"></span><span class="kh-option-title">In Afrika</span></button>
+                    <button type="button" class="option-card" data-value="amerika" aria-pressed="false"><span class="card-icon" aria-hidden="true"></span><span class="kh-option-title">In Amerika</span></button>
+                    <button type="button" class="option-card no-preference" data-value="geen-voorkeur" aria-pressed="false"><span class="card-icon" aria-hidden="true"></span><span class="kh-option-title">Geen voorkeur</span></button>
                 </div>
             </div>
 
@@ -114,88 +104,68 @@
                  De gebruiker kiest eerst de SETTING (aan zee, in de bergen,
                  centrum-stad, afgelegen) en daarna pas het type verblijf. -->
             <div id="step-5" class="step">
-                <h1>Waar wil je verblijven?</h1>
+                <h2 tabindex="-1">Waar wil je verblijven?</h2>
                 <p class="subtitle">Selecteer de ligging (meerdere opties mogelijk)</p>
                 <div class="options-grid">
-                    <div class="option-card" data-value="aan-zee"><div class="card-icon">🌊</div><h3>Aan Zee</h3></div>
-                    <div class="option-card" data-value="in-bergen"><div class="card-icon">⛰️</div><h3>In de bergen</h3></div>
-                    <div class="option-card" data-value="aan-meer"><div class="card-icon">🏞️</div><h3>Aan een meer</h3></div>
-                    <div class="option-card" data-value="natuur"><div class="card-icon">🌲</div><h3>Nabij natuur</h3></div>
-                    <div class="option-card" data-value="centrum"><div class="card-icon">🏙️</div><h3>In de buurt van het centrum</h3></div>
-                    <div class="option-card" data-value="afgelegen"><div class="card-icon">🗻</div><h3>Afgelegen</h3></div>
-                    <div class="option-card no-preference" data-value="geen-voorkeur"><div class="card-icon">❓</div><h3>Geen voorkeur</h3></div>
+                    <button type="button" class="option-card" data-value="aan-zee" aria-pressed="false"><span class="card-icon" aria-hidden="true"></span><span class="kh-option-title">Aan Zee</span></button>
+                    <button type="button" class="option-card" data-value="in-bergen" aria-pressed="false"><span class="card-icon" aria-hidden="true"></span><span class="kh-option-title">In de bergen</span></button>
+                    <button type="button" class="option-card" data-value="aan-meer" aria-pressed="false"><span class="card-icon" aria-hidden="true"></span><span class="kh-option-title">Aan een meer</span></button>
+                    <button type="button" class="option-card" data-value="natuur" aria-pressed="false"><span class="card-icon" aria-hidden="true"></span><span class="kh-option-title">Nabij natuur</span></button>
+                    <button type="button" class="option-card" data-value="centrum" aria-pressed="false"><span class="card-icon" aria-hidden="true"></span><span class="kh-option-title">In de buurt van het centrum</span></button>
+                    <button type="button" class="option-card" data-value="afgelegen" aria-pressed="false"><span class="card-icon" aria-hidden="true"></span><span class="kh-option-title">Afgelegen</span></button>
+                    <button type="button" class="option-card no-preference" data-value="geen-voorkeur" aria-pressed="false"><span class="card-icon" aria-hidden="true"></span><span class="kh-option-title">Geen voorkeur</span></button>
                 </div>
             </div>
 
             <!-- STEP 6: Verblijfstype (was Step 5) — content ongewijzigd. -->
             <div id="step-6" class="step">
-                <h1>Welk verblijfstype?</h1>
+                <h2 tabindex="-1">Welk verblijfstype?</h2>
                 <p class="subtitle">Selecteer je voorkeur (meerdere opties mogelijk)</p>
                 <div class="options-grid">
-                    <div class="option-card" data-value="tent"><div class="card-icon">⛺</div><h3>Tent</h3></div>
-                    <div class="option-card" data-value="caravan"><div class="card-icon">🚐</div><h3>Caravan</h3></div>
-                    <div class="option-card" data-value="mobile-home"><div class="card-icon">🏠</div><h3>Mobile Home</h3></div>
-                    <div class="option-card" data-value="bungalow"><div class="card-icon">🏡</div><h3>Bungalow</h3></div>
-                    <div class="option-card" data-value="chalet"><div class="card-icon">🏕️</div><h3>Chalet</h3></div>
-                    <div class="option-card" data-value="safari-tent"><div class="card-icon">🦁</div><h3>Safaritent</h3></div>
-                    <div class="option-card" data-value="villa"><div class="card-icon">🏛️</div><h3>Villa</h3></div>
-                    <div class="option-card" data-value="hotel-kamer"><div class="card-icon">🛏️</div><h3>Hotelkamer</h3></div>
-                    <div class="option-card" data-value="appartement"><div class="card-icon">🏢</div><h3>Appartement</h3></div>
-                    <div class="option-card no-preference" data-value="geen-voorkeur"><div class="card-icon">❓</div><h3>Geen voorkeur</h3></div>
+                    <button type="button" class="option-card" data-value="tent" aria-pressed="false"><span class="card-icon" aria-hidden="true"></span><span class="kh-option-title">Tent</span></button>
+                    <button type="button" class="option-card" data-value="caravan" aria-pressed="false"><span class="card-icon" aria-hidden="true"></span><span class="kh-option-title">Caravan</span></button>
+                    <button type="button" class="option-card" data-value="mobile-home" aria-pressed="false"><span class="card-icon" aria-hidden="true"></span><span class="kh-option-title">Mobile Home</span></button>
+                    <button type="button" class="option-card" data-value="bungalow" aria-pressed="false"><span class="card-icon" aria-hidden="true"></span><span class="kh-option-title">Bungalow</span></button>
+                    <button type="button" class="option-card" data-value="chalet" aria-pressed="false"><span class="card-icon" aria-hidden="true"></span><span class="kh-option-title">Chalet</span></button>
+                    <button type="button" class="option-card" data-value="safari-tent" aria-pressed="false"><span class="card-icon" aria-hidden="true"></span><span class="kh-option-title">Safaritent</span></button>
+                    <button type="button" class="option-card" data-value="villa" aria-pressed="false"><span class="card-icon" aria-hidden="true"></span><span class="kh-option-title">Villa</span></button>
+                    <button type="button" class="option-card" data-value="hotel-kamer" aria-pressed="false"><span class="card-icon" aria-hidden="true"></span><span class="kh-option-title">Hotelkamer</span></button>
+                    <button type="button" class="option-card" data-value="appartement" aria-pressed="false"><span class="card-icon" aria-hidden="true"></span><span class="kh-option-title">Appartement</span></button>
+                    <button type="button" class="option-card no-preference" data-value="geen-voorkeur" aria-pressed="false"><span class="card-icon" aria-hidden="true"></span><span class="kh-option-title">Geen voorkeur</span></button>
                 </div>
             </div>
 
             <!-- STEP 7: Faciliteiten -->
             <div id="step-7" class="step">
-                <h1>Welke faciliteiten zijn belangrijk?</h1>
+                <h2 tabindex="-1">Welke faciliteiten zijn belangrijk?</h2>
                 <p class="subtitle">Je mag er meerdere kiezen</p>
                 <div class="options-grid">
-                    <div class="option-card" data-value="binnenzwembad"><div class="card-icon">🏊</div><h3>Binnenzwembad</h3></div>
-                    <div class="option-card" data-value="glijbanen"><div class="card-icon">🛝</div><h3>Glijbanen</h3></div>
-                    <div class="option-card" data-value="kids-fun"><div class="card-icon">🎠</div><h3>Kinderpret</h3></div>
-                    <div class="option-card" data-value="all-inclusive"><div class="card-icon">🍽️</div><h3>All-inclusive</h3></div>
-                    <div class="option-card" data-value="sports-games"><div class="card-icon">⚽</div><h3>Sport &amp; Spel</h3></div>
-                    <div class="option-card" data-value="outdoor"><div class="card-icon">🧗</div><h3>Outdoor activiteiten</h3></div>
-                    <div class="option-card" data-value="relax"><div class="card-icon">💆</div><h3>Ontspanning</h3></div>
-                    <div class="option-card" data-value="bezienswaardigheden"><div class="card-icon">🏛️</div><h3>Bezienswaardigheden</h3></div>
-                    <div class="option-card" data-value="fietsroutes"><div class="card-icon">🚴</div><h3>Fietsroutes</h3></div>
-                    <div class="option-card" data-value="looproutes"><div class="card-icon">🥾</div><h3>Looproutes</h3></div>
-                    <div class="option-card" data-value="pet-friendly"><div class="card-icon">🐾</div><h3>Diervriendelijk</h3></div>
-                    <div class="option-card" data-value="facility-luxe"><div class="card-icon">👑</div><h3>Luxe</h3></div>
-                    <div class="option-card" data-value="entertainment"><div class="card-icon">🎭</div><h3>Entertainment</h3></div>
-                    <div class="option-card" data-value="open-bar"><div class="card-icon">🍹</div><h3>Open bar</h3></div>
-                    <div class="option-card" data-value="live-muziek"><div class="card-icon">🎤</div><h3>Live muziek</h3></div>
-                    <div class="option-card" data-value="aan-strand"><div class="card-icon">🏖️</div><h3>Aan het strand</h3></div>
-                    <div class="option-card no-preference" data-value="geen-voorkeur"><div class="card-icon">❓</div><h3>Geen voorkeur</h3></div>
+                    <button type="button" class="option-card" data-value="binnenzwembad" aria-pressed="false"><span class="card-icon" aria-hidden="true"></span><span class="kh-option-title">Binnenzwembad</span></button>
+                    <button type="button" class="option-card" data-value="glijbanen" aria-pressed="false"><span class="card-icon" aria-hidden="true"></span><span class="kh-option-title">Glijbanen</span></button>
+                    <button type="button" class="option-card" data-value="kids-fun" aria-pressed="false"><span class="card-icon" aria-hidden="true"></span><span class="kh-option-title">Kinderpret</span></button>
+                    <button type="button" class="option-card" data-value="all-inclusive" aria-pressed="false"><span class="card-icon" aria-hidden="true"></span><span class="kh-option-title">All-inclusive</span></button>
+                    <button type="button" class="option-card" data-value="sports-games" aria-pressed="false"><span class="card-icon" aria-hidden="true"></span><span class="kh-option-title">Sport &amp; Spel</span></button>
+                    <button type="button" class="option-card" data-value="outdoor" aria-pressed="false"><span class="card-icon" aria-hidden="true"></span><span class="kh-option-title">Outdoor activiteiten</span></button>
+                    <button type="button" class="option-card" data-value="relax" aria-pressed="false"><span class="card-icon" aria-hidden="true"></span><span class="kh-option-title">Ontspanning</span></button>
+                    <button type="button" class="option-card" data-value="bezienswaardigheden" aria-pressed="false"><span class="card-icon" aria-hidden="true"></span><span class="kh-option-title">Bezienswaardigheden</span></button>
+                    <button type="button" class="option-card" data-value="fietsroutes" aria-pressed="false"><span class="card-icon" aria-hidden="true"></span><span class="kh-option-title">Fietsroutes</span></button>
+                    <button type="button" class="option-card" data-value="looproutes" aria-pressed="false"><span class="card-icon" aria-hidden="true"></span><span class="kh-option-title">Looproutes</span></button>
+                    <button type="button" class="option-card" data-value="pet-friendly" aria-pressed="false"><span class="card-icon" aria-hidden="true"></span><span class="kh-option-title">Diervriendelijk</span></button>
+                    <button type="button" class="option-card" data-value="facility-luxe" aria-pressed="false"><span class="card-icon" aria-hidden="true"></span><span class="kh-option-title">Luxe</span></button>
+                    <button type="button" class="option-card" data-value="entertainment" aria-pressed="false"><span class="card-icon" aria-hidden="true"></span><span class="kh-option-title">Entertainment</span></button>
+                    <button type="button" class="option-card" data-value="open-bar" aria-pressed="false"><span class="card-icon" aria-hidden="true"></span><span class="kh-option-title">Open bar</span></button>
+                    <button type="button" class="option-card" data-value="live-muziek" aria-pressed="false"><span class="card-icon" aria-hidden="true"></span><span class="kh-option-title">Live muziek</span></button>
+                    <button type="button" class="option-card" data-value="aan-strand" aria-pressed="false"><span class="card-icon" aria-hidden="true"></span><span class="kh-option-title">Aan het strand</span></button>
+                    <button type="button" class="option-card no-preference" data-value="geen-voorkeur" aria-pressed="false"><span class="card-icon" aria-hidden="true"></span><span class="kh-option-title">Geen voorkeur</span></button>
                 </div>
             </div>
 
             <!-- STEP 8: Results -->
             <div id="step-8" class="step results-step">
-                <h1>Deze accommodaties passen bij jou ✨</h1>
+                <h2 tabindex="-1">Deze accommodaties passen bij jou</h2>
                 <p class="subtitle" id="matchText">Gebaseerd op jouw selecties</p>
 
                 <div class="accommodation-grid" id="accommodationResults"></div>
-
-                <div class="extra-sections">
-                    <section class="newsletter-section">
-                        <h2>Blijf op de hoogte</h2>
-                        <p>Ontvang de leukste aanbiedingen in je mailbox</p>
-                        <form class="newsletter-form" id="newsletterForm">
-                            <input type="email" placeholder="Jouw emailadres" required>
-                            <button type="submit">Aanmelden</button>
-                        </form>
-                    </section>
-
-                    <section class="social-section">
-                        <h2>Volg ons</h2>
-                        <div class="social-buttons">
-                            <a href="#" class="social-button instagram"><span>📷</span> Instagram</a>
-                            <a href="#" class="social-button facebook"><span>👍</span> Facebook</a>
-                            <a href="#" class="social-button youtube"><span>▶️</span> YouTube</a>
-                        </div>
-                    </section>
-                </div>
 
                 <div class="restart-container">
                     <button class="btn-restart" onclick="restartFlow()">Opnieuw beginnen</button>
@@ -204,17 +174,26 @@
         </div>
 
         <!-- Navigation Buttons -->
+        <p class="kh-step-error" id="kh-step-error" role="status" hidden></p>
         <div class="nav-buttons" id="navButtons">
             <button class="btn btn-secondary" id="btnPrevious" onclick="previousStep()">← Terug</button>
             <button class="btn btn-primary" id="btnNext" onclick="nextStep()">Volgende →</button>
         </div>
     </div>
+<section class="kh-guide" aria-labelledby="kh-guide-title">
+<h2 id="kh-guide-title">Zo lees je je resultaten</h2>
+<p>De score is een indicatie. De toelichting helpt je bepalen of een adres echt bij je plannen past.</p>
+<ol class="kh-guide-grid">
+<li><strong>Wat telt voor jou?</strong><p>Je gezelschap, type verblijf en bestemming tellen mee. Twijfel je over iets? Kies ‘Geen voorkeur’.</p></li>
+<li><strong>Waarom past dit?</strong><p>Bij elke suggestie zie je welke wensen overeenkomen en welke informatie je nog moet nakijken.</p></li>
+<li><strong>Waar boek je?</strong><p>Controleer actuele prijzen, toegang tot voorzieningen en beschikbaarheid bij de aanbieder zelf.</p></li>
+</ol></section></div>
     </main>
 
-    <script src="site-data.js?v=20261217-kiezen9"></script>
-    <script src="site.js?v=20261217-kiezen9"></script>
+    <script src="site-data.js?v=20261217-gids11"></script>
+    <script src="site.js?v=20261217-gids11"></script>
     <script src="keuzehulp-data.js?v=20261217-fotos3"></script>
-    <script src="keuzehulp.js?v=20261217-keuzes5"></script>
+    <script src="keuzehulp.js?v=20261217-gids11"></script>
     <script>renderHeader('keuzehulp');</script>
 </body>
 </html>

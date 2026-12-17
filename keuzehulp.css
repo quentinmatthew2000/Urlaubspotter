@@ -120,7 +120,7 @@ body {
     to   { opacity: 1; transform: translateY(0); }
 }
 
-.step h1 {
+.step h2 {
     /* Refined modern humanist sans — Inter, matched aan de rest van
        het platform. De oude serif (Lora) voelde editorial-dramatic en
        visueel disconnected; Inter geeft een premium-travel uitstraling
@@ -192,7 +192,7 @@ body {
     color: #fff;
     box-shadow: 0 4px 14px rgba(30, 69, 116, 0.18);
 }
-.option-card.selected h3,
+.option-card.selected .kh-option-title,
 .option-card.selected .card-description,
 .option-card.selected .card-icon { color: #fff; }
 .option-card.selected::after {
@@ -221,7 +221,7 @@ body {
     margin-bottom: 10px;
     line-height: 1;
 }
-.option-card h3 {
+.option-card .kh-option-title {
     font-size: 0.94rem;
     font-weight: 600;
     color: var(--ink, var(--text, #1a2236));
@@ -238,7 +238,7 @@ body {
 @media (max-width: 480px) {
     .option-card { min-height: 112px; padding: 14px 10px 12px; }
     .card-icon { font-size: 1.6rem; margin-bottom: 8px; }
-    .option-card h3 { font-size: 0.86rem; }
+    .option-card .kh-option-title { font-size: 0.86rem; }
 }
 
 /* ---------- Section sub heads (e.g. Nederland / Europa splits) ---------- */
@@ -282,7 +282,7 @@ body {
 
 /* ---------- Results step ---------- */
 .results-step { text-align: center; }
-.results-step h1 {
+.results-step h2 {
     /* Resultaten-titel matcht het nieuwe Inter-systeem in plaats van
        de oude Lora serif — zelfde reden als step h1: rustiger,
        modernere premium-travel hierarchy. */
@@ -662,3 +662,48 @@ body {
     .newsletter-form { flex-direction: column; }
     .newsletter-form button { width: 100%; }
 }
+
+.kh-main { display:block;padding:24px 16px 49px; }
+.kh-shell { width:100%;max-width:1100px;margin:auto; }
+.kh-intro { display:grid;grid-template-columns:1.55fr 1fr;border:1px solid #dce5ed;border-radius:20px;overflow:hidden;background:#eaf1f5;margin-bottom:20px; }
+.kh-intro>div { align-self:center;padding:clamp(17px,4vw,36px); }
+.kh-intro h1 { font-family:inherit;font-size:clamp(1.7rem,4vw,3rem);line-height:1.08;letter-spacing:-.03em;color:#142f48;margin:8px 0 9px; }
+.kh-intro p { margin:0;color:#365067;line-height:1.5;max-width:46ch; }
+.kh-intro figure { position:relative;margin:0;min-height:180px; }
+.kh-intro figure img { position:absolute;inset:0;width:100%;height:100%;object-fit:cover; }
+.kh-intro figcaption { position:absolute;bottom:0;right:0;color:#fff;background:#152838e8;padding:5px 8px;font-size:.7rem; }
+.kh-main .app { max-width:none;min-height:0; }
+.kh-main .container { padding:clamp(17px,4vw,36px);overflow:visible; }
+.kh-main .options-grid { grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); }
+.kh-main .option-card { min-height:70px;flex-direction:row;align-items:center;text-align:left;gap:8px;font:inherit;padding:9px 10px;justify-content:flex-start; }
+.kh-main .option-card.selected { background:#eaf4fb;border-color:#376588;color:#17354e;padding-right:24px; }
+.kh-main .option-card.selected .kh-option-title,.kh-main .option-card.selected .card-icon { color:#17354e; }
+.kh-main .option-card.selected::after { top:5px;right:5px;width:16px;height:16px;background:#275678;color:white;font-size:10px; }
+.kh-main .card-icon { width:29px;height:29px;display:grid;place-items:center;flex:0 0 29px;background:#edf3f7;border-radius:7px;color:#315d7a;margin:0; }
+.kh-main .card-icon svg { width:18px;height:18px; }
+.kh-main .option-card .card-description { display:none; }
+.kh-main :is(button,a):focus-visible { outline:3px solid #237198;outline-offset:3px; }
+.kh-main .step h2 { scroll-margin-top:155px; }
+.kh-step-error { color:#922a27;padding:0 18px;font-size:.9rem;font-weight:650; }
+.kh-guide { margin:35px 0 0; }
+.kh-guide h2 { margin:0 0 4px;line-height:1.15; }
+.kh-guide p { color:#415b6e;line-height:1.45; }
+.kh-guide-grid { display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;list-style:none;padding:0; }
+.kh-guide-grid li { background:#fff;border:1px solid #dce5ed;border-radius:13px;padding:14px; }
+.kh-guide-grid p { margin:5px 0 0;font-size:.88rem; }
+.kh-result-fallback { display:grid;place-items:center;width:100%;height:100%;font-size:.86rem;color:#354b64; }
+@media(max-width:640px) {
+  .kh-main {padding:12px 12px 30px}
+  .kh-intro {grid-template-columns:1fr .40fr;border-radius:15px;margin-bottom:13px}
+  .kh-intro figure{min-height:0}.kh-intro h1{font-size:clamp(1.38rem,6vw,1.8rem)}
+  .kh-intro p{font-size:.85rem}.kh-intro figcaption{font-size:.62rem}
+  .kh-main .options-grid {grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+  .kh-main .option-card{min-height:61px;padding:7px;gap:6px}
+  .kh-main .option-card.selected{padding-right:20px}
+  .kh-main .card-icon{flex-basis:23px;width:23px;height:23px}.kh-main .card-icon svg{width:15px;height:15px}
+  .kh-guide-grid{grid-template-columns:1fr}
+}
+
+.kh-main .option-card:has(.card-description){display:grid;grid-template-columns:29px 1fr;gap:2px 8px;align-content:center}
+.kh-main .option-card:has(.card-description) .card-icon{grid-row:span 2}
+.kh-main .option-card .card-description{display:block;color:#4e6476;font-size:.75rem;line-height:1.2;margin:0}

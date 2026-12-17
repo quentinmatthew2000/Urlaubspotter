@@ -1,3 +1,46 @@
+
+const USIcon = (() => {
+ const paths={
+  hotel:'<path d="M4 21V5h12v16M3 21h18M16 10h4v11M8 9h4M8 13h4M9 21v-4h3v4"/>',
+  camping:'<path d="M2 20 12 4l10 16H2Zm6 0 4-8 4 8M9 4l3 2 3-2"/>',
+  park:'<path d="m3 11 9-7 9 7M5 10v10h14V10M10 20v-6h4v6"/>',
+  pin:'<path d="M20 10c0 5-8 10-8 10s-8-5-8-10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.4"/>',
+  heart:'<path d="M20.5 5.5a4.8 4.8 0 0 0-6.8 0L12 7l-1.7-1.5a4.8 4.8 0 1 0-6.8 6.8L12 21l8.5-8.7a4.8 4.8 0 0 0 0-6.8Z"/>',
+  people:'<circle cx="10" cy="7" r="3"/><path d="M3 19v-2a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v2M17 5a2.8 2.8 0 0 1 0 5.5M21 19v-2a4 4 0 0 0-2.5-3.8"/>',
+  person:'<circle cx="12" cy="7" r="3"/><path d="M5 20v-2a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v2"/>',
+  pet:'<ellipse cx="6" cy="9" rx="1.7" ry="2.4"/><ellipse cx="10" cy="6" rx="1.7" ry="2.4"/><ellipse cx="15" cy="6" rx="1.7" ry="2.4"/><ellipse cx="19" cy="10" rx="1.7" ry="2.4"/><path d="M7 17c0-3 3-6 5-6s6 4 6 6c0 2-2 2.8-4 2l-2-.7-2 .7c-2 .8-3-.2-3-2Z"/>',
+  water:'<path d="M2 8c3-4 5 4 8 0s5 4 8 0c1-1 2-2 4 0M2 13c3-4 5 4 8 0s5 4 8 0c1-1 2-2 4 0M2 18c3-4 5 4 8 0s5 4 8 0c1-1 2-2 4 0"/>',
+  spark:'<path d="m12 2 2.6 7.4L22 12l-7.4 2.6L12 22l-2.6-7.4L2 12l7.4-2.6L12 2Z"/>',
+  check:'<path d="m5 12 4 4 10-10"/>',
+  book:'<path d="M12 6v14M3 5c4-1 7 0 9 2 2-2 5-3 9-2v14c-4-1-7 0-9 2-2-2-5-3-9-2Z"/>',
+  globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18 15 15 0 0 1 0-18Z"/>'
+ };
+ const families = /famil|kind|tiener|vriend|gezin|baby|senior/i;
+ const key=(value='')=>{
+   const t=String(value).toLowerCase();
+   if(/wellness|waterpark|zwem|aquapark|waterpret/.test(t))return 'water';
+   if(/glamping|luxe|design/.test(t))return 'spark';
+   if(/camp|kamper/.test(t))return 'camping';
+   if(/hotel|boutique|resort|stad/.test(t))return 'hotel';
+   if(/holiday-park|vakantiepark|huisje/.test(t))return 'park';
+   if(/hond|huisdier|pets/.test(t))return 'pet';
+   if(/couple|koppel|stel|twee/.test(t))return 'heart';
+   if(families.test(t))return 'people';
+   if(/solo|alleen/.test(t))return 'person';
+   if(/wereld|europa/.test(t))return 'globe';
+   return Object.hasOwn(paths,t)?t:'pin';
+ };
+ return (value)=>`<svg class="us-line-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths[key(value)]}</svg>`;
+})();
+window.USIcon = USIcon;
+
+function categoryRoute({who,what,where,region,sub}={}) {
+    const dest=where||region;
+    const path=who&&what&&dest?'Niveau4-WieWatWaar.html':who&&what?'Niveau3-WieWat.html':who&&dest?'Niveau3-WieWaar.html':what&&dest?'Niveau3-WaarWat.html':who?'Niveau2-Wie.html':what?'Niveau2-Wat.html':dest?'Niveau2-Waar.html':'index.html';
+    const q=new URLSearchParams(Object.entries({who,what,where,region:where?null:region,sub:what?sub:null}).filter(([,v])=>v));
+    return path+(q.size?'?'+q.toString():'');
+}
+window.USCategoryRoute=categoryRoute;
 // site.js — gedeelde interacties (searchbar + carousel + favorites)
 
 // ============ FAVORITES (localStorage) ============
@@ -357,12 +400,12 @@ function renderListingPreview(containerId, accommodations, { limit = 6, photosOn
         <a class="listing-card" href="Navigatie.html?acc=${a.id}">
             <div class="listing-card-img" style="background: ${gradientFor(a)}">
                 ${USCatalog.photo(a)}
-                ${a.photo ? '' : `<span class="listing-card-emoji" aria-hidden="true">${a.emoji || '✦'}</span>`}
+                ${a.photo ? '' : `<span class="listing-card-art" aria-hidden="true">${USIcon(a.type)}</span><span class="listing-image-note">Geen foto beschikbaar</span>`}
                 <span class="listing-card-badge">${DATA.label('where', a.where)}</span>
             </div>
             <div class="listing-card-body">
                 <h3>${a.name}</h3>
-                <p class="listing-card-loc">📍 ${a.location}</p>
+                <p class="listing-card-loc">${USIcon('pin')} ${a.location}</p>
                 ${USCatalog.comparison(a)}
                 <div class="listing-card-foot">
                     <span class="listing-card-rating">${USCatalog.badge(a)}</span><span class="listing-card-price">Bekijk park</span>
@@ -646,7 +689,7 @@ function renderCategoryTiles(containerId, entries, { linkBuilder, gradient, icon
     el.innerHTML = entries.map(([value, label]) => `
         <a class="cat-tile" href="${linkBuilder(value)}">
             <div class="cat-tile-img" style="background: ${gradient}">
-                ${icons ? DATA.icon(value) : ''}
+                ${icons ? USIcon(value) : ''}
             </div>
             <div class="cat-tile-body">
                 <h3>${label}</h3>
@@ -1008,7 +1051,7 @@ function autoMountSearchNavigation() {
         callRender();
     } else if (!document.querySelector('script[src*="search-navigation.js"]')) {
         const s = document.createElement('script');
-        s.src = 'search-navigation.js?v=8';
+        s.src = 'search-navigation.js?v=20261217-gids11';
         s.async = false;
         s.onload = callRender;
         document.head.appendChild(s);
@@ -1254,7 +1297,7 @@ function renderSiteSearchResults(q) {
         groups.push(`<div class="ss-group-title">Accommodaties</div>` +
             accs.map(a => `
                 <a class="ss-item" href="Navigatie.html?acc=${a.id}">
-                    <span class="ss-icon">${a.emoji || '🏝️'}</span>
+                    <span class="ss-icon">${USIcon(a.type)}</span>
                     <span class="ss-body"><span class="ss-name">${a.name}</span><span class="ss-meta">${a.location}</span></span>
                 </a>`).join(''));
     }
@@ -1262,7 +1305,7 @@ function renderSiteSearchResults(q) {
         groups.push(`<div class="ss-group-title">Vakantietypen</div>` +
             whatHits.map(([v,l]) => `
                 <a class="ss-item" href="alle-vakanties.html?what=${encodeURIComponent(v)}">
-                    <span class="ss-icon">${DATA.icon(v)}</span>
+                    <span class="ss-icon">${USIcon(v)}</span>
                     <span class="ss-body"><span class="ss-name">${l}</span><span class="ss-meta">Type vakantie</span></span>
                 </a>`).join(''));
     }
@@ -1270,7 +1313,7 @@ function renderSiteSearchResults(q) {
         groups.push(`<div class="ss-group-title">Bestemmingen</div>` +
             whereHits.map(([v,l]) => `
                 <a class="ss-item" href="alle-vakanties.html?where=${encodeURIComponent(v)}">
-                    <span class="ss-icon">${DATA.icon(v)}</span>
+                    <span class="ss-icon">${USIcon(v)}</span>
                     <span class="ss-body"><span class="ss-name">${l}</span><span class="ss-meta">Bestemming</span></span>
                 </a>`).join(''));
     }
@@ -1278,7 +1321,7 @@ function renderSiteSearchResults(q) {
         groups.push(`<div class="ss-group-title">Reisgezelschap</div>` +
             whoHits.map(([v,l]) => `
                 <a class="ss-item" href="alle-vakanties.html?who=${encodeURIComponent(v)}">
-                    <span class="ss-icon">${DATA.icon(v)}</span>
+                    <span class="ss-icon">${USIcon(v)}</span>
                     <span class="ss-body"><span class="ss-name">${l}</span><span class="ss-meta">Reisgezelschap</span></span>
                 </a>`).join(''));
     }
@@ -1416,7 +1459,7 @@ function renderBlogPreview(containerId, topic = '') {
                 <a class="blog-card" href="blog-detail.html?id=${b.id}">
                     <div class="blog-img" style="background: ${bg}">
                         ${photo ? `<img src="${photo}" alt="${b.title}" loading="lazy">` : ''}
-                        ${photo ? '' : `<span class="blog-img-emoji" aria-hidden="true">${emoji}</span>`}
+                        ${photo ? '' : `<span class="blog-img-emoji" aria-hidden="true">${USIcon('book')}</span>`}
                     </div>
                     <div class="blog-body">
                         <div class="blog-tag">${b.category}</div>
@@ -1463,25 +1506,19 @@ function renderBlogPreview(containerId, topic = '') {
 function renderKeuzehulpHero(containerId) {
     const el = document.getElementById(containerId);
     if (!el) return;
-    // Redesign — Booking/Airbnb clarity. White card, brand-blue
-    // accent, generous whitespace, single clear CTA. Geen gradient,
-    // geen gold, geen decoratieve experimentele lagen. Calm,
-    // trustworthy, premium-modern travel-platform register.
     el.innerHTML = `
-        <section class="kh-hero" aria-label="Keuzehulp">
-            <div class="kh-hero-content">
-                <span class="kh-hero-eyebrow">Keuzehulp</span>
-                <h2 class="kh-hero-title">Vind de vakantie die bij je past.</h2>
-                <p class="kh-hero-lead">Beantwoord zeven korte vragen en krijg maximaal zes passende accommodaties, met uitleg waarom ze bij je passen.</p>
-                <div class="kh-hero-actions">
-                    <a class="btn btn-primary kh-hero-cta" href="Keuzehulp.html">Vind mijn vakantie</a>
-                    <a class="kh-browse-link" href="accommodaties.html">Bekijk alle accommodaties</a>
-                </div>
-            </div>
-        </section>
-    `;
+       <section class="home-finder" aria-labelledby="finder-title">
+         <img class="home-finder-cover" src="7f773350b199470d44cfe54f90ddcbe46bf16923.webp" width="900" height="600" alt="" fetchpriority="high">
+         <div class="home-finder-copy">
+           <span class="home-finder-kicker">De Urlaubspotter-keuzehulp</span>
+           <h1 id="finder-title">Niet zomaar weg.<br>Wél op je plek.</h1>
+           <p>Met wie ga je, waar word je blij van en wat wil je juist vermijden? Ontdek welke vakanties bij jullie passen en lees waarom.</p>
+           <div class="home-finder-actions"><a class="btn" href="Keuzehulp.html">Start de keuzehulp <span aria-hidden="true">→</span></a>
+           <a class="home-finder-browse" href="accommodaties.html">Liever zelf rondkijken</a></div>
+           <p class="home-finder-note">7 korte vragen · Je hoeft geen account te maken</p>
+         </div>
+       </section>`;
 }
-
 function renderRealStories(id) {
     const box=document.getElementById(id);
     if(!box)return;

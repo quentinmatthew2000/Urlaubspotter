@@ -7,7 +7,7 @@
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="0">
     <title>Wie + Wat + Waar · Urlaubspotter</title>
-    <link rel="stylesheet" href="site.css?v=20261217-kiezen9">
+    <link rel="stylesheet" href="site.css?v=20261217-gids11">
     <link rel="stylesheet" href="premium-hero.css?v=20261217-rust8">
     <link rel="stylesheet" href="inspiration-tabs.css?v=20261217-rust8">
     <link rel="stylesheet" href="search-navigation.css?v=20261217-rust8">
@@ -118,63 +118,24 @@
     <div class="chips" id="active-filters"></div>
 </section>
 
-<!-- Listing = hoofdcontent -->
-<section class="section">
+<section class="section search-matches" aria-labelledby="match-heading">
     <div class="filter-bar">
-        <div class="count"><span id="count">0</span> <small>accommodaties gevonden</small></div>
-        <div class="sort-wrap">
-            <span>Sorteren:</span>
-            <select id="sort">
-                <option value="popular">Meest populair</option>
-            </select>
-        </div>
+      <h2 id="match-heading"><span id="count">0</span> <small id="result-word">passende accommodaties</small></h2>
+      <a class="link" id="to-nav">Verfijn je zoekopdracht →</a>
     </div>
     <div class="listing-grid cols-3" id="listing"></div>
 </section>
 
-<!-- WIDER NET SUGGESTIES (wanneer weinig matches) -->
-<div class="section-bg-alt-wrap" id="wider-net-wrap" style="display:none">
-<section class="section">
-    <div class="section-head">
-        <div>
-            <span class="eyebrow">Net daarbuiten</span>
-            <h2>Ook interessant voor jou</h2>
-            <p class="lead">Accommodaties die op 2 van de 3 criteria matchen.</p>
-        </div>
-    </div>
-    <div class="listing-grid cols-3" id="suggestions"></div>
-</section>
-</div>
-
-<!-- EDITORIAL: kort, niet dominant. Brand-coherent surface
-     i.p.v. de oude paarse gradient — leest nu als rustige
-     discovery-card in plaats van marketing-banner. -->
-<section class="section n4-editorial">
-    <div class="editorial-block">
-        <div class="visual">🎯</div>
-        <div>
-            <h3>Dichtbij de perfecte match</h3>
-            <p id="ed-text">Wil je verder zoeken op streek, verblijfstype of voorzieningen? Open dan het volledige overzicht met filters.</p>
-            <div style="margin-top:16px; display:flex; gap:10px; flex-wrap:wrap;">
-                <a class="btn-accent" id="to-nav">Open filtersysteem →</a>
-                
-            </div>
-        </div>
-    </div>
-</section>
-
-<section class="section"><div class="news-social" id="news-social"></div></section>
-
 <footer class="site-footer"><div class="footer-inner"></div><div class="footer-bottom"></div></footer>
 
-<script src="site-data.js?v=20261217-kiezen9"></script>
+<script src="site-data.js?v=20261217-gids11"></script>
 <script src="sub-context.js?v=1"></script>
 <script src="context-copy.js?v=1"></script>
-<script src="search-navigation.js?v=20261217-kiezen9"></script>
-<script src="site.js?v=20261217-ontdek10"></script>
-<script src="discover.js?v=20261217-ontdek10"></script>
-<script src="inspiration-tabs.js?v=20261217-ontdek10"></script>
-<script src="premium-page.js?v=20261217-ontdek10"></script>
+<script src="search-navigation.js?v=20261217-gids11"></script>
+<script src="site.js?v=20261217-gids11"></script>
+<script src="discover.js?v=20261217-gids11"></script>
+<script src="inspiration-tabs.js?v=20261217-gids11"></script>
+<script src="premium-page.js?v=20261217-gids11"></script>
 <script>
     const params = new URLSearchParams(location.search);
     const who = params.get('who') || '';
@@ -236,40 +197,13 @@
     // Filter + sorteer — sub blijft staan zodat een triple-context
     // pagina als "Wellness Hotels voor koppels in Italië" alleen
     // matches toont die het sub-niveau respecteren.
-    let matches = DATA.filterWithSub({ who, what, where, sub, region, exactSub:true });
-
-    function sortListing() {
-        const mode = document.getElementById('sort').value;
-        const copy = [...matches];
-        if (mode === 'rating') copy.sort((a,b) => b.rating - a.rating);
-        else if (mode === 'price-asc') copy.sort((a,b) => a.price - b.price);
-        else if (mode === 'price-desc') copy.sort((a,b) => b.price - a.price);
-        // 'popular' = default volgorde
-        renderListingPreview('listing', copy, { limit: 24 });
-        document.getElementById('count').textContent = copy.length;
-    }
-    document.getElementById('sort').addEventListener('change', sortListing);
-    sortListing();
-
-    // Suggesties: minstens 2 van 3 match
-    if (matches.length < 4) {
-        const suggestions = SITE_DATA.accommodations.filter(a => {
-            if (!a.photo || matches.find(m => m.id === a.id)) return false;
-            let hits = 0;
-            if (who && a.who.includes(who)) hits++;
-            if (what && a.what.includes(what)) hits++;
-            if ((where || region) && DATA.filter({where,region}).some(p=>p.id===a.id)) hits++;
-            return hits >= 2;
-        }).slice(0, 6);
-        if (suggestions.length) {
-            document.getElementById('wider-net-wrap').style.display = '';
-            renderListingPreview('suggestions', suggestions, { limit: 6 });
-        }
-    }
-    renderNewsSocial('news-social');
+    const matches = DATA.filterWithSub({ who, what, where, sub, region, exactSub:true });
+    document.getElementById('count').textContent=matches.length;
+    document.getElementById('result-word').textContent=matches.length===1?'passende accommodatie':'passende accommodaties';
+    renderListingPreview('listing',matches,{limit:matches.length});
     renderFooter();
     if (who || what || where || region) window.applyPremiumPage({
-        who, what, where, sub, region, level:4,
+        who, what, where, sub, region,
         root:[{href:'index.html',text:'Home'},{href:'accommodaties.html',text:'Accommodaties'}]
     });
 </script>

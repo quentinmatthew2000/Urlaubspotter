@@ -181,20 +181,20 @@
         const { what, sub, who, where, region } = ctx;
         const chips = [];
         if (who) {
-            chips.push({ icon: DATA.icon(who), label: DATA.label('who', who), active: true });
+            chips.push({ icon: window.USIcon?.(who), label: DATA.label('who', who), active: true });
         }
         if (what || sub) {
             const subLabel = safeSubLabelLocal(what, sub);
             chips.push({
-                icon: DATA.icon(what || sub),
+                icon: window.USIcon?.(sub || what),
                 label: subLabel || DATA.label('what', what),
                 active: true,
             });
         }
         if (region) {
-            chips.push({ icon: '🌍', label: DATA.regionDisplayName(region), active: true });
+            chips.push({ icon: window.USIcon?.('globe'), label: DATA.regionDisplayName(region), active: true });
         } else if (where) {
-            chips.push({ icon: DATA.icon(where), label: DATA.label('where', where), active: true });
+            chips.push({ icon: window.USIcon?.('pin'), label: DATA.label('where', where), active: true });
         }
         return chips;
     }
@@ -283,9 +283,32 @@
         return text.slice(0, lim).replace(/\s+\S*$/, '') + '…';
     }
 
+    const storyScope={
+      'de-leistert-met-kleine-en-grote-kinderbenen':{what:['camping','holiday-park'],who:['families-kids','families-teens']},
+      'de-zeeuwse-kust-in-drie-seizoenen':{what:['camping','holiday-park'],who:['families-babies','families-kids']},
+      'hof-van-saksen-baby-tot-glijbaan':{what:['holiday-park'],who:['families-babies','families-kids','families-teens']}
+    };
+    const scopedTopics={
+      'kamperen-met-kinderen-regenplan':{what:['camping'],who:['families-kids']},
+      'kinderen-natte-kampeerdag':{what:['camping'],who:['families-kids']},
+      'camping-frankrijk-ardeche-of-dordogne':{what:['camping','glamping']},
+      'hond-aan-zee-kiezen':{what:['holiday-park'],who:['pets']},
+      'hond-bospark':{what:['holiday-park'],who:['pets']},
+      'hond-kamperen':{what:['camping'],who:['pets']},
+      'tieners-zwempark':{what:['holiday-park'],who:['families-teens']},
+      'binnenzwembad-kiezen-met-peuters':{what:['holiday-park'],who:['families-babies']}
+    };
+    function editorialSpec(entry,ctx,spec,eligible,isStory=false) {
+      if(!entry.parkIds.length || !entry.parkIds.every(id=>eligible.has(id)))return false;
+      const meta=entry.scope||spec[entry.slug];
+      if(meta&&ctx.who&&meta.who?.length&&!meta.who.includes(ctx.who))return false;
+      if(ctx.what && (meta?.what?.length?!meta.what.includes(ctx.what):isStory||ctx.what==='hotel'||ctx.what==='wellness'))return false;
+      if(meta?.sub&&ctx.sub&&meta.sub!==ctx.sub)return false;
+      return true;
+    }
     function tipsForContext(ctx, limit) {
         const eligible = new Set(DATA.filterWithSub({...ctx,exactSub:true}).map(a=>a.cmsId));
-        const all = (SITE_DATA.blogs || []).filter(b=>b.parkIds.some(id=>eligible.has(id)));
+        const all = (SITE_DATA.blogs || []).filter(b=>editorialSpec(b,ctx,scopedTopics,eligible));
         const scored = all
             .map(b => ({ entry: b, s: scoreEntry(b, ctx) }))
             .sort((a, z) => z.s - a.s)
@@ -307,7 +330,7 @@
 
     function storiesForContext(ctx, limit) {
         const eligible = new Set(DATA.filterWithSub({...ctx,exactSub:true}).map(a=>a.cmsId));
-        const all = (SITE_DATA.stories || []).filter(b=>b.parkIds.some(id=>eligible.has(id)));
+        const all = (SITE_DATA.stories || []).filter(b=>editorialSpec(b,ctx,storyScope,eligible,true));
         const scored = all
             .map(s => ({ entry: s, s: scoreEntry(s, ctx) }))
             .sort((a, z) => z.s - a.s)
@@ -428,7 +451,7 @@
         const photo = cover?.photo
             ? `<figure class="ph-hero-media"><img src="${cover.photo}" alt="" width="780" height="500" fetchpriority="high"><figcaption><a href="${USCatalog.detail(cover)}">${cover.name}</a></figcaption></figure>` : '';
         const heroHTML = `
-            <section class="ph-hero ph-hero--${config.theme || 'generic'} ph-hero--discovery">
+            <section class="ph-hero ph-hero--${config.theme || 'generic'} ph-hero--discovery${config.compact?' ph-hero--results':''}">
                 <div class="ph-hero-inner">
                     <nav class="ph-hero-breadcrumb" aria-label="Kruimelpad">${crumbHTML}</nav>
                     <div class="ph-hero-feature"><div class="ph-hero-feature-copy">
@@ -457,14 +480,14 @@
     function applyPremiumTips(config) {
         if (document.querySelector('.ph-tips') || !config.cards?.length) return;
 
-        const anchor = document.querySelector('.level-themes') || document.getElementById('inspiration-tabs')
+        const anchor = document.querySelector('.ph-layout-niveau4 .search-matches') || document.querySelector('.level-themes') || document.getElementById('inspiration-tabs')
             || document.querySelector('.ph-hero');
         if (!anchor) return;
 
         const cardsHTML = (config.cards || []).map(c => `
             <a class="ph-tip-card" href="${c.href}">
                 <div class="ph-tip-img" style="background: ${c.gradient}">
-                    ${c.photo ? `<img src="${c.photo}" alt="" loading="lazy">` : `<span class="ph-tip-emoji" aria-hidden="true">${c.emoji}</span>`}
+                    ${c.photo ? `<img src="${c.photo}" alt="" loading="lazy">` : `<span class="ph-tip-emoji" aria-hidden="true">${window.USIcon?.('book')||''}</span>`}
                 </div>
                 <div class="ph-tip-body">
                     <span class="ph-tip-tag">${c.tag}</span>
@@ -505,6 +528,7 @@
         if (document.querySelector('.ph-stories') || !config.stories?.length) return;
 
         const anchor = document.querySelector('.ph-tips')
+            || document.querySelector('.ph-layout-niveau4 .search-matches')
             || document.querySelector('.level-themes')
             || document.getElementById('inspiration-tabs')
             || document.querySelector('.ph-hero');
@@ -513,7 +537,7 @@
         const cardsHTML = (config.stories || []).map(s => `
             <article class="ph-story-card">
                 <div class="ph-story-img" style="background: ${s.gradient}">
-                    ${s.photo ? `<img src="${s.photo}" alt="" loading="lazy">` : `<span class="ph-story-emoji" aria-hidden="true">${s.emoji}</span>`}
+                    ${s.photo ? `<img src="${s.photo}" alt="" loading="lazy">` : `<span class="ph-story-emoji" aria-hidden="true">${window.USIcon?.('book')||''}</span>`}
                 </div>
                 <div class="ph-story-body">
                     <span class="ph-story-author">${s.author}</span>
@@ -615,6 +639,26 @@
         if (insp) listingSection.insertAdjacentElement('afterend', insp);
     }
 
+    function renderSubtypeStrip(ctx, level) {
+        const types=SITE_DATA.labels.subLabels[ctx.what];
+        if(level>3 || !types || !window.USCategoryRoute || document.querySelector('.subtype-guide'))return;
+        const after=document.querySelector('.ph-hero');
+        if(!after)return;
+        const base={...ctx,sub:null};
+        const name={hotel:'Hoteltypes',camping:'Campingtypes','holiday-park':'Vakantieparktypes'}[ctx.what];
+        const esc=USCatalog.esc;
+        const choices=[[null,'Alles'],...Object.entries(types)];
+        const card=([sub,label],empty=false)=>{
+           const active=(ctx.sub||null)===sub;
+           const title = esc(label);
+           return `<a href="${esc(window.USCategoryRoute({...base,sub}))}"${active?' aria-current="page"':''}${empty?' class="type-empty"':''}>${sub?window.USIcon?.(label)||'':''}<span>${title}</span></a>`;
+        };
+        const backed=choices.filter(([sub])=>!sub||ctx.sub===sub||DATA.filterWithSub({...base, sub, exactSub:true}).length);
+        const waiting=choices.filter(row=>!backed.includes(row));
+        after.insertAdjacentHTML('afterend',`<nav class="section subtype-guide" aria-label="${name}"><h2>${name}</h2><div class="subtype-pills">${backed.map(r=>card(r)).join('')}</div>
+           ${waiting.length?`<details class="subtype-waiting"><summary>Meer types bekijken</summary><p>Voor deze types hebben we nog geen adressen binnen je selectie.</p><div class="subtype-pills">${waiting.map(r=>card(r,true)).join('')}</div></details>`:''}</nav>`);
+    }
+
     // ---------- ORCHESTRATOR ----------
     // ctx accepteert:
     //   who, what, where, region, sub : URL-params strings
@@ -632,7 +676,8 @@
         // (zie applyNiveau3Layout). Op Niveau 2 (1 dim) blijft de
         // volgorde Inspiratie → Tips → Stories → Matches → Zoektool.
         const dims = activeDimensionCount(ctx);
-        const layout = ctx.level===4 ? 'niveau4' : (dims >= 2 ? 'niveau3' : 'niveau2');
+        const level=dims+1;
+        const layout = 'niveau'+level;
 
         // Body classes: ph-premium-page voor de generieke styling
         // (sticky tabs, hidden search-pill, tight hero spacing).
@@ -652,10 +697,11 @@
             theme,
             eyebrow: ctx.eyebrow || copy.eyebrow,
             title:   ctx.title   || copy.title,
-            lead:    ctx.lead    || copy.lead,
+            lead:    level===4 ? '' : (ctx.lead || copy.lead),
+            compact: level===4,
             breadcrumb,
             chips,
-            cover: window.USDiscover?.heroPhoto(ctx),
+            cover: level===4 ? null : window.USDiscover?.heroPhoto(ctx),
         });
 
         // Niveau 3 reorder: listing direct onder de hero, dan
@@ -680,7 +726,9 @@
         // Wanneer de page-script de tabs zelf al gerenderd heeft pakt
         // ensureInspirationMount de bestaande mount.
         const hasAnyContext = !!(ctx.what || ctx.sub || ctx.who || ctx.where || ctx.region);
-        const wantTabs = ctx.renderInspirationTabs !== false
+        const existingMount = document.getElementById('inspiration-tabs');
+        if(level===4 && existingMount)existingMount.remove();
+        const wantTabs = level<4 && ctx.renderInspirationTabs !== false
                          && hasAnyContext
                          && typeof window.renderInspirationTabs === 'function';
         if (wantTabs) {
@@ -720,7 +768,8 @@
             stories:  storiesForContext(ctx, 5),
         });
 
-        window.USDiscover?.contextThemes(ctx);
+        renderSubtypeStrip(ctx,level);
+        if(level===2||level===3) window.USDiscover?.contextThemes(ctx);
     }
 
     // ---------- EXPORT ----------

@@ -620,13 +620,16 @@ function handleCardClick(card) {
         if (idx > -1) current.splice(idx, 1); else current.push(value);
     }
     state.answers[stepKey] = current;
+    document.getElementById('kh-step-error').hidden = true;
     renderStepOptions(state.currentStep);
 }
 
 function nextStep() {
     const stepKey = getStepKey(state.currentStep);
     if (state.answers[stepKey].length === 0) {
-        alert('Selecteer alstublieft minstens één optie (of "Geen voorkeur").');
+        const notice = document.getElementById('kh-step-error');
+        notice.textContent='Kies minstens één optie of kies ‘Geen voorkeur’.';
+        notice.hidden=false;
         return;
     }
     state.currentStep++;
@@ -664,7 +667,10 @@ function updateUI() {
         renderStepOptions(state.currentStep);
         renderSelectionSummary();
     }
-    window.scrollTo(0, 0);
+    const heading=document.querySelector('.step.active h2');
+    if(heading&&document.activeElement!==document.body){heading.focus({preventScroll:true});heading.scrollIntoView({block:'start'});}
+    document.querySelector('.progress-bar')?.setAttribute('aria-valuenow',String(Math.min(state.currentStep,7)));
+    document.getElementById('kh-step-error').hidden=true;
 }
 
 function choiceHasSupply(key,value) {
@@ -682,6 +688,7 @@ function renderStepOptions(stepNumber) {
         const v=card.getAttribute('data-value');
         card.hidden=!choiceHasSupply(getStepKey(stepNumber),v) && !selected.includes(v);
         card.classList.toggle('selected', selected.includes(v));
+        card.setAttribute('aria-pressed',String(selected.includes(v)));
     });
 }
 
@@ -817,11 +824,11 @@ function showResults() {
             : '';
         return `
             <div class="accommodation-card" onclick="goToDetail(${acc.id})">
-                <div class="accommodation-card-image">${USCatalog.photo(acc) || acc.emoji}</div>
+                <div class="accommodation-card-image">${USCatalog.photo(acc) || '<span class="kh-result-fallback">Geen foto beschikbaar</span>'}</div>
                 <div class="accommodation-card-content">
                     ${USCatalog.badge(acc)}
                     <h3>${acc.title}</h3>
-                    <div class="accommodation-card-location">📍 ${acc.location}</div>
+                    <div class="accommodation-card-location">${acc.location}</div>
                     ${matchPctHTML}
                     ${explainHTML}
                     ${USCatalog.comparison(acc)}
@@ -850,9 +857,8 @@ function restartFlow() {
     updateUI();
 }
 
-document.getElementById('newsletterForm')?.addEventListener('submit', (e) => {
-    e.preventDefault();
-    const email = e.target.querySelector('input[type="email"]').value;
-    alert(`Bedankt! Je hebt je aangemeld met: ${email}`);
-    e.target.reset();
+const KH_GLYPHS={camping:'camping',tent:'camping','safari-tent':'camping',hotel:'hotel','hotel-kamer':'hotel','city-trip':'hotel',relax:'water',binnenzwembad:'water',glijbanen:'water','aan-zee':'water','aan-meer':'water','holiday-park':'park',bungalow:'park',chalet:'park',villa:'park',seniors:'people',couples:'heart',pets:'pet',solo:'person',luxe:'spark','geen-voorkeur':'check'};
+document.querySelectorAll('.option-card').forEach(button=>{
+ const b=button.querySelector('.card-icon');
+ if(b)b.innerHTML=window.USIcon?.(KH_GLYPHS[button.dataset.value]||button.dataset.value)||'';
 });

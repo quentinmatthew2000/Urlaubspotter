@@ -170,11 +170,13 @@
     // -------- Tab templates --------
     // Bar tabs zijn anchor-links: klikken → navigeer naar landing page.
     function barTabsHTML(activeCategory) {
+        const here=new URLSearchParams(location.search);
+        const context=Object.fromEntries(['who','where','region'].flatMap(k=>here.get(k)?[[k,here.get(k)]]:[]));
         return CATEGORIES.map(cat => `
             <a class="sn-tab${cat.value === activeCategory ? " active" : ""}"
-               href="${cat.href}"
+               href="${window.USCategoryRoute?.({...context,what:CATEGORY_TYPE_MAP[cat.value]}) || cat.href}"
                data-sn-bar-tab="${cat.value}">
-                <span class="sn-tab-emoji" aria-hidden="true">${cat.emoji}</span>
+                <span class="sn-tab-emoji" aria-hidden="true">${window.USIcon?.(CATEGORY_TYPE_MAP[cat.value]) || ""}</span>
                 <span class="sn-tab-label">${cat.label}</span>
             </a>
         `).join("");
@@ -186,7 +188,7 @@
             <button type="button"
                     class="sn-tab${cat.value === activeCategory ? " active" : ""}"
                     data-sn-modal-tab="${cat.value}">
-                <span class="sn-tab-emoji" aria-hidden="true">${cat.emoji}</span>
+                <span class="sn-tab-emoji" aria-hidden="true">${window.USIcon?.(CATEGORY_TYPE_MAP[cat.value]) || ""}</span>
                 <span class="sn-tab-label">${cat.label}</span>
             </button>
         `).join("");
@@ -201,7 +203,7 @@
         // Vakantieparken) als top-strip onder de header.
         return `
             <div class="sn-bar-wrap sn-bar-wrap--tabsonly">
-                <div class="sn-tabs" role="tablist">
+                <div class="sn-tabs" aria-label="Vakantiecategorieën">
                     ${barTabsHTML(state.category)}
                 </div>
             </div>
@@ -318,7 +320,7 @@
                 <ul class="sn-where-list">
                     ${filtered.map(s => `
                         <li class="sn-where-item${state.whereSelected === s.value ? " active" : ""}" data-sn-where="${s.value}" role="button" tabindex="0">
-                            <span class="sn-where-item-icon" aria-hidden="true">${s.icon}</span>
+                            <span class="sn-where-item-icon" aria-hidden="true">${window.USIcon?.("pin") || ""}</span>
                             <span class="sn-where-item-text">
                                 <span class="sn-where-item-title">${s.title}</span>
                                 <span class="sn-where-item-sub">${s.sub}</span>
@@ -604,7 +606,7 @@
                             : (state.whereExpanded ? WHERE_SUGGESTIONS : WHERE_SUGGESTIONS.slice(0, 1));
                         list.innerHTML = filtered.map(s => `
                             <li class="sn-where-item${state.whereSelected === s.value ? " active" : ""}" data-sn-where="${s.value}" role="button" tabindex="0">
-                                <span class="sn-where-item-icon" aria-hidden="true">${s.icon}</span>
+                                <span class="sn-where-item-icon" aria-hidden="true">${window.USIcon?.("pin") || ""}</span>
                                 <span class="sn-where-item-text">
                                     <span class="sn-where-item-title">${s.title}</span>
                                     <span class="sn-where-item-sub">${s.sub}</span>
