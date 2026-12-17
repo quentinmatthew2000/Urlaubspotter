@@ -775,22 +775,22 @@ const app = {
         `).join('');
 
         const escape=USCatalog.esc;
-        const tagsEl=document.getElementById('detail-tags');
         const clean = list => [...new Map(list.filter(Boolean).map(x=>[x.trim().toLowerCase(),x.trim()])).values()];
-        const exactFeatures=clean(acc.tags||[]);
-        const stayTypes=clean([...(acc.whatKeys||[]).filter(k=>['camping','hotel','holiday-park','glamping'].includes(k)).map(k=>k==='camping'?'Camping':this.labels.what[k]),...(acc.locationKeys||[]).map(k=>this.labels.location[k])]);
-        const facilities=exactFeatures.filter(x=>!stayTypes.some(y=>y.toLowerCase()===x.toLowerCase()) && !/^voor (gezinnen|koppels|vrienden|senioren)|^alleen reizend/i.test(x));
-        const pills=items=>'<ul class="detail-feature-list">'+items.map(x=>'<li>'+escape(x)+'</li>').join('')+'</ul>';
-        tagsEl.innerHTML=(facilities.length?'<section><h4>Faciliteiten en kenmerken</h4>'+pills(facilities)+'</section>':'')+(stayTypes.length?'<section><h4>Type en omgeving</h4>'+pills(stayTypes)+'</section>':'');
-        tagsEl.hidden=!tagsEl.innerHTML;
-
         const audience=clean((acc.whoKeys||[]).map(k=>this.labels.who[k]));
-        const summary=(term,content,cls='')=>content?'<div class="detail-fit-item '+cls+'"><dt>'+term+'</dt><dd>'+escape(content)+'</dd></div>':'';
+        const summary=(term,content,cls='')=>content?'<div class="detail-fit-item '+cls+'"><dt>'+(cls==='detail-fit-note'?'<span class="detail-tip-icon" aria-hidden="true">i</span>':'')+term+'</dt><dd>'+escape(content)+'</dd></div>':'';
         const primary=acc.editorial||'';
         document.getElementById('ihk-list').innerHTML='<dl class="detail-fit-grid">'+summary('Waarom deze plek past',primary,'detail-fit-main')+summary('Voor wie',audience.join(' · '))+summary('Goed om vooraf te weten',acc.goodToKnow||'','detail-fit-note')+'</dl>';
 
         document.getElementById('detail-location').innerHTML='<span aria-hidden="true">'+(window.USIcon?.('pin')||'')+'</span> '+escape(acc.location);
-        document.getElementById('detail-description').textContent = acc.description;
+        document.getElementById('detail-description').innerHTML = acc.description;
+        const verdict=document.getElementById('detail-review-text');
+        const tailoredVerdict=window.USDetailInfoData?.[acc.route]?.verdict;
+        verdict.innerHTML=tailoredVerdict?USCatalog.esc(tailoredVerdict):(acc.editorial||'');
+        verdict.hidden=!verdict.textContent;
+        const editorialTip=document.getElementById('detail-review-tip');
+        editorialTip.hidden=!acc.goodToKnow;
+        editorialTip.innerHTML=acc.goodToKnow?'<strong>Onze tip</strong> '+acc.goodToKnow:'';
+        document.getElementById('detail-review-basis').textContent=verified?'Gebaseerd op een bezoek van de redactie.':'Redactioneel geselecteerd op beschikbare informatie; niet zelf bezocht.';
 
         // Favoriet-knop: schone SVG-hartje i.p.v. emoji. Active-state vult
         // de SVG (fill) via .is-fav klasse; toggleFavorite() uit site.js
@@ -864,9 +864,9 @@ const app = {
         const stayTitle=document.querySelector('#tab-rooms h3');
         stayTitle.textContent=acc.whatKeys.includes('hotel')?'Kamers en suites':acc.whatKeys.includes('camping')?'Kampeerplaatsen en huurverblijven':'Huisjes en andere verblijven';
         const providerLabel=acc.whatKeys.includes('hotel')?'het hotel':acc.whatKeys.includes('camping')?'de camping':'het park';
-        const stayCard=({name,meta,note,url,photo,alt,source})=>{
+        const stayCard=({name,meta,note,url,photo,alt,source,editorialGallery})=>{
             const details=photo&&source?`<figure class="detail-stay-photo"><img src="${escape(photo)}" alt="${escape(alt||name)}" loading="lazy" decoding="async" width="600" height="400"><figcaption><a href="${escape(source)}" target="_blank" rel="noopener noreferrer">Foto: Kids Vakantiegids</a></figcaption></figure>`:'';
-            return `<article class="detail-stay-card${details?' detail-stay-card--photo':''}">${details}<div class="detail-stay-body"><h4>${escape(name)}</h4><p class="detail-stay-meta">${escape(meta)}</p><p>${escape(note)}</p><a class="detail-stay-link" href="${escape(url)}" target="_blank" rel="noopener noreferrer">${photo?'Bekijk dit verblijf':'Bekijk bij '+providerLabel} <span aria-hidden="true">↗</span></a></div></article>`;
+            return `<article class="detail-stay-card${details?' detail-stay-card--photo':''}">${details}<div class="detail-stay-body"><h4>${escape(name)}</h4><p class="detail-stay-meta">${escape(meta)}</p><p>${escape(note)}</p><a class="detail-stay-link" href="${escape(url)}" target="_blank" rel="noopener noreferrer">${photo?'Bekijk dit verblijf':'Foto’s en details bij '+providerLabel} <span aria-hidden="true">↗</span></a>${editorialGallery?`<a class="detail-stay-link detail-gallery-link" href="${escape(editorialGallery)}" target="_blank" rel="noopener noreferrer">Ook bij Kids Vakantiegids <span aria-hidden="true">↗</span></a>`: ''}</div></article>`;
         };
         document.getElementById('rooms-list').innerHTML=actual.length
             ? '<p class="detail-tab-note">Een selectie van verblijfstypes. Bekijk bij '+providerLabel+' alle varianten en de beschikbaarheid voor jouw data.</p><div class="detail-stay-grid">'+actual.map(stayCard).join('')+'</div>'
@@ -875,10 +875,7 @@ const app = {
         const petsEl=document.getElementById('detail-pet-stays');
         petsEl.hidden=!pets.length;
         petsEl.textContent=pets.length?'Met huisdier: '+pets.join(', ')+'. Vraag bij het boeken naar de voorwaarden.':'';
-        const locationPairs=[['Plaats',acc.town],['Regio',acc.region||acc.whereLabel],['Land',acc.country==='netherlands'?'Nederland':this.labels.where[acc.whereKey]],...(!acc.town?[['Ligging',acc.location]]:[])];
-        document.getElementById('location-info').innerHTML=locationPairs.filter(([,v])=>typeof v==='string'&&v).map(([k,v])=>'<div><dt>'+k+'</dt><dd>'+escape(v)+'</dd></div>').join('');
-        document.getElementById('detail-info-note').textContent=acc.goodToKnow||'';
-        document.getElementById('detail-editorial-note').textContent=verified?'De redactie heeft deze accommodatie bezocht. Voor actuele openingstijden en voorwaarden kijk je bij de aanbieder.':'De redactie heeft deze accommodatie geselecteerd op beschikbare informatie en heeft haar niet zelf bezocht.';
+        window.USDetailPractical?.render(acc, propertyUrl);
 
         // Vergelijkbare accommodaties: match op zelfde where of gedeelde what,
         // huidige uitsluiten, altijd minstens 3 resultaten tonen (pad aan met
@@ -1080,11 +1077,10 @@ const app = {
         // verschuiven doordat een andere pane in beeld kwam).
         requestAnimationFrame(() => {
             const siteHeader = document.querySelector('.site-header');
-            const categoryStrip = document.querySelector('#page-detail .hero-searchbar, #hero-searchbar');
-            const headerH = (siteHeader?.offsetHeight || 64) + (categoryStrip?.offsetHeight || 0);
+            const headerH = siteHeader?.offsetHeight || 64;
             const tabsTop = tabs.getBoundingClientRect().top + window.pageYOffset;
             const targetY = Math.max(0, tabsTop - headerH - 8);
-            window.scrollTo({ top: targetY, behavior: 'smooth' });
+            window.scrollTo({ top: targetY, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth' });
         });
     },
 

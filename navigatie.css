@@ -1393,3 +1393,43 @@ button.usp-more:hover .usp-circle {
 .detail-stay-link {display:inline-flex;align-items:center;gap:4px;min-height:30px;font-size:.85rem;font-weight:690;color:#185789;text-decoration:none}
 .detail-stay-link:hover,.detail-stay-link:focus-visible {text-decoration:underline}
 @media (max-width:530px) {.detail-stay-grid {grid-template-columns:1fr}}
+
+/* Accommodatiedetail: compact, redactioneel en overzichtelijk op mobiel. */
+#page-detail .detail-fit-note {border:0;padding:0}
+#page-detail .detail-fit-note dt {display:inline-flex;align-items:center;gap:6px}
+#page-detail .detail-fit-note .detail-tip-icon {display:inline-grid;place-items:center;box-sizing:border-box;width:16px;height:16px;border:1px solid #b3c9d9;border-radius:50%;color:#335875;font-size:.67rem;font-weight:780;font-style:normal}
+#page-detail .detail-fit-note dd {padding:8px 10px;background:#edf3f7;border-radius:8px;margin-top:5px}
+#page-detail .detail-review {border:1px solid #dfe8ef;border-radius:14px;background:#f8fafc;padding:clamp(14px,3vw,22px);margin-top:19px}
+#page-detail .detail-review h3 {margin:0 0 7px}
+.detail-review>p {font-size:.93rem;line-height:1.55;color:#354b61;margin:0 0 8px;max-width:70ch}
+.detail-review-tip>strong {color:#214358;margin-right:4px}
+#page-detail .detail-micro {font-size:.79rem;line-height:1.45;color:#536578;margin:7px 0 0}
+#page-detail .detail-review .detail-micro {margin-bottom:0}
+.detail-practical {display:grid;gap:12px}
+.detail-practical__panel {border:1px solid #dfe8ef;border-radius:14px;padding:clamp(13px,3vw,22px);background:#fff;min-width:0}
+#page-detail .detail-practical__panel h3 {margin:0 0 8px;font-size:clamp(1.05rem,3vw,1.25rem)}
+#page-detail .detail-practical__panel h4 {margin:0;color:#253f56;font-size:.94rem}
+.detail-facs-lead {display:flex;gap:7px;flex-wrap:wrap;margin:10px 0 7px;padding:0;list-style:none}
+.detail-facs-lead li {font-size:.84rem;padding:5px 8px;border:1px solid #dbe6ee;border-radius:7px;color:#294a65;background:#f2f7fa}
+.detail-practical details {margin-top:9px}
+.detail-practical summary {padding:3px 0;cursor:pointer;color:#175882;font-weight:680;font-size:.9rem}
+.detail-facs-all {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px 18px;font-size:.9rem;line-height:1.4;margin:8px 0;padding-left:17px;color:#344d63}
+.detail-links {display:flex;gap:5px 15px;flex-wrap:wrap;margin-top:7px}
+.detail-practical .detail-stay-link {min-height:32px}
+.detail-weather {display:grid;gap:8px}
+.detail-weather .detail-weather-action {justify-self:start;margin:1px 0}
+.detail-weather-current {font-size:.94rem;color:#354b61}
+.detail-weather-current strong {font-size:1.4rem;color:#1b3c52;margin-right:5px}
+.detail-weather-days {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;list-style:none;margin:0;padding:0}
+.detail-weather-days li {border-radius:8px;background:#f0f5f8;padding:8px;font-size:.8rem;color:#304e64;line-height:1.38}
+.detail-weather-days strong {display:block}
+.detail-spot-grid {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.detail-spot {border:1px solid #e1e9ee;border-radius:9px;padding:9px;min-width:0;background:#f8fafc}
+.detail-spot .detail-spot-type {display:block;color:#366383;font-weight:670;font-size:.76rem;margin-bottom:3px}
+.detail-spot p {margin:4px 0 1px;color:#41576b;font-size:.84rem;line-height:1.43}
+#page-detail .detail-practical__panel a:focus-visible,#page-detail .detail-practical__panel summary:focus-visible {outline:2px solid #125788;outline-offset:3px}
+@media (max-width:600px) {
+    .detail-spot-grid {grid-template-columns:1fr}
+    .detail-facs-all {gap:5px 11px;font-size:.84rem}
+}
+.detail-gallery-link {display:table;margin-left:0;color:#446273;font-weight:600}

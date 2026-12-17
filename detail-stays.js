@@ -14,10 +14,7 @@ window.USDetailStays = {
       "name": "Avonturenlodge DeLuxe",
       "meta": "6 personen · ca. 50 m²",
       "note": "Met veranda, airco en verhoogde bedstee.",
-      "url": "https://www.zandstuve.nl/accommodaties/nederland-overijssel-avonturenlodge-deluxe-6-personen",
-      "photo": "verblijf-zandstuve-avonturenlodge.webp",
-      "alt": "De veranda van de Avonturenlodge DeLuxe",
-      "source": "https://www.kidsvakantiegids.nl/de-zandstuve/weekendje-weg-avonturenlogde"
+      "url": "https://www.zandstuve.nl/accommodaties/nederland-overijssel-avonturenlodge-deluxe-6-personen"
     },
     {
       "name": "Comfort kampeerplaats",
@@ -67,7 +64,8 @@ window.USDetailStays = {
       "name": "Avontuur cottage",
       "meta": "4 personen · 2 slaapkamers · 59 m²",
       "note": "Cottage met thema-interieur.",
-      "url": "https://www.centerparcs.nl/nl-nl/nederland/fp_KV_vakantiepark-de-kempervennen/avontuur-cottage/KV2143"
+      "url": "https://www.centerparcs.nl/nl-nl/nederland/fp_KV_vakantiepark-de-kempervennen/avontuur-cottage/KV2143",
+      "editorialGallery": "https://www.kidsvakantiegids.nl/centerparcs/vernieuwingen"
     },
     {
       "name": "Premium Honden cottage",
@@ -215,7 +213,8 @@ window.USDetailStays = {
       "name": "Newbornboerderij",
       "meta": "4 personen · 4CEN",
       "note": "Met voorzieningen voor een verblijf met een baby.",
-      "url": "https://www.hofvansaksen.nl/resort/accommodaties/4cen"
+      "url": "https://www.hofvansaksen.nl/resort/accommodaties/4cen",
+      "editorialGallery": "https://www.kidsvakantiegids.nl/nederland/drenthe/hof-van-saksen-newborn"
     },
     {
       "name": "Wellnessboerderij",
@@ -242,6 +241,190 @@ window.USDetailStays = {
       "meta": "Vrijstaande tentlodge",
       "note": "Ingerichte safaritent op het park.",
       "url": "https://www.rcn.nl/nl/vakantieparken/nederland/brabant/rcn-de-flaasbloem/verhuur/safaritent-moose"
+    }
+  ],
+  "park-beach-resort-nieuwvliet-bad": [
+    {
+      "name": "Hondenlodge",
+      "meta": "6 personen · 70 m²",
+      "note": "Drie slaapkamers en twee badkamers. Gelijkvloers, met een omheinde tuin en hondenspullen.",
+      "url": "https://www.landal.nl/parken/beach-resort-nieuwvliet-bad/accommodaties/hondenlodge-6"
+    },
+    {
+      "name": "Wellnesslodge",
+      "meta": "4 personen · 70 m²",
+      "note": "Twee slaapkamers. Met sauna en dubbele regendouche.",
+      "url": "https://www.landal.nl/parken/beach-resort-nieuwvliet-bad/accommodaties/lodge-4b-wellness"
+    },
+    {
+      "name": "Lodge 9",
+      "meta": "4 personen · 38 m²",
+      "note": "Twee slaapkamers en een overdekt terras tussen de duinen.",
+      "url": "https://www.landal.nl/parken/beach-resort-nieuwvliet-bad/accommodaties/beach-lodge-4"
+    },
+    {
+      "name": "Villa 2 Luxe",
+      "meta": "8 personen · 97 m²",
+      "note": "Vier slaapkamers, drie badkamers en een infraroodsauna.",
+      "url": "https://www.landal.nl/parken/beach-resort-nieuwvliet-bad/accommodaties/v8-luxe"
+    },
+    {
+      "name": "Koos Lodge",
+      "meta": "4 volwassenen en 2 kinderen · 71 m²",
+      "note": "Drie slaapkamers en twee badkamers. Met stapelbed en bolderwagen.",
+      "url": "https://www.roompot.nl/parken/beach-resort-nieuwvliet-bad/accommodaties/kooslodge-4-2"
+    }
+  ],
+  "park-duinrell": [
+    {
+      "name": "Premium Plus Duingalow",
+      "meta": "6 personen",
+      "note": "Met airco en sunshower.",
+      "url": "https://www.duinrell.nl/vakantiepark/duingalows/premium-plus-6-personen"
+    },
+    {
+      "name": "Comfort Duingalow bij het attractiepark",
+      "meta": "6 personen",
+      "note": "Op loopafstand van attracties en Food Plaza.",
+      "url": "https://www.duinrell.nl/vakantiepark/duingalows/comfort-6-personen-bij-attractiepark"
+    },
+    {
+      "name": "Luxe Lodgetent",
+      "meta": "6 personen",
+      "note": "Ingerichte glampingtent met keuken, gasfornuis en koelkast.",
+      "url": "https://www.duinrell.nl/vakantiepark/glamping/luxe-lodgetent-6-personen"
+    }
+  ],
+  "park-terspegelt": [
+    {
+      "name": "WaterLodge",
+      "meta": "8 personen",
+      "note": "Op een vast plateau boven het water.",
+      "url": "https://www.terspegelt.nl/accommodaties/waterlodge-8-personen"
+    },
+    {
+      "name": "OutbackLodge",
+      "meta": "6 personen",
+      "note": "Twee slaapkamers plus een bedstee. Safaritent met speelruimte onder de bedstee en een overdekt terras.",
+      "url": "https://www.terspegelt.nl/accommodaties/outbacklodge-6-persoons"
+    },
+    {
+      "name": "LoungeLodge",
+      "meta": "5 personen",
+      "note": "Lodge in een bosrijke omgeving.",
+      "url": "https://www.terspegelt.nl/accommodaties/loungelodge-5-persoons"
+    },
+    {
+      "name": "Chalet",
+      "meta": "6 personen",
+      "note": "Met een grote overdekte veranda.",
+      "url": "https://www.terspegelt.nl/accommodaties/chalet-6-persoons"
+    },
+    {
+      "name": "PanoramaChalet",
+      "meta": "6 personen",
+      "note": "Met hangnet en aanlegsteiger.",
+      "url": "https://www.terspegelt.nl/accommodaties/panoramachalet-6-personen"
+    }
+  ],
+  "park-safari-resort-beekse-bergen": [
+    {
+      "name": "Savanne Lodge",
+      "meta": "6 personen",
+      "note": "Direct uitzicht op een savanne of leeuwenvlakte.",
+      "url": "https://www.beeksebergen.nl/overnachten/accommodaties/savanne-lodge"
+    },
+    {
+      "name": "Lodge",
+      "meta": "6 personen",
+      "note": "Met eigen terras, omgeven door bos en water en dicht bij de savanne.",
+      "url": "https://www.beeksebergen.nl/overnachten/accommodaties/lodge"
+    },
+    {
+      "name": "Boomhut",
+      "meta": "6 personen",
+      "note": "Met uitzicht op Bahari Beach en de savanne.",
+      "url": "https://www.beeksebergen.nl/overnachten/accommodaties/boomhut"
+    },
+    {
+      "name": "Safaritent",
+      "meta": "6 personen · 49 m²",
+      "note": "Twee slaapkamers, een bedstee en een eigen badkamer.",
+      "url": "https://www.beeksebergen.nl/overnachten/accommodaties/safaritent"
+    },
+    {
+      "name": "Savanne Lodge Plus",
+      "meta": "8 personen",
+      "note": "Direct aan de savanne, het water of de leeuwenvlakte.",
+      "url": "https://www.beeksebergen.nl/overnachten/accommodaties/savanne-lodge-plus"
+    }
+  ],
+  "park-efteling-wonder-hotel": [
+    {
+      "name": "Premium Kamer",
+      "meta": "4 personen · 29 m²",
+      "note": "Met een tweepersoonsbed, twee eenpersoonsbedden en een inloopdouche.",
+      "url": "https://www.efteling.com/nl/wonder-hotel/hotelkamers/premium-kamer-4-persoons"
+    },
+    {
+      "name": "Carrousel Suite",
+      "meta": "4 personen · 53 m²",
+      "note": "Met hobbelpaard, lachspiegels en twee tweepersoonsbedden.",
+      "url": "https://www.efteling.com/nl/wonder-hotel/hotelkamers/carrousel-suite"
+    },
+    {
+      "name": "Sprookjesboom Suite",
+      "meta": "5 personen · 53 m²",
+      "note": "Een tweepersoonsbed, stapelbed en extra uitschuifbed. Met ligbad.",
+      "url": "https://www.efteling.com/nl/wonder-hotel/hotelkamers/sprookjesboom-suite"
+    },
+    {
+      "name": "Assepoester Suite",
+      "meta": "4 personen · 53 m²",
+      "note": "Themasuite in een hoteltoren met twee tweepersoonsbedden.",
+      "url": "https://www.efteling.com/nl/wonder-hotel/hotelkamers/assepoester-suite"
+    }
+  ],
+  "park-vakantiepark-de-krim": [
+    {
+      "name": "Hotelchalet",
+      "meta": "1–2 personen",
+      "note": "Vrijstaand chalet waar het ontbijt wordt bezorgd.",
+      "url": "https://www.krim.nl/vakantiepark-de-krim/hotelchalets"
+    },
+    {
+      "name": "Chalet Vuurtoren de Luxe",
+      "meta": "Tot 4 personen · 68 m²",
+      "note": "Twee slaapkamers, twee badkamers en een aparte sauna.",
+      "url": "https://www.krim.nl/nieuws/nieuwe-chalets-type-vuurtoren-de-luxe"
+    },
+    {
+      "name": "Familievilla",
+      "meta": "8 of 10 personen",
+      "note": "Met sauna. Twee villa’s kunnen volgens het park worden gekoppeld.",
+      "url": "https://www.krim.nl/vakantiepark-de-krim/familievillas"
+    },
+    {
+      "name": "ComfortPlus-kampeerplaats",
+      "meta": "Tent, caravan of vouwwagen",
+      "note": "Eigen douche, wastafel, toilet en 10 A stroom.",
+      "url": "https://www.krim.nl/vakantiepark-de-krim/kampeerplaatsen-prive-sanitair"
+    }
+  ],
+  "park-de-leistert": [
+    {
+      "name": "Boerderij Luxe",
+      "meta": "5 personen",
+      "note": "Een vakantiewoning op Buitenhof de Leistert.",
+      "url": "https://www.leistert.nl/accommodaties/5-persoons-boerderij-luxe",
+      "editorialGallery": "https://www.kidsvakantiegids.nl/recreatiepark-de-leistert/accommodaties"
+    },
+    {
+      "name": "Safaritent",
+      "meta": "4 personen",
+      "note": "Op de camping, bij een gedeeld toiletgebouw.",
+      "url": "https://www.leistert.nl/accommodaties/4-persoons-safari-tent",
+      "editorialGallery": "https://www.kidsvakantiegids.nl/recreatiepark-de-leistert/accommodaties"
     }
   ]
 };

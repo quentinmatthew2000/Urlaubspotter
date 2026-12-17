@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Urlaubspotter - Vind jouw perfecte vakantie</title>
     <link rel="stylesheet" href="site.css?v=20261217-verblijf1">
-    <link rel="stylesheet" href="navigatie.css?v=20261217-verblijf1">
+    <link rel="stylesheet" href="navigatie.css?v=20261217-infokaart1">
 </head>
 <body>
 <!-- Unified site header — gerenderd via renderHeader() uit site.js -->
@@ -186,7 +186,13 @@
                 <div id="tab-details" class="tab-content active" role="tabpanel" aria-labelledby="detail-tab-details" tabindex="0">
                     <h3>Over deze accommodatie</h3>
                     <p id="detail-description" class="description"></p>
-                    <div class="detail-feature-groups" id="detail-tags"></div>
+                    <section class="detail-review" aria-labelledby="detail-review-heading">
+                        <span class="detail-panel-kicker">Van de redactie</span>
+                        <h3 id="detail-review-heading">Oordeel van de redactie</h3>
+                        <p id="detail-review-text"></p>
+                        <p class="detail-review-tip" id="detail-review-tip"></p>
+                        <p id="detail-review-basis" class="detail-micro"></p>
+                    </section>
                     <h3 class="editorial-stories-heading">Reisverslagen van de redactie</h3>
                     <div id="editorial-stories" class="editorial-stories"></div>
                 </div>
@@ -198,10 +204,7 @@
                 </div>
 
                 <div id="tab-info" class="tab-content" role="tabpanel" aria-labelledby="detail-tab-info" tabindex="0" hidden>
-                    <h3>Locatie &amp; praktische info</h3>
-                    <dl id="location-info" class="detail-info-grid"></dl>
-                    <p id="detail-info-note" class="detail-tab-note"></p>
-                    <p id="detail-editorial-note" class="detail-tab-note"></p>
+                    <div id="detail-practical"></div>
                 </div>
 
                 <div id="tab-prices" class="tab-content" role="tabpanel" aria-labelledby="detail-tab-prices" tabindex="0" hidden>
@@ -233,7 +236,9 @@
 
 <script src="site-data.js?v=20261217-verblijf1"></script>
 <script src="site.js?v=20261217-ontdek12"></script>
-<script src="detail-stays.js?v=20261217-verblijf1"></script>
-<script src="navigatie.js?v=20261217-verblijf1"></script>
+<script src="detail-stays.js?v=20261217-infokaart1"></script>
+<script src="detail-info-data.js?v=20261217-infokaart1"></script>
+<script src="detail-practical.js?v=20261217-infokaart1"></script>
+<script src="navigatie.js?v=20261217-infokaart1"></script>
 </body>
 </html>
