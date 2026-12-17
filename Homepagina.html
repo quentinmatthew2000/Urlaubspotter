@@ -8,6 +8,7 @@
     <link rel="stylesheet" href="search-navigation.css?v=20261217-rust8">
     <link rel="stylesheet" href="inspiration-tabs.css?v=20261217-rust8">
     <link rel="stylesheet" href="discover.css?v=20261217-ontdek10">
+    <link rel="stylesheet" href="home-contact.css?v=20261217-contact1">
 </head>
 <body class="hp-home">
 
@@ -47,6 +48,28 @@
 <section class="section home-editor-note" aria-labelledby="editor-note-title">
  <div><span class="discover-kicker">Zo helpen we je kiezen</span><h2 id="editor-note-title">Waarom past een plek bij jou?</h2><p>We laten niet alleen zien <em>wat</em> je kunt boeken. We vertellen ook wat een plek geschikt maakt en wat je vooraf nog moet checken.</p></div>
  <div class="home-editor-labels"><div><strong>Verified</strong><span>Bezocht door de redactie. Je leest wat ons daarbij is opgevallen.</span></div><div><strong>Curated</strong><span>Door de redactie geselecteerd op beschikbare informatie, maar niet door ons bezocht.</span></div><a class="link" href="over-ons.html">Meer over onze redactie →</a></div>
+</section>
+
+<section class="section home-contact" id="contact" aria-labelledby="home-contact-title">
+  <div class="home-contact__card">
+    <div class="home-contact__intro">
+      <span class="discover-kicker">Contact</span>
+      <h2 id="home-contact-title">Vraag of tip voor de redactie?</h2>
+      <p>Een fijne plek ontdekt of klopt er iets niet op de site? We horen het graag.</p>
+    </div>
+    <div class="home-contact__preview" aria-describedby="home-contact-hint">
+      <fieldset class="home-contact__fields" disabled>
+        <legend class="home-contact__sr-only">Contactformulier (nog niet beschikbaar)</legend>
+        <label class="home-contact__field"><span>Naam <small>(optioneel)</small></span><input name="name" autocomplete="name" maxlength="100"></label>
+        <label class="home-contact__field"><span>E-mailadres</span><input name="email" type="email" autocomplete="email" maxlength="254" required></label>
+        <label class="home-contact__field home-contact__wide"><span>Bericht</span><textarea name="message" rows="2" maxlength="3000" required></textarea></label>
+      </fieldset>
+      <div class="home-contact__actions">
+        <button class="btn btn-primary" type="button" disabled>Verstuur bericht</button>
+        <p id="home-contact-hint" class="home-contact__hint">Het contactformulier gaat binnenkort open. Je kunt nu nog geen bericht sturen.</p>
+      </div>
+    </div>
+  </div>
 </section>
 
 <footer class="site-footer">
