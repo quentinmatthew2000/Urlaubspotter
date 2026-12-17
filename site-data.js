@@ -321,14 +321,14 @@ const DATA = {
     // "Wellness Hotels" zodat URLs altijd hun volle filter-intentie
     // tonen.
     subLabel(what, sub) {
-        return (SITE_DATA.subLabels?.[what]?.[sub]) || '';
+        return (SITE_DATA.labels.subLabels?.[what]?.[sub]) || '';
     },
     // Regio-helpers — gebruikt door Niveau3-WaarWat met ?region= zodat
     // continenten en bergachtige aggregaten ook context-bewust
     // renderen ("Hotels in Europa", "Hotels nabij de bergen") i.p.v.
     // te vallen op het generieke Niveau 2 — Waar overzicht of een
     // verkeerd land.
-    region(key)            { return key ? (SITE_DATA.regions?.[key]) : null; },
+    region(key)            { return key && Object.hasOwn(SITE_DATA.labels.regions,key) ? SITE_DATA.labels.regions[key] : null; },
     regionLabel(key)       { return this.region(key)?.label || ''; },
     // displayName = chip/breadcrumb-vorm (bijv. "Bergen", "Aan Zee");
     // valt terug op label wanneer geen displayName gezet is.
@@ -356,7 +356,7 @@ const DATA = {
         // Region-aggregaat (europa, bergen, etc.) — verzamel de where-
         // keys uit SITE_DATA.regions zodat een region matcht tegen
         // alle landen die eronder vallen.
-        const regionDef = region ? SITE_DATA.regions?.[region] : null;
+        const regionDef = this.region(region);
         const regionWheres = regionDef ? regionDef.wheres : null;
         return SITE_DATA.accommodations.filter(a => {
             if (who && !a.who.includes(who)) return false;
@@ -368,10 +368,9 @@ const DATA = {
                     return false;
                 }
             }
-            if (regionWheres) {
-                // Lege region (azie/afrika/scandinavie) → geen treffers,
-                // wat correct is gegeven de huidige dataset.
-                if (!regionWheres.includes(a.where)) return false;
+            if (region) {
+                if (region==='aan-zee') { if (!a.rawFacilities.includes('aan-zee')) return false; }
+                else if (!(regionWheres||[]).includes(a.where) && !(region==='europa' && NL_KEYS.includes(a.where))) return false;
             }
             if (subIsWat && !a.what.includes(subKey)) return false;
             // Deal-filter (homepage CTA "Bekijk alle aanbiedingen" /
@@ -385,7 +384,7 @@ const DATA = {
     // Aparte sub-aware filter die de soft tag-match ook toepast voor
     // descriptor-subs. Geeft eerst een strict gefilterde lijst; als die
     // leeg is en sub een descriptor is, valt het terug op WAT-resultaat.
-    filterWithSub({ who, what, where, sub, region } = {}) {
+    filterWithSub({ who, what, where, sub, region, exactSub = false } = {}) {
         const strict = this.filter({ who, what, where, sub, region });
         if (!sub) return strict;
         const subKey = String(sub).toLowerCase();
@@ -394,6 +393,9 @@ const DATA = {
         if (subKey==='zwemparadijs' || subKey==='waterpark') {
             return strict.filter(a=>a.rawFacilities.includes('waterglijbanen')&&a.rawFacilities.includes('binnenzwembad'));
         }
+        if (subKey==='honden') return strict.filter(a=>a.petAccommodationTypes.length);
+        if (subKey==='zee') return strict.filter(a=>a.rawFacilities.includes('aan-zee'));
+        if (subKey==='kids') return strict.filter(a=>a.audience.kidFriendly);
         // Descriptor-sub: probeer een tag/name match
         const descriptorLabel = (this.subLabel(what, sub) || '').toLowerCase();
         const tagMatched = strict.filter(a => {
@@ -401,7 +403,7 @@ const DATA = {
                 .toLowerCase();
             return haystack.includes(subKey) || (descriptorLabel && haystack.includes(descriptorLabel));
         });
-        return tagMatched.length ? tagMatched : strict;
+        return exactSub || tagMatched.length ? tagMatched : strict;
     },
     editorial(dim, key) { return SITE_DATA.editorial[dim]?.[key] || ''; }
 };

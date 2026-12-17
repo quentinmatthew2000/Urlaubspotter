@@ -1067,14 +1067,54 @@
         } else {
             orderedTabIds = TABS.map(t => t.id);
         }
-        const hasAnyContext = isDual || isSingleWat || isSingleWie || isSingleWaar;
+        const hasAnyContext = hasContextWat || hasContextWie || hasContextWaar;
+        const contextual = opts.contextualLayout === true && hasAnyContext;
+        const base = {who:contextWho,what:contextWhat,where:contextWhere,region:contextRegion,sub:contextSub};
+        const exactMatches = q => DATA.filterWithSub({...q,exactSub:true});
+        function validChoices(id, input) {
+            const seen=new Set(), ready=[];
+            for(const it of input){
+                if(!it?.href)continue;
+                const target=new URL(it.href,location.href);
+                if(!/^Niveau[234]-/.test(target.pathname.split('/').pop()))continue;
+                const q={...base};
+                for(const k of ['who','what','where','region','sub']) if(target.searchParams.get(k))q[k]=target.searchParams.get(k);
+                if(target.searchParams.has('where'))q.region=null;
+                if(target.searchParams.has('region'))q.where=null;
+                if(target.searchParams.has('what') && q.what!==base.what && !target.searchParams.has('sub'))q.sub=null;
+                if(id==='vakantietype' && target.searchParams.has('what')&&!target.searchParams.has('sub'))q.sub=null;
+                if(!exactMatches(q).length) continue;
+                const fields=Object.entries(q).filter(([,v])=>v);
+                const dest=q.where||q.region;
+                let path=q.who&&q.what&&dest?'Niveau4-WieWatWaar.html':q.who&&q.what?'Niveau3-WieWat.html':q.who&&dest?'Niveau3-WieWaar.html':q.what&&dest?'Niveau3-WaarWat.html':q.who?'Niveau2-Wie.html':q.what?'Niveau2-Wat.html':'Niveau2-Waar.html';
+                const href=path+'?'+new URLSearchParams(fields).toString();
+                if(seen.has(href))continue;
+                seen.add(href);
+                ready.push({...it,href});
+            }
+            return ready;
+        }
+        function contextOptions(id) {
+            if(id==='populair'){
+                if (hasContextWat&&hasContextWie&&hasContextWaar) return exactMatches(base).filter(a=>a.photo).slice(0,8).map(a=>({icon:'⌂',title:a.name,href:USCatalog.detail(a),escaped:true}));
+                const ids=isSingleWie?['vakantietype','bestemmingen']:isSingleWaar?['vakantietype','reisgezelschap']:['bestemmingen','reisgezelschap','vakantietype'];
+                return validChoices(id,ids.flatMap(fallbackOptions)).slice(0,8);
+            }
+            return validChoices(id,fallbackOptions(id));
+        }
+        function fallbackOptions(id) {
+            if(id==='reisgezelschap')return DATA.who().filter(([k])=>k!==base.who).map(([k,t])=>({icon:DATA.icon(k),title:t,href:NIVWIE(k)}));
+            if(id==='vakantietype')return [...(WHAT_REFINEMENTS[base.what]||[]),...DATA.what().filter(([k])=>k!==base.what).map(([k,t])=>({icon:DATA.icon(k),title:t,href:NIVWAT(k)}))];
+            if(id==='bestemmingen')return [...DATA.countries(),...DATA.whereNL()].filter(([k])=>k!==base.where).map(([k,t])=>({icon:DATA.icon(k),title:t,href:NIVWAAR(k)}));
+            return [];
+        }
         const TAB_LABEL_OVERRIDES = hasAnyContext
             ? { populair: "Populaire zoekcombinaties" }
             : {};
         function tabsInOrder() {
             return orderedTabIds.map(id => {
                 const base = TABS.find(t => t.id === id) || { id, label: id };
-                const label = TAB_LABEL_OVERRIDES[id] || base.label;
+                const label = contextual && id==="populair" ? "Populair" : (TAB_LABEL_OVERRIDES[id] || base.label);
                 return Object.assign({}, base, { label });
             });
         }
@@ -1082,7 +1122,15 @@
         let activeTab = orderedTabIds[0];
         let expanded = false;
         const compactHome = opts.compactHome === true && !hasAnyContext;
-        const showMore = () => compactHome && activeTab === "populair" && HOME_PICKS.length > 4;
+        const compact = compactHome || contextual;
+        function visibleChoices(){
+            const legacy=itemsForCurrentTab();
+            if(!contextual)return legacy;
+            if(hasContextWat&&hasContextWie&&hasContextWaar)return contextOptions(activeTab);
+            const fits=validChoices(activeTab,legacy);
+            return fits.length?fits:contextOptions(activeTab);
+        }
+        const showMore = () => compact && visibleChoices().length>4;
 
         function tabsHTML() {
             return tabsInOrder().map(t => `
@@ -1176,19 +1224,20 @@
         }
 
         function gridHTML() {
-            const items = itemsForCurrentTab();
-            // Sublabels worden niet gerenderd — pills tonen alleen titel + icoon.
+            const items = visibleChoices();
+            const fold=compact&&items.length>4;
+            if(!items.length)return '<p class="it-empty">Bij deze filters zijn nog geen extra combinaties beschikbaar.</p>';
             return items.map((it,i) => `
-                <a class="it-item${showMore() && i>=4 ? " it-extra-item" : ""}" href="${it.href}">
+                <a class="it-item${fold && i>=4 ? " it-extra-item" : ""}" href="${it.href}">
                     <span class="it-item-icon" aria-hidden="true">${it.icon || ""}</span>
-                    <span class="it-item-title">${escapeHTML(it.title)}</span>
+                    <span class="it-item-title">${it.escaped?it.title:escapeHTML(it.title)}</span>
                 </a>
             `).join("");
         }
 
         function render() {
             container.innerHTML = `
-                <section class="it-section${compactHome?" it-home-compact":""}" aria-label="Inspiratie voor jou">
+                <section class="it-section${compact?" it-home-compact":""}" aria-label="Inspiratie voor jou">
                     <h2 class="it-title">Inspiratie voor jou</h2>
                     <div class="it-tabs">
                         <div class="it-tabs-track" role="tablist" data-it-track>
@@ -1198,7 +1247,7 @@
                     <div class="it-grid${showMore()&&!expanded?" it-is-collapsed":""}" id="${containerId}-panel" data-it-grid role="tabpanel" aria-label="${escapeHTML(tabsInOrder().find(t=>t.id===activeTab).label)}">
                         ${gridHTML()}
                     </div>
-                    ${compactHome?`<button type="button" class="it-more" data-it-more aria-expanded="false" aria-controls="${containerId}-panel"${showMore()?"":" hidden"}>Meer inspiratie</button>`:""}
+                    ${compact?`<button type="button" class="it-more" data-it-more aria-expanded="false" aria-controls="${containerId}-panel"${showMore()?"":" hidden"}>Meer inspiratie</button>`:""}
                 </section>
             `;
             updateOverflowHint();
@@ -1213,7 +1262,7 @@
         }
 
         function syncPresentation() {
-            if (!compactHome) return;
+            if (!compact) return;
             const grid=container.querySelector("[data-it-grid]");
             const button=container.querySelector("[data-it-more]");
             if (grid) grid.classList.toggle("it-is-collapsed",showMore()&&!expanded);
@@ -1226,7 +1275,7 @@
 
         function bindEvents() {
             container.addEventListener("click", (e) => {
-                if (compactHome && e.target.closest("[data-it-more]")) {
+                if (compact && e.target.closest("[data-it-more]")) {
                     expanded=!expanded;
                     syncPresentation();
                     return;
@@ -1236,6 +1285,7 @@
                 const next = tab.dataset.itTab;
                 if (next === activeTab) return;
                 activeTab = next;
+                expanded=false;
                 // Re-render alleen tab-states + grid; geen page reload.
                 container.querySelectorAll(".it-tab").forEach(b => {
                     const isActive = b.dataset.itTab === activeTab;

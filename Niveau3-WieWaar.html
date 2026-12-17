@@ -7,13 +7,13 @@
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="0">
     <title>Wie + Waar · Urlaubspotter</title>
-    <link rel="stylesheet" href="site.css?v=20261217-keuzes5">
-    <link rel="stylesheet" href="inspiration-tabs.css?v=20261217-inspiratie6">
+    <link rel="stylesheet" href="site.css?v=20261217-niveaus7">
+    <link rel="stylesheet" href="inspiration-tabs.css?v=20261217-niveaus7">
     <!-- Premium category hero — overlay'd op deze Wie+Waar pagina.
          Geen WAT in de context, dus de theme komt uit de
          destination (Italië, Frankrijk, Bergen, Aan-Zee, ...) of
          valt terug op 'generic'. -->
-    <link rel="stylesheet" href="premium-hero.css?v=2">
+    <link rel="stylesheet" href="premium-hero.css?v=20261217-niveaus7">
 </head>
 <body>
 
@@ -135,21 +135,22 @@
 
 <footer class="site-footer"><div class="footer-inner"></div><div class="footer-bottom"></div></footer>
 
-<script src="site-data.js?v=20261217-inspiratie6"></script>
+<script src="site-data.js?v=20261217-niveaus7"></script>
 <script src="sub-context.js?v=1"></script>
 <script src="context-copy.js?v=1"></script>
-<script src="site.js?v=20261217-keuzes5"></script>
-<script src="inspiration-tabs.js?v=20261217-inspiratie6"></script>
-<script src="premium-page.js?v=3"></script>
+<script src="site.js?v=20261217-niveaus7"></script>
+<script src="inspiration-tabs.js?v=20261217-niveaus7"></script>
+<script src="premium-page.js?v=20261217-niveaus7"></script>
 <script>
     const params = new URLSearchParams(location.search);
     const who = params.get('who') || '';
     const where = params.get('where') || '';
+    const region = DATA.region(params.get('region')) ? params.get('region') : '';
 
     renderHeader('');
 
     const whoLabel = who ? DATA.label('who', who) : null;
-    const whereLabel = where ? DATA.label('where', where) : null;
+    const whereLabel = region ? DATA.regionDisplayName(region) : (where ? DATA.label('where', where) : null);
     document.getElementById('bc').innerHTML = [
         `<a href="Homepagina.html">Home</a>`, `<span class="sep">›</span>`,
         `<a href="Niveau2-Wie.html">Wie</a>`, `<span class="sep">›</span>`,
@@ -170,14 +171,14 @@
     document.getElementById('active-filters').innerHTML = chips.join('');
 
     renderCategoryTiles('what-tiles', DATA.what(), {
-        linkBuilder: (v) => `Niveau4-WieWatWaar.html?who=${who}&what=${v}&where=${where}`,
+        linkBuilder: (v) => `Niveau4-WieWatWaar.html?who=${who}&what=${v}&${region ? `region=${region}` : `where=${where}`}`,
         gradient: SITE_DATA.gradients.what
     });
 
-    const filtered = DATA.filter({ who, where });
-    renderListingPreview('listing', filtered, { limit: 9 });
-    document.getElementById('listing-title').textContent = `${filtered.length} geschikte accommodaties`;
-    document.getElementById('all-link').href = `Navigatie.html?${new URLSearchParams({who, where}).toString()}`;
+    const filtered = DATA.filterWithSub({ who, where, region });
+    renderListingPreview('listing', filtered, { limit: 9, photosOnly: true });
+    document.getElementById('listing-title').textContent = `${filtered.filter(a=>a.photo).length} met foto · ${filtered.length} passend`;
+    document.getElementById('all-link').href = `Navigatie.html?${new URLSearchParams({who, where, ...(region?{region}:{})}).toString()}`;
 
     renderBlogPreview('blog-preview', `${whoLabel || ''} ${whereLabel || ''}`.trim() || 'Vakantie');
     renderKeuzehulpCTA('keuzehulp-block');
@@ -190,10 +191,11 @@
     // wel komt er een editorial hero met destination-theme (Italië /
     // Frankrijk / Bergen / Aan-Zee / generic) + Tips/Stories gescoord
     // tegen {who, where}.
-    if (typeof window.applyPremiumPage === 'function' && (who || where)) {
+    if (typeof window.applyPremiumPage === 'function' && (who || where || region)) {
         window.applyPremiumPage({
             who:   who   || null,
             where: where || null,
+            region: region || null,
             root: [
                 { href: 'Homepagina.html',    text: 'Home' },
                 { href: 'Niveau2-Wie.html',   text: 'Wie' },

@@ -242,3 +242,5 @@
     .it-home-compact .it-grid.it-is-collapsed .it-extra-item {display:none}
     .it-home-compact .it-more:not([hidden]) {display:block}
 }
+
+.it-empty {grid-column:1/-1;color:var(--text-muted,#54677c);font-size:.9rem;margin:0;padding:12px 0}

@@ -7,7 +7,10 @@
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="0">
     <title>Wie + Wat + Waar · Urlaubspotter</title>
-    <link rel="stylesheet" href="site.css?v=20261217-keuzes5">
+    <link rel="stylesheet" href="site.css?v=20261217-niveaus7">
+    <link rel="stylesheet" href="premium-hero.css?v=20261217-niveaus7">
+    <link rel="stylesheet" href="inspiration-tabs.css?v=20261217-niveaus7">
+    <link rel="stylesheet" href="search-navigation.css?v=3">
     <style>
         /* Niveau 4 — filter-bar (count + sort) en sub-styling.
            Mobile-first: stacked layout op smalle viewports zodat
@@ -150,10 +153,10 @@
         <div class="visual">🎯</div>
         <div>
             <h3>Dichtbij de perfecte match</h3>
-            <p id="ed-text">Wil je nog meer verfijnen op prijs, voorzieningen of beoordeling? Gebruik het volledige filtersysteem.</p>
+            <p id="ed-text">Wil je verder zoeken op streek, verblijfstype of voorzieningen? Open dan het volledige overzicht met filters.</p>
             <div style="margin-top:16px; display:flex; gap:10px; flex-wrap:wrap;">
                 <a class="btn-accent" id="to-nav">Open filtersysteem →</a>
-                <a class="chip" href="Keuzehulp.html">Of: start de Keuzehulp</a>
+                
             </div>
         </div>
     </div>
@@ -164,10 +167,13 @@
 
 <footer class="site-footer"><div class="footer-inner"></div><div class="footer-bottom"></div></footer>
 
-<script src="site-data.js?v=20261217-inspiratie6"></script>
+<script src="site-data.js?v=20261217-niveaus7"></script>
 <script src="sub-context.js?v=1"></script>
 <script src="context-copy.js?v=1"></script>
-<script src="site.js?v=20261217-keuzes5"></script>
+<script src="search-navigation.js?v=3"></script>
+<script src="site.js?v=20261217-niveaus7"></script>
+<script src="inspiration-tabs.js?v=20261217-niveaus7"></script>
+<script src="premium-page.js?v=20261217-niveaus7"></script>
 <script>
     const params = new URLSearchParams(location.search);
     const who = params.get('who') || '';
@@ -224,12 +230,12 @@
     if (where)      activeChips.push(`<span class="chip chip--active">${DATA.icon(where)} ${whereLabel}</span>`);
     document.getElementById('active-filters').innerHTML = activeChips.join('');
 
-    document.getElementById('to-nav').href = `Navigatie.html?${new URLSearchParams({who, what, where, ...(sub ? {sub} : {}), ...(region ? {region} : {})}).toString()}`;
+    document.getElementById('to-nav').href = `Navigatie.html?${new URLSearchParams(Object.fromEntries(Object.entries({who,what,where,sub,region}).filter(([,v])=>v))).toString()}`;
 
     // Filter + sorteer — sub blijft staan zodat een triple-context
     // pagina als "Wellness Hotels voor koppels in Italië" alleen
     // matches toont die het sub-niveau respecteren.
-    let matches = DATA.filterWithSub({ who, what, where, sub, region });
+    let matches = DATA.filterWithSub({ who, what, where, sub, region, exactSub:true });
 
     function sortListing() {
         const mode = document.getElementById('sort').value;
@@ -247,11 +253,11 @@
     // Suggesties: minstens 2 van 3 match
     if (matches.length < 4) {
         const suggestions = SITE_DATA.accommodations.filter(a => {
-            if (matches.find(m => m.id === a.id)) return false;
+            if (!a.photo || matches.find(m => m.id === a.id)) return false;
             let hits = 0;
             if (who && a.who.includes(who)) hits++;
             if (what && a.what.includes(what)) hits++;
-            if (where && a.where === where) hits++;
+            if ((where || region) && DATA.filter({where,region}).some(p=>p.id===a.id)) hits++;
             return hits >= 2;
         }).slice(0, 6);
         if (suggestions.length) {
@@ -263,6 +269,10 @@
     renderKeuzehulpCTA('keuzehulp-block');
     renderNewsSocial('news-social');
     renderFooter();
+    if (who || what || where || region) window.applyPremiumPage({
+        who, what, where, sub, region, level:4,
+        root:[{href:'index.html',text:'Home'},{href:'accommodaties.html',text:'Accommodaties'}]
+    });
 </script>
 </body>
 </html>

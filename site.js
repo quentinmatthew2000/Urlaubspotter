@@ -343,12 +343,12 @@ function buildMatchSignals(a) {
 }
 const _MATCH_CHECK_SVG = '<svg class="match-check-icon" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.5 8.5l3 3 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
-function renderListingPreview(containerId, accommodations, { limit = 6 } = {}) {
+function renderListingPreview(containerId, accommodations, { limit = 6, photosOnly = false } = {}) {
     const el = document.getElementById(containerId);
     if (!el) return;
-    const list = [...accommodations].sort((a,b) => Number(!!b.photo)-Number(!!a.photo)).slice(0, limit);
+    const list = accommodations.filter(a=>!photosOnly||a.photo).sort((a,b) => Number(!!b.photo)-Number(!!a.photo)).slice(0, limit);
     if (list.length === 0) {
-        el.innerHTML = `<div class="listing-empty">Geen accommodaties gevonden — <a href="Navigatie.html">bekijk alle</a></div>`;
+        el.innerHTML = `<div class="listing-empty">${photosOnly && accommodations.length ? "Er staan nog geen accommodaties met foto in deze selectie." : "Geen accommodaties gevonden voor deze selectie."}</div>`;
         return;
     }
     el.innerHTML = list.map(a => {
@@ -1457,20 +1457,23 @@ function renderBlogPreview(containerId, topic = '') {
 function renderKeuzehulpCTA(containerId) {
     const el = document.getElementById(containerId);
     if (!el) return;
+    const q = new URLSearchParams(location.search);
+    const start = new URLSearchParams();
+    ['who','what','where'].forEach(k=>{if(q.get(k))start.set(k,q.get(k));});
+    const result = 'accommodaties.html';
     el.innerHTML = `
-        <div class="keuzehulp-cta">
-            <div>
-                <h3>De ultieme zoektool</h3>
-                <p>Onze Keuzehulp stelt je 7 slimme vragen en vindt precies de juiste vakantie voor jou.</p>
-                <div class="benefits">
-                    <span>⚡ Snel</span>
-                    <span>🧠 Slim</span>
-                    <span>❤️ Persoonlijk</span>
-                </div>
+        <section class="level-chooser" aria-label="Keuzehulp">
+            <div class="level-chooser-copy">
+                <span class="section-label">Keuzehulp</span>
+                <h2>Welke vakantie past bij jou?</h2>
+                <p>Beantwoord zeven korte vragen over je reis. Je krijgt suggesties en leest waarom die bij je passen.</p>
             </div>
-            <a class="btn-ghost-white" href="Keuzehulp.html">Start Keuzehulp →</a>
-        </div>
-    `;
+            <div class="level-chooser-actions">
+                <a class="btn btn-primary" href="Keuzehulp.html${start.size?'?'+start.toString():''}">Vind mijn vakantie</a>
+                <a class="link" href="${result}">Bekijk alle accommodaties</a>
+            </div>
+        </section>`;
+
 }
 
 // ============ KEUZEHULP HERO BANNER (homepage) ============

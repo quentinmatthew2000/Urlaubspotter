@@ -105,7 +105,7 @@ const app = {
     init() {
         this.accommodations = SITE_DATA.accommodations.map(src=>{
             const photo=src.photo || '';
-            return {...src, __synth:true, whereKey:src.country, whereProvince:src.where, whatKeys:src.what, whoKeys:src.who,
+            return {...src, __synth:true, whereKey:({frankrijk:'france',belgie:'belgium',duitsland:'germany',spanje:'spain',italie:'italy',oostenrijk:'austria',kroatie:'croatia'}[src.country]||src.country), whereProvince:src.where, whatKeys:src.what, whoKeys:src.who,
               accommodationKeys:src.accommodationTypes.map(x=>({'hotel-kamer':'hotel-room',appartement:'apartment'})[x]||x),
               locationKeys:src.settings.includes('aan-zee')?['sea']:[],
               facilityKeys:[...src.facilities, ...(src.facilities.includes('binnenzwembad')?['water']:[])],
@@ -1103,7 +1103,7 @@ const app = {
         const context=this.routeContext;
         const activeSub=context?.sub && f.what.includes(context.what) ? context.sub : '';
         const routeIds=(activeSub||context?.region)
-            ? new Set(DATA.filterWithSub({what:activeSub?context.what:'',sub:activeSub,region:context.region}).map(a=>a.id))
+            ? new Set(DATA.filterWithSub({what:activeSub?context.what:'',sub:activeSub,region:context.region,exactSub:true}).map(a=>a.id))
             : null;
         return this.accommodations.filter(acc => {
             if (routeIds&&!routeIds.has(acc.id)) return false;

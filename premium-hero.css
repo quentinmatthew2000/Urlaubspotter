@@ -842,3 +842,23 @@ body.ph-premium-page .breadcrumb#bc { display: none; }
     body.ph-premium-page .ph-tips,
     body.ph-hotel-page   .ph-tips { padding-top: 24px; padding-bottom: 44px; }
 }
+
+/* Category header: natural title, breadcrumbs and quiet filters, not a banner. */
+body.ph-premium-page .ph-hero {
+   --ph-text:#162537;--ph-text-soft:#4c5d73;--ph-accent:#1554b0; background:#fff;border-bottom:1px solid #e4eaf2;
+   padding:20px max(16px,calc((100vw - 1200px)/2)) 22px; overflow:visible; isolation:auto;
+}
+body.ph-premium-page .ph-hero::before,body.ph-premium-page .ph-hero::after {display:none}
+.ph-hero-inner {max-width:1200px}
+.ph-hero-breadcrumb {margin:0 0 14px;gap:5px;font-size:.76rem;letter-spacing:0}
+.ph-hero-breadcrumb a {text-decoration:underline;text-decoration-color:#9daec2;text-underline-offset:3px}
+.ph-hero-breadcrumb .ph-current {font-weight:550}
+.ph-hero-title {font-family:var(--font-display, Inter, system-ui,sans-serif);font-size:clamp(1.75rem,4vw,2.85rem);line-height:1.13;letter-spacing:-.027em;margin:0 0 9px;text-wrap:pretty}
+.ph-hero-lead {font-size:clamp(.91rem,1.5vw,1.05rem);line-height:1.53;margin:0 0 15px;max-width:66ch}
+.ph-hero-chips {gap:6px}
+.ph-chip,.ph-chip--active {border:1px solid #dae4f1;background:#edf4fc;color:#25496d;box-shadow:none;padding:6px 10px;font-size:.77rem;transform:none;backdrop-filter:none}
+.ph-chip .ph-chip-icon {font-size:.86rem}
+.ph-tips-eyebrow,.ph-tip-tag,.ph-story-author {letter-spacing:0;text-transform:none;font-weight:650}
+.ph-tip-img,.ph-story-img {position:relative;overflow:hidden}
+.ph-tip-img > img,.ph-story-img > img {width:100%;height:100%;object-fit:cover;position:absolute;inset:0}
+.ph-layout-niveau4 #inspiration-tabs {margin-top:12px}

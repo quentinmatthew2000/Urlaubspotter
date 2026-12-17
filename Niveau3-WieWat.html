@@ -7,15 +7,15 @@
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="0">
     <title>Wie + Wat · Urlaubspotter</title>
-    <link rel="stylesheet" href="site.css?v=20261217-keuzes5">
-    <link rel="stylesheet" href="inspiration-tabs.css?v=20261217-inspiratie6">
+    <link rel="stylesheet" href="site.css?v=20261217-niveaus7">
+    <link rel="stylesheet" href="inspiration-tabs.css?v=20261217-niveaus7">
     <!-- Premium category hero — applyPremiumPage() overlay'd op deze
          pagina via premium-page.js. Themes adapteren zich aan {who,
          what, sub} context. Hero verbergt de vanilla breadcrumb +
          section.tight kop, mountet de inspiratie-tabs (sub-aware),
          en injecteert de Tips + Stories carousels gescoord tegen
          de actieve context. -->
-    <link rel="stylesheet" href="premium-hero.css?v=2">
+    <link rel="stylesheet" href="premium-hero.css?v=20261217-niveaus7">
 </head>
 <body>
 
@@ -155,12 +155,12 @@
     <div class="footer-bottom"></div>
 </footer>
 
-<script src="site-data.js?v=20261217-inspiratie6"></script>
+<script src="site-data.js?v=20261217-niveaus7"></script>
 <script src="sub-context.js?v=1"></script>
 <script src="context-copy.js?v=1"></script>
-<script src="site.js?v=20261217-keuzes5"></script>
-<script src="inspiration-tabs.js?v=20261217-inspiratie6"></script>
-<script src="premium-page.js?v=3"></script>
+<script src="site.js?v=20261217-niveaus7"></script>
+<script src="inspiration-tabs.js?v=20261217-niveaus7"></script>
+<script src="premium-page.js?v=20261217-niveaus7"></script>
 <script>
     const params = new URLSearchParams(location.search);
     const who = params.get('who') || '';
@@ -247,9 +247,9 @@
     // ook werkelijk Glamping-accommodaties toont (niet de hele
     // Camping-pool). Soft-match valt terug op WAT-resultaat als
     // descriptor-sub geen tag-treffers oplevert.
-    const filtered = DATA.filterWithSub({ who, what, sub });
-    renderListingPreview('listing', filtered, { limit: 9 });
-    document.getElementById('listing-title').textContent = `${filtered.length} geschikte accommodaties`;
+    const filtered = DATA.filterWithSub({ who, what, sub, exactSub: true });
+    renderListingPreview('listing', filtered, { limit: 9, photosOnly: true });
+    document.getElementById('listing-title').textContent = `${filtered.filter(a=>a.photo).length} met foto · ${filtered.length} passend`;
     document.getElementById('all-link').href = `Navigatie.html?${new URLSearchParams({who, what, ...(sub ? {sub} : {})}).toString()}`;
 
     renderBlogPreview('blog-preview', `${whoLabel || ''} ${whatLabel || ''}`.trim() || 'Vakantie');

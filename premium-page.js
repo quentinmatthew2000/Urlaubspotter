@@ -107,9 +107,9 @@
             const destPhrase = region ? `${regionPrep} ${regionLabel}` : `in ${whereLabel}`;
             title = `Op vakantie ${destPhrase}`;
         } else if (what || sub || where || region || who) {
-            const noun = subLabel || whatLabel || (region || where ? 'Vakantie' : 'Jouw vakantie');
+            const noun = subLabel || ({hotel:'Hotels',camping:'Campings','holiday-park':'Vakantieparken'}[what]) || whatLabel || (region || where ? 'Vakantie' : 'Jouw vakantie');
             const destPhrase = region ? `${regionPrep} ${regionLabel}` : (where ? `in ${whereLabel}` : '');
-            const audPhrase  = whoLabel ? `voor ${whoLabel.toLowerCase()}` : '';
+            const audPhrase = who === 'pets' ? 'met je hond' : who === 'solo' ? 'voor soloreizigers' : (whoLabel ? `voor ${whoLabel.toLowerCase()}` : '');
             const parts = [noun];
             if (audPhrase)  parts.push(audPhrase);
             if (destPhrase) parts.push(destPhrase);
@@ -140,7 +140,10 @@
         if (whoLabel) eyebrowParts.push(whoLabel);
         if (subLabel || whatLabel) eyebrowParts.push(subLabel || whatLabel);
         if (regionDisplay || whereLabel) eyebrowParts.push(regionDisplay || whereLabel);
-        const eyebrow = eyebrowParts.length ? eyebrowParts.join(' · ') : 'Premium selectie';
+        const eyebrow = '';
+        lead = who || what || where || region
+            ? (ctx.level===4 ? 'Je ziet welke accommodaties bij deze combinatie passen. Verfijn je keuze of bekijk een park.' : 'Ontdek passende accommodaties en bekijk welke combinaties je zoekopdracht verder verfijnen.')
+            : 'Vergelijk vakantieparken, campings en hotels.';
 
         return { title, lead, eyebrow };
     }
@@ -268,7 +271,8 @@
     }
 
     function tipsForContext(ctx, limit) {
-        const all = (SITE_DATA.blogs || []).slice();
+        const eligible = new Set(DATA.filterWithSub({...ctx,exactSub:true}).map(a=>a.cmsId));
+        const all = (SITE_DATA.blogs || []).filter(b=>b.parkIds.some(id=>eligible.has(id)));
         const scored = all
             .map(b => ({ entry: b, s: scoreEntry(b, ctx) }))
             .sort((a, z) => z.s - a.s)
@@ -277,6 +281,7 @@
                 const g = parseGradient(entry.image);
                 return {
                     tag: entry.category || 'Inspiratie',
+                    photo: entry.photo,
                     emoji: g.emoji,
                     gradient: g.gradient,
                     title: entry.title,
@@ -288,7 +293,8 @@
     }
 
     function storiesForContext(ctx, limit) {
-        const all = (SITE_DATA.stories || []).slice();
+        const eligible = new Set(DATA.filterWithSub({...ctx,exactSub:true}).map(a=>a.cmsId));
+        const all = (SITE_DATA.stories || []).filter(b=>b.parkIds.some(id=>eligible.has(id)));
         const scored = all
             .map(s => ({ entry: s, s: scoreEntry(s, ctx) }))
             .sort((a, z) => z.s - a.s)
@@ -296,6 +302,7 @@
             .map(({ entry }) => {
                 const g = parseGradient(entry.image);
                 return {
+                    photo: entry.photo,
                     emoji: g.emoji,
                     gradient: g.gradient,
                     author: `Door ${entry.author}`,
@@ -430,16 +437,16 @@
 
     // ---------- TIPS INJECTOR ----------
     function applyPremiumTips(config) {
-        if (document.querySelector('.ph-tips')) return;
+        if (document.querySelector('.ph-tips') || !config.cards?.length) return;
 
-        const anchor = document.getElementById('inspiration-tabs')
+        const anchor = document.querySelector('.level-themes') || document.getElementById('inspiration-tabs')
             || document.querySelector('.ph-hero');
         if (!anchor) return;
 
         const cardsHTML = (config.cards || []).map(c => `
             <a class="ph-tip-card" href="${c.href}">
                 <div class="ph-tip-img" style="background: ${c.gradient}">
-                    <span class="ph-tip-emoji" aria-hidden="true">${c.emoji}</span>
+                    ${c.photo ? `<img src="${c.photo}" alt="" loading="lazy">` : `<span class="ph-tip-emoji" aria-hidden="true">${c.emoji}</span>`}
                 </div>
                 <div class="ph-tip-body">
                     <span class="ph-tip-tag">${c.tag}</span>
@@ -477,9 +484,10 @@
 
     // ---------- STORIES INJECTOR ----------
     function applyPremiumStories(config) {
-        if (document.querySelector('.ph-stories')) return;
+        if (document.querySelector('.ph-stories') || !config.stories?.length) return;
 
         const anchor = document.querySelector('.ph-tips')
+            || document.querySelector('.level-themes')
             || document.getElementById('inspiration-tabs')
             || document.querySelector('.ph-hero');
         if (!anchor) return;
@@ -487,7 +495,7 @@
         const cardsHTML = (config.stories || []).map(s => `
             <article class="ph-story-card">
                 <div class="ph-story-img" style="background: ${s.gradient}">
-                    <span class="ph-story-emoji" aria-hidden="true">${s.emoji}</span>
+                    ${s.photo ? `<img src="${s.photo}" alt="" loading="lazy">` : `<span class="ph-story-emoji" aria-hidden="true">${s.emoji}</span>`}
                 </div>
                 <div class="ph-story-body">
                     <span class="ph-story-author">${s.author}</span>
@@ -559,7 +567,7 @@
     function repositionKeuzehulp(layout) {
         const keuzehulpBlock = document.getElementById('keuzehulp-block');
         if (!keuzehulpBlock) return;
-        if (layout === 'niveau3') {
+        if (layout === 'niveau3' || layout === 'niveau4') {
             const stories = document.querySelector('.ph-stories');
             if (stories) { stories.insertAdjacentElement('afterend', keuzehulpBlock); return; }
         }
@@ -610,6 +618,40 @@
         if (insp) listingSection.insertAdjacentElement('afterend', insp);
     }
 
+    function renderContextThemes(ctx) {
+        if(document.querySelector('.level-themes'))return;
+        const anchor=document.getElementById('inspiration-tabs')||document.querySelector('.ph-hero');
+        if(!anchor)return;
+        const matches=DATA.filterWithSub({...ctx,exactSub:true}).filter(a=>a.photo);
+        if(!matches.length)return;
+        const used=new Set();
+        const slots=[
+            {title:'Met je hond naar zee',icon:'🐾',fit:a=>a.petAccommodationTypes.length&&a.rawFacilities.includes('aan-zee'),label:'Hond welkom in geselecteerde verblijven',slug:'hond-aan-zee-kiezen'},
+            {title:'Campings met een goed regenplan',icon:'☂',fit:a=>a.rawStayTypes.includes('camping')&&a.rawFacilities.includes('binnenzwembad'),label:'Kamperen met een binnenzwembad',slug:'kamperen-met-kinderen-regenplan'},
+            {title:'Vakantieparken met waterpret',icon:'🌊',fit:a=>a.what.includes('holiday-park')&&a.rawFacilities.includes('waterglijbanen')&&a.rawFacilities.includes('binnenzwembad'),label:'Binnenzwembad met glijbanen'}
+        ];
+        if (ctx.sub==='zwemparadijs' || ctx.sub==='waterpark') slots.unshift(slots.pop());
+        const chosen=[];
+        for(const t of slots) {
+            const parks=matches.filter(a=>t.fit(a)&&!used.has(a.id)).slice(0,5);
+            if(parks.length<2)continue;
+            parks.forEach(a=>used.add(a.id));
+            chosen.push({...t,parks});
+            if(chosen.length===2)break;
+        }
+        if(!chosen.length)chosen.push({title:ctx.what==='hotel'?'Hotels om te bekijken':'Uitgelicht voor jouw selectie',icon:'✦',parks:matches.slice(0,5)});
+        const params=new URLSearchParams(Object.fromEntries(['who','what','where','region','sub'].filter(k=>ctx[k]).map(k=>[k,ctx[k]])));
+        const mount=document.createElement('div');
+        mount.className='level-themes section-bg-alt-wrap';
+        mount.innerHTML=chosen.map(t=>{
+            const guide=SITE_DATA.blogs.find(b=>b.slug===t.slug&&t.parks.some(a=>b.parkIds.includes(a.cmsId)));
+            return `<section class="section"><div class="section-head"><div class="offer-head"><span class="offer-icon" aria-hidden="true">${t.icon}</span><div><span class="eyebrow">Van de redactie</span><h2>${t.title}</h2></div></div><a class="link" href="${guide?'blog-detail.html?id='+guide.id:'Navigatie.html?'+params.toString()}">${guide?'Lees de gids →':'Bekijk alle resultaten →'}</a></div>
+                <div class="offer-grid level-theme-grid">${t.parks.map(a=>`<a class="offer-card theme-offer-card" href="${USCatalog.detail(a)}"><div class="offer-img">${USCatalog.photo(a)}</div><div class="offer-body"><p><strong>${a.name}</strong><br><span>${t.label||a.location}</span></p><span class="offer-arrow" aria-hidden="true">›</span></div></a>`).join('')}</div></section>`;
+        }).join('');
+        anchor.insertAdjacentElement('afterend',mount);
+        if(typeof makeHorizontalRail==='function') mount.querySelectorAll('.level-theme-grid').forEach(el=>makeHorizontalRail(el,{itemMinWidth:340,threshold:2}));
+    }
+
     // ---------- ORCHESTRATOR ----------
     // ctx accepteert:
     //   who, what, where, region, sub : URL-params strings
@@ -627,7 +669,7 @@
         // (zie applyNiveau3Layout). Op Niveau 2 (1 dim) blijft de
         // volgorde Inspiratie → Tips → Stories → Matches → Zoektool.
         const dims = activeDimensionCount(ctx);
-        const layout = dims >= 2 ? 'niveau3' : 'niveau2';
+        const layout = ctx.level===4 ? 'niveau4' : (dims >= 2 ? 'niveau3' : 'niveau2');
 
         // Body classes: ph-premium-page voor de generieke styling
         // (sticky tabs, hidden search-pill, tight hero spacing).
@@ -656,7 +698,7 @@
         // inspiration-tabs. Doen we VOORDAT we de tabs renderen +
         // tips/stories injecteren zodat alle volgende inserties
         // automatisch op de juiste plek landen.
-        if (layout === 'niveau3') {
+        if (layout === 'niveau3' || layout === 'niveau4') {
             applyNiveau3Layout();
         }
 
@@ -680,6 +722,7 @@
         if (wantTabs) {
             ensureInspirationMount();
             window.renderInspirationTabs('inspiration-tabs', {
+                contextualLayout: true,
                 contextWhat:   ctx.what   || null,
                 contextSub:    ctx.sub    || null,
                 contextWho:    ctx.who    || null,
@@ -687,6 +730,13 @@
                 contextRegion: ctx.region || null,
             });
         }
+
+        const legacyBlog=document.getElementById('blog-preview');
+        if(legacyBlog) {
+            const old=legacyBlog.closest('.section-bg-alt-wrap')||legacyBlog.closest('section');
+            if(old)old.hidden=true;
+        }
+        renderContextThemes(ctx);
 
         applyPremiumTips({
             theme,

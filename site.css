@@ -2302,3 +2302,22 @@ button.inspiration-tab[aria-selected="true"] {
 .theme-offer-card .offer-img img {width:100%;height:100%;object-fit:cover;display:block}
 .theme-offer-card .offer-body p span {font-weight:400;color:#526174;font-size:.86em}
 @media (max-width:760px){.kh-hero-actions{justify-content:center;gap:8px}.kh-browse-link{text-align:center}.theme-offer-card .offer-body p{margin-block:0}}
+
+/* Rustige labels, gelijk met de hoofdtypografie. */
+.eyebrow,.kh-hero-eyebrow,.ph-hero-eyebrow,.ph-tips-eyebrow,.ph-tip-tag,.blog-tag,.editorial-author,.ph-story-author,.section-label,.article-meta .tag {
+    font-family: var(--font-body, Inter, system-ui, sans-serif); font-size:.81rem; font-weight:650; letter-spacing:0; text-transform:none;
+}
+.kh-hero-eyebrow::before {display:none}
+.section-label {color:var(--brand-dark);display:inline-block}
+.level-chooser {display:grid;grid-template-columns:1fr auto;align-items:center;gap:14px 28px;padding:24px 28px;border:1px solid #dce5f0;border-radius:16px;background:#f4f8fd}
+.level-chooser h2 {margin:5px 0 7px;font-size:clamp(1.25rem,3vw,1.65rem);letter-spacing:-.02em;color:#1a293c}
+.level-chooser p {margin:0;color:#46566a;font-size:.95rem;line-height:1.55}
+.level-chooser-actions {display:flex;flex-direction:column;align-items:center;gap:7px}
+.level-chooser .btn {min-height:44px;display:inline-flex;align-items:center;justify-content:center;text-align:center}
+.level-chooser .link {min-height:36px;display:flex;align-items:center;font-size:.83rem}
+.level-themes {margin-top:5px}
+.level-themes > .section {padding-top:27px;padding-bottom:24px}
+@media (max-width:640px) {
+    .level-chooser {grid-template-columns:minmax(0,1fr);padding:17px}
+    .level-chooser .btn {width:100%}
+}

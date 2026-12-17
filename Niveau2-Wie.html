@@ -7,14 +7,14 @@
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="0">
     <title>Vakantie voor wie? · Urlaubspotter</title>
-    <link rel="stylesheet" href="site.css?v=20261217-keuzes5">
-    <link rel="stylesheet" href="inspiration-tabs.css?v=20261217-inspiratie6">
+    <link rel="stylesheet" href="site.css?v=20261217-niveaus7">
+    <link rel="stylesheet" href="inspiration-tabs.css?v=20261217-niveaus7">
     <!-- Premium category hero — Niveau 2 — Wie › <gezelschap> krijgt
          de NIEUWE contextuele landing-template (sticky nav, editorial
          hero, WIE-aware Inspiratie-tabs, gescoorde Tips + Stories).
          Zonder WIE-preset blijft de vanilla overzichts-pagina staan
          zodat de gebruiker eerst een gezelschap moet kiezen. -->
-    <link rel="stylesheet" href="premium-hero.css?v=2">
+    <link rel="stylesheet" href="premium-hero.css?v=20261217-niveaus7">
 </head>
 <body>
 
@@ -155,12 +155,12 @@
     <div class="footer-bottom"></div>
 </footer>
 
-<script src="site-data.js?v=20261217-inspiratie6"></script>
+<script src="site-data.js?v=20261217-niveaus7"></script>
 <script src="sub-context.js?v=1"></script>
 <script src="context-copy.js?v=1"></script>
-<script src="site.js?v=20261217-keuzes5"></script>
-<script src="inspiration-tabs.js?v=20261217-inspiratie6"></script>
-<script src="premium-page.js?v=3"></script>
+<script src="site.js?v=20261217-niveaus7"></script>
+<script src="inspiration-tabs.js?v=20261217-niveaus7"></script>
+<script src="premium-page.js?v=20261217-niveaus7"></script>
 <script>
     renderHeader('wie');
 
@@ -194,10 +194,10 @@
 
         // Geschikte accommodaties (filter op who)
         const matches = DATA.filter({ who: whoPre });
-        document.getElementById('matches-title').textContent = `${matches.length} geschikte accommodaties`;
+        document.getElementById('matches-title').textContent = `${matches.filter(a=>a.photo).length} met foto · ${matches.length} passend`;
         document.getElementById('matches-lead').textContent = `Accommodaties geschikt voor ${whoLabel.toLowerCase()}.`;
         document.getElementById('matches-all-link').href = `Navigatie.html?who=${whoPre}`;
-        renderListingPreview('matches-listing', matches, { limit: 6 });
+        renderListingPreview('matches-listing', matches, { limit: 6, photosOnly: true });
     } else {
         document.getElementById('active-filters').style.display = 'none';
     }
