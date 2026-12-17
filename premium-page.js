@@ -630,7 +630,9 @@
         const types=SITE_DATA.labels.subLabels[ctx.what];
         if(level<2 || (level===4&&!types) || !window.USCategoryRoute || document.querySelector('.subtype-guide'))return false;
         const results=(document.getElementById('listing')||document.getElementById('matches-listing'))?.closest('section');
-        const after=level===4 ? results : (document.getElementById('inspiration-tabs')||document.querySelector('.ph-hero'));
+        const mount=document.getElementById('inspiration-tabs');
+        const beforeInspiration = level < 4 && ctx.what === 'camping' && !!mount;
+        const after=level===4 ? results : (mount||document.querySelector('.ph-hero'));
         if(!after)return false;
         const base={...ctx,sub:null};
         const secondary=!!ctx.what&&!types;
@@ -691,52 +693,119 @@
         const backed=stores.filter(x=>x.count||(types&&(!x.q.sub||ctx.sub===x.q.sub)));
         const waiting=types?stores.filter(r=>!backed.includes(r)):[];
         if(!backed.length)return false;
-        after.insertAdjacentHTML('afterend',`<nav class="section subtype-guide subtype-guide--visual subtype-guide--${esc(ctx.what||'categories')}" aria-label="${name}"><h2>${name}</h2><div class="subtype-photo-grid">${backed.map(r=>card(r)).join('')}</div>
+        after.insertAdjacentHTML(beforeInspiration?'beforebegin':'afterend',`<nav class="section subtype-guide subtype-guide--visual subtype-guide--${esc(ctx.what||'categories')}" aria-label="${name}"><h2>${name}</h2><div class="subtype-photo-grid">${backed.map(r=>card(r)).join('')}</div>
            ${waiting.length?`<details class="subtype-waiting"><summary>Bekijk andere types</summary><p>Voor deze types hebben we nog geen adressen binnen je selectie.</p><div class="subtype-pills">${waiting.map(r=>card(r,true)).join('')}</div></details>`:''}</nav>`);
         return true;
     }
 
-    function practicalGuide(ctx, level, tips, stories) {
-        if(level>3 || level<2 || (tips.length+stories.length >= 2))return;
+    // Dezelfde compacte adviesbox als op de redactionele themapagina’s.
+    // Per actieve zoekdimensie één concreet punt; geen aannames over een verblijf.
+    function adviceForContext(ctx) {
+        const subtype = {
+            'hotel|boutique':['boutique','Bekijk de route van station of parkeerplaats naar de ingang. Vraag bij je kamertype naar trappen, een lift en de indeling van de badkamer.'],
+            'hotel|design':['','Bekijk foto’s van je exacte kamertype: zit er een deur tussen slaapgedeelte en badkamer, en kun je goed verduisteren?'],
+            'hotel|city':['','Bekijk de looproute naar de plekken die je wilt bezoeken. Vraag om een kamer aan de rustige kant als het hotel aan een drukke straat ligt.'],
+            'hotel|adult-only':['','Controleer de minimumleeftijd én of die ook voor het zwembad en restaurant geldt.'],
+            'hotel|all-inclusive':['','Vergelijk wat er echt inbegrepen is: drankjes, tussendoortjes en eten bij late aankomst kunnen per arrangement verschillen.'],
+            'hotel|resort':['','Bekijk hoe groot het resort is en wat er op de door jou gekozen dagen open is. Check of een shuttle of interne transfer inbegrepen is.'],
+            'hotel|wellness':['wellness','Check of spa-entree op aankomst- én vertrekdag inbegrepen is. Bekijk badkledingdagen en reserveer behandelingen zo nodig apart.'],
+            'camping|glamping':['glamping','Vraag wat al in de tent of lodge ligt: beddengoed, kookspullen en eigen sanitair zijn niet vanzelfsprekend.'],
+            'camping|waterpark':['','Vraag welke glijbanen op je reisdata open zijn, welke minimumlengte geldt en of entree bij de kampeerplek inbegrepen is.'],
+            'camping|natuur':['','Bekijk de plattegrond voor schaduw, ondergrond en afstand tot het sanitair. Check ook of er stroom op je plek is als je die nodig hebt.'],
+            'camping|kids':['','Kies een plek met een veilige looproute naar speelveld en sanitair. Kijk of de animatie op jullie dagen en voor de juiste leeftijden draait.'],
+            'camping|honden':['','Vraag of honden zijn toegestaan op jouw type kampeerplek, hoeveel er mee mogen en waar je direct vanaf de camping kunt uitlaten.'],
+            'camping|zee':['','Bekijk vanaf je kampeerplek de echte looproute naar het strand. Let op zandpaden, duintrappen en schaduw op je kampeerplek.'],
+            'holiday-park|zwemparadijs':['waterpret','Kijk welke baden binnen liggen, wanneer de glijbanen open zijn en vanaf welke lengte je ze mag gebruiken.'],
+            'holiday-park|attractiepark':['','Check of parkentree bij je boeking zit en of je ook op de aankomst- en vertrekdag naar binnen kunt.'],
+            'holiday-park|luxe':['','Controleer bij je exacte woning of sauna, bubbelbad en andere extra’s privé zijn en bij de prijs zitten.'],
+            'holiday-park|kids':['','Bekijk de route van het huisje naar de speelplek en het zwembad. Check wat kinderen op de aankomstdag al kunnen doen.'],
+            'holiday-park|natuur':['','Kijk welke wandelroutes vanaf het park te bereiken zijn en of je een auto nodig hebt voor boodschappen.'],
+            'holiday-park|themaparken':['','Vergelijk de geldigheid van toegang per overnachting en controleer voor welke onderdelen je apart moet reserveren.']
+        };
+        const what = {
+            camping:['Meet je tent en auto samen op. Vergelijk de maat en ondergrond van de kampeerplek en of stroom en schaduw aanwezig zijn.','Bekijk hoe ver het sanitair lopen is en of er een plek is waar je droog kunt eten.'],
+            hotel:['Vergelijk de foto’s van het exacte kamertype, niet alleen die van het hotel. Kijk naar bedindeling, ventilatie en ligging aan de straat.','Controleer wat ontbijt en parkeren kosten en tot hoe laat je zonder gedoe kunt inchecken.'],
+            'holiday-park':['Kijk op de parkplattegrond hoever het huisje van zwembad, winkel en speeltuin ligt.','Vraag wat inbegrepen is voor je exacte huisje, zoals bedlinnen, eindschoonmaak en toegang tot voorzieningen.'],
+            glamping:['Bekijk of de tent een eigen badkamer en een overdekte zitplek heeft.','Vraag wat klaarstaat bij aankomst en wat je zelf moet meenemen.'],
+            wellness:['Check of toegang tot de spa op aankomst- en vertrekdag inbegrepen is.','Bekijk de badkledingdagen en of behandelingen apart geboekt moeten worden.'],
+            'adventure-trip':['Vergelijk de moeilijkheid, duur en uitrusting per activiteit.','Vraag wat de aanbieder doet als de activiteit door het weer uitvalt en of je kunt omboeken.'],
+            'city-trip':['Vergelijk de looproute vanaf het station of de parkeerplek, ook met bagage.','Kies welke wijk je ’s avonds fijn vindt en bekijk hoe je terugkomt als het OV minder vaak rijdt.'],
+            sun:['Check of je echte schaduw hebt bij je verblijf. Airco en een koel terras staan niet altijd standaard bij het kamertype.','Bekijk of je het strand of zwembad te voet bereikt en waar je tussen de middag uit de zon kunt zitten.'],
+            winter:['Vraag welke winteractiviteiten draaien op je reisdata en houd een alternatief achter de hand als het weer tegenzit.','Controleer vóór vertrek de bereikbaarheid én wat er aan verwarming of droogruimte in je verblijf is.']
+        };
+        const who = {
+            'families-babies':['Bekijk of je slaapruimte kunt verduisteren en vraag vooraf naar een babybed.','Check of je met de kinderwagen van je verblijf naar de voorzieningen kunt, zonder trappen of een lange omweg.'],
+            'families-kids':['Kies alvast één binnenactiviteit die open is op jullie dagen en dichtbij het verblijf ligt.','Kijk of er een veilige looproute naar de speelplek is. Een stip op de plattegrond vertelt niet of je een parkeerweg moet oversteken.'],
+            'families-teens':['Kijk of tieners zelfstandig kunnen sporten of zwemmen en welke leeftijdsregels gelden.','Vraag hoeveel aparte bedden en slaapruimtes je werkelijk krijgt. Een slaapbank in de woonkamer is niet altijd handig.'],
+            seniors:['Vraag of de route vanaf de ingang tot aan je eigen kamer drempelvrij is. Een lift in het gebouw alleen zegt niet genoeg.','Vergelijk waar je kunt uitstappen en hoe lang je moet lopen tot ontbijt, station of parkeerplek.'],
+            couples:['Bepaal of jullie vooral samen op pad willen of juist tijd bij het verblijf willen doorbrengen. Dat maakt ligging makkelijker te vergelijken.','Wil je uitslapen? Vraag om een rustige kamer en check tot hoe laat je kunt uitchecken.'],
+            friends:['Vraag of jullie onder de groepsregels vallen, welke borg geldt en of de kamers of kampeerplekken bij elkaar liggen.','Check of de accommodatie genoeg aparte bedden heeft en tot hoe laat je samen buiten kunt zitten.'],
+            pets:['Vraag voor jouw exacte kamertype of vakantiehuis of de hond mee mag, hoeveel honden zijn toegestaan en welke toeslag geldt.','Bedenk waar je ’s ochtends je eerste uitlaatrondje loopt en of daar een aanlijnplicht geldt.'],
+            solo:['Bekijk hoe je ook na een late aankomst op je verblijf komt en wanneer de receptie sluit.','Vergelijk de totaalprijs voor één persoon, inclusief een eventuele eenpersoonstoeslag.']
+        };
+        const place = {
+            drenthe:'Kijk of je vanaf je verblijf bij het bos of fietspad komt zonder met kinderen langs een drukke doorgaande weg te moeten.',
+            gelderland:'Vergelijk aan welke kant van je geplande uitstapjes je slaapt. Een adres op de Veluwe is een andere uitvalsbasis dan een verblijf in de Achterhoek.',
+            limburg:'Bekijk het hoogteprofiel van je wandel- of fietsroute als je in Zuid-Limburg zoekt. Een korte route kan alsnog flink klimmen.',
+            zeeland:'Bekijk de route vanaf je eigen huisje of kamer naar de strandopgang. Let op duintrappen en houd rekening met wind op open stukken.',
+            'noord-holland':'Wil je naar het strand én een stad in? Vergelijk de reistijden voor beide en kijk of je het drukste deel met de trein of fiets kunt doen.',
+            overijssel:'Kies eerst of je voor natuur in Salland en Twente komt of voor water in de Kop van Overijssel. Dat scheelt heen en weer rijden.',
+            flevoland:'Kijk of de beoogde wandel- of fietsroute beschut ligt. Plan bij veel wind ook iets korts of iets binnen in de buurt.',
+            friesland:'Wil je het water op? Check loopafstand naar een verhuurder, of je vooraf moet reserveren en welk alternatief je hebt bij harde wind.',
+            groningen:'Bepaal of je vooral de stad in wilt of richting het kustgebied gaat. Vergelijk voor beide de reistijd vanaf het adres zelf.',
+            'noord-brabant':'Kies voor een verblijf aan dezelfde kant van je belangrijkste uitstapje en check de route op het tijdstip dat jullie echt vertrekken.',
+            'zuid-holland':'Wil je stad en strand combineren? Vergelijk de ov-route voor beide en kijk waar parkeren op stranddagen praktisch is.',
+            utrecht:'Vergelijk als je stad en natuur combineert de treinverbinding én de afstand tot de wandelroute die je wilt lopen.',
+            netherlands:'Vergelijk de route vanaf je verblijf naar je belangrijkste uitstapje. Een provincie of streeknaam zegt weinig over de dagelijkse reistijd.',
+            belgie:'Kijk of je verblijf handig ligt voor je geplande uitstapjes aan de kust, in de stad of in de Ardennen. Check de laatste kilometers van de route.',
+            duitsland:'Controleer voor een stadsbezoek met de auto bij de gemeente of een milieusticker nodig is op je route of bij je hotel.',
+            frankrijk:'Check bij een lange autorit hoe laat je nog kunt aankomen. Vraag op een camping ook welke voorzieningen in jouw reisperiode open zijn.',
+            spanje:'Vergelijk bereikbaarheid en schaduw op het warmste deel van de dag. Check bij strandplannen ook de route terug omhoog naar je verblijf.',
+            italie:'Ligt je verblijf in een oude binnenstad? Vraag vóór aankomst waar je legaal mag rijden of parkeren en waar je met bagage kunt uitstappen.',
+            oostenrijk:'Bekijk hoe steil de route vanaf het verblijf is en controleer bij bergplannen of de lift op jouw reisdata draait.',
+            portugal:'Controleer bij een kustverblijf de route naar het strand en kies ook een plek waar je fijn kunt zitten als het hard waait.',
+            kroatie:'Bekijk bij kustplannen of jouw strand zand, kiezels of rotsen heeft en hoe makkelijk de route vanaf je verblijf is.'
+        };
+        const regions = {
+            'aan-zee':'Bekijk de echte looproute naar het strand, inclusief trappen, oversteekplaatsen en waar je met je spullen kunt uitstappen.',
+            bergen:'Check hoogteverschil, de laatste kilometers naar je verblijf en de openingstijden van bergliften als je die nodig hebt.',
+            europa:'Vergelijk niet alleen de kilometers: kijk ook naar rijtijd, treinverbindingen en waar je onderweg kunt pauzeren.',
+            azie:'Bekijk lokaal per streek welke maanden het warmst of natst zijn. Houd bij aankomst tijd vrij om rustig te wennen aan het tijdsverschil.',
+            afrika:'Vergelijk reistijd tussen stops, vooral de laatste kilometers. Vraag hoe je het verblijf bereikt als je na zonsondergang aankomt.',
+            scandinavie:'Controleer of veerboten en de geplande activiteiten op jouw dagen varen of open zijn. Plan een alternatief voor een late aankomst.'
+        };
+        const generic = ['Kijk wat op je reisdata open is en welke voorzieningen je vooraf moet reserveren.','Meet de route van je eigen verblijf naar de plek waar je het vaakst wilt zijn.'];
+        const sub = subtype[ctx.what+'|'+ctx.sub];
+        const fromTheme = sub?.[0] && window.USDiscover?.themes?.find(t => t.key === sub[0])?.tips;
+        const typeTips = fromTheme?.length ? fromTheme : sub ? [sub[1]] : what[ctx.what] || [];
+        const groupTips = who[ctx.who] || [];
+        const placeTip = place[ctx.where] || regions[ctx.region];
+        const boutiqueOnly = ctx.what === 'hotel' && ctx.sub === 'boutique' && !ctx.who && !ctx.where && !ctx.region;
+        if (boutiqueOnly && typeTips.length >= 2) return typeTips.slice(0,2);
+        // Eén uit elke actieve dimensie eerst. Op verdiepend niveau
+        // voegt een tweede subtip alleen iets toe als er plek over is.
+        const firstGroup = ctx.what === 'hotel' && ctx.sub === 'boutique' && ctx.who === 'seniors'
+            ? groupTips[1] : groupTips[0];
+        const topical = [typeTips[0],firstGroup,placeTip,typeTips[1],groupTips[1]].filter(Boolean);
+        if (topical.length<2 && placeTip) topical.push('Kies één uitstapje dat je sowieso wilt doen en vergelijk verblijven op de reistijd daarheen, ook zonder auto.');
+        return [...new Set([...topical,...generic])].slice(0,activeDimensionCount(ctx)>1 ? 3 : 2);
+    }
+
+    function practicalGuide(ctx, level) {
+        if(level<2 || level>4 || document.getElementById('context-check-heading')) return;
         const listing=document.getElementById('listing')||document.getElementById('matches-listing');
-        const anchor=document.querySelector('.ph-stories')||document.querySelector('.ph-tips')||document.querySelector('.discover-level')||listing?.closest('section');
+        const results=listing?.closest('section');
+        const anchor=level===4
+            ? (document.querySelector('.subtype-guide')||results)
+            : (results||document.querySelector('.ph-hero'));
         if(!anchor) return;
-        const facts=[];
-        const special={
-            'camping|waterpark':['Check de zwemtijden','Kijk welk deel van het waterpark overdekt is en of toegang bij je boeking zit. Buitenbaden kunnen seizoensgebonden zijn.'],
-            'camping|glamping':['Klaar voor aankomst?','Bekijk of beddengoed, sanitair en een kookplek bij jouw tent of lodge horen.'],
-            'hotel|boutique':['De route naar je kamer','Bekijk de afstand tot station of parkeerplaats en vraag per kamertype naar de lift en badkamer.'],
-            'hotel|wellness':['Wat zit bij de kamer?','Bekijk of toegang tot de spa is inbegrepen, op welke dagen badkleding geldt en of je behandelingen apart boekt.'],
-            'holiday-park|zwemparadijs':['Niet iedere glijbaan past','Bekijk minimumlengtes, openingstijden en welke baden overdekt zijn voordat je boekt.']
-        };
-        const specific=special[[ctx.what,ctx.sub].join('|')];
-        if(specific)facts.push(specific);
-        const group={
-            friends:['Vraag naar groepsregels','Niet iedere accommodatie aanvaardt vriendengroepen. Vraag naar leeftijdsregels, eventuele borg en of jullie plekken bij elkaar kunnen boeken.'],
-            'families-babies':['Reken met een middagslaapje','Check de indeling en verduistering van het huisje en of je een babybed moet reserveren.'],
-            'families-kids':['Maak één regenplan','Kijk wat er binnen te doen is en of dat op jullie aankomstdag al open is.'],
-            'families-teens':['Geef tieners een eigen optie','Check of ze zelfstandig kunnen zwemmen of sporten, en welke leeftijdsregels er gelden.'],
-            seniors:['Denk aan de hele route','Vraag waar je parkeert en of de route naar je eigen kamer ook daadwerkelijk via de lift kan.'],
-            couples:['Bepaal wat het weekend moet opleveren','Kies vooraf tussen veel op pad of vooral tijd op de accommodatie; vergelijk daarna ligging en voorzieningen.'],
-            pets:['Vraag naar het exacte verblijf','Honden zijn soms alleen toegestaan in bepaalde accommodaties. Controleer ook de regels in de omgeving.'],
-            solo:['Maak aankomen makkelijk','Kijk hoe laat je kunt inchecken en hoe je vanaf het station of parkeerterrein bij je verblijf komt.']
-        };
-        if(group[ctx.who])facts.push(group[ctx.who]);
-        const generic={
-            camping:['Vergelijk de plek zelf','Let op schaduw, de afstand naar het sanitair en of de plaats ruim genoeg is voor je tent of caravan.'],
-            hotel:['Vergelijk meer dan het kamertype','Kijk naar geluid, ligging en inchecktijden. Vraag door als je een specifiek soort kamer nodig hebt.'],
-            'holiday-park':['Kijk waar je huisje ligt','De route van je huisje naar het zwembad of de speelplek kan per huisnummer sterk verschillen.'],
-            glamping:['Bekijk wat in je verblijf zit','Controleer de bedden, het sanitair en waar je bij regen kunt eten.'],
-            wellness:['Vergelijk arrangementen','Kijk naar badkledingdagen en vanaf welk moment je toegang hebt tot de spa.'],
-            'city-trip':['Plan de eerste route','Vergelijk hoe je met bagage bij je verblijf komt en of je er ook later op de avond kunt aankomen.']
-        };
-        if(!specific&&generic[ctx.what])facts.push(generic[ctx.what]);
-        if(facts.length<2 && (ctx.region==='aan-zee'||ctx.where==='zeeland'))facts.push(['Kijk naar de route naar zee','Meet de wandeling vanaf je eigen verblijf. “Aan zee” betekent niet dat je vanaf ieder huisje direct op het strand staat.']);
-        if(facts.length<2)facts.push(['Controleer wat open is','Bekijk welke voorzieningen op jouw reisdata open zijn en welke je vooraf moet reserveren.']);
-        if(facts.length<2)facts.push(['Bekijk de ligging','Open de kaart van de accommodatie. Zo zie je wat je te voet bereikt en waar je vervoer voor nodig hebt.']);
-        anchor.insertAdjacentHTML('afterend',`<section class="section context-checks" aria-labelledby="context-check-heading">
-          <div class="section-head"><div><span class="discover-kicker">Van de redactie</span><h2 id="context-check-heading">Goed om vooraf te checken</h2></div></div>
-          <div class="context-check-grid">${facts.slice(0,2).map(([h,t])=>`<article><span aria-hidden="true">${window.USIcon?.('check')||''}</span><div><h3>${h}</h3><p>${t}</p></div></article>`).join('')}</div></section>`);
+        const tips = adviceForContext(ctx);
+        const esc=USCatalog.esc;
+        anchor.insertAdjacentHTML('afterend',`<section class="section" aria-labelledby="context-check-heading">
+          <div class="discover-advice context-advice">
+            <h2 id="context-check-heading">Hier zou ik op letten</h2>
+            <ul>${tips.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>
+          </div></section>`);
     }
 
     // ---------- ORCHESTRATOR ----------
@@ -833,7 +902,7 @@
             stories,
         });
 
-        practicalGuide(ctx,level,tips,stories);
+        practicalGuide(ctx,level);
     }
 
     // ---------- EXPORT ----------
