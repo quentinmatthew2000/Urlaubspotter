@@ -96,6 +96,7 @@
             color: #fff;
         }
     </style>
+    <link rel="stylesheet" href="discover.css?v=20261217-ontdek10">
 </head>
 <body>
 
@@ -162,7 +163,6 @@
     </div>
 </section>
 
-<section class="section" id="keuzehulp-block"></section>
 <section class="section"><div class="news-social" id="news-social"></div></section>
 
 <footer class="site-footer"><div class="footer-inner"></div><div class="footer-bottom"></div></footer>
@@ -171,9 +171,10 @@
 <script src="sub-context.js?v=1"></script>
 <script src="context-copy.js?v=1"></script>
 <script src="search-navigation.js?v=20261217-kiezen9"></script>
-<script src="site.js?v=20261217-kiezen9"></script>
-<script src="inspiration-tabs.js?v=20261217-niveaus7"></script>
-<script src="premium-page.js?v=20261217-niveaus7"></script>
+<script src="site.js?v=20261217-ontdek10"></script>
+<script src="discover.js?v=20261217-ontdek10"></script>
+<script src="inspiration-tabs.js?v=20261217-ontdek10"></script>
+<script src="premium-page.js?v=20261217-ontdek10"></script>
 <script>
     const params = new URLSearchParams(location.search);
     const who = params.get('who') || '';
@@ -265,8 +266,6 @@
             renderListingPreview('suggestions', suggestions, { limit: 6 });
         }
     }
-
-    renderKeuzehulpCTA('keuzehulp-block');
     renderNewsSocial('news-social');
     renderFooter();
     if (who || what || where || region) window.applyPremiumPage({

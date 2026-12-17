@@ -15,6 +15,7 @@
          Europa" wordt europa-thema, etc. Vanilla flow blijft de
          fallback. -->
     <link rel="stylesheet" href="premium-hero.css?v=20261217-rust8">
+    <link rel="stylesheet" href="discover.css?v=20261217-ontdek10">
 </head>
 <body>
 
@@ -85,9 +86,6 @@
 </section>
 </div>
 
-<!-- KEUZEHULP -->
-<section class="section" id="keuzehulp-block"></section>
-
 <!-- REDACTIE — direct boven de nieuwsbrief (sleepbaar) -->
 
 
@@ -98,9 +96,10 @@
 <script src="site-data.js?v=20261217-kiezen9"></script>
 <script src="sub-context.js?v=1"></script>
 <script src="context-copy.js?v=1"></script>
-<script src="site.js?v=20261217-kiezen9"></script>
-<script src="inspiration-tabs.js?v=20261217-niveaus7"></script>
-<script src="premium-page.js?v=20261217-niveaus7"></script>
+<script src="site.js?v=20261217-ontdek10"></script>
+<script src="discover.js?v=20261217-ontdek10"></script>
+<script src="inspiration-tabs.js?v=20261217-ontdek10"></script>
+<script src="premium-page.js?v=20261217-ontdek10"></script>
 <script>
     const params = new URLSearchParams(location.search);
     const what = params.get('what') || '';
@@ -183,7 +182,6 @@
     ).toString()}`;
 
     renderBlogPreview('blog-preview', `${whatLabel || ''} ${destinationLabel || ''}`.trim() || 'Vakantie');
-    renderKeuzehulpCTA('keuzehulp-block');
     renderNewsSocial('news-social');
     renderFooter();
     bindCarousel('who-carousel');

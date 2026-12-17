@@ -7,6 +7,7 @@
     <link rel="stylesheet" href="site.css?v=20261217-kiezen9">
     <link rel="stylesheet" href="search-navigation.css?v=20261217-rust8">
     <link rel="stylesheet" href="inspiration-tabs.css?v=20261217-rust8">
+    <link rel="stylesheet" href="discover.css?v=20261217-ontdek10">
 </head>
 <body class="hp-home">
 
@@ -35,27 +36,14 @@
     <div class="home-editorial-controls" role="group" aria-label="Kies wat je wilt ontdekken">
         <button type="button" class="section-switch" data-editorial-view="themas" aria-pressed="true" aria-controls="editorial-themas">Thema’s</button>
         <button type="button" class="section-switch" data-editorial-view="tips" aria-pressed="false" aria-controls="editorial-tips">Blogs &amp; tips</button>
-        <button type="button" class="section-switch" data-editorial-view="verslagen" aria-pressed="false" aria-controls="editorial-verslagen">Reisverslagen</button>
     </div>
-    <div class="home-editorial-panel" id="editorial-themas">
-        <section id="thema-hond">
-            <div class="section-head"><h3>Met je hond naar zee</h3><a class="link" href="blogs.html">Lees de gids →</a></div>
-            <div class="offer-grid" data-rail="305"></div>
-        </section>
-        <section id="thema-regen">
-            <div class="section-head"><h3>Campings met een goed regenplan</h3><a class="link" href="blogs.html">Lees de gids →</a></div>
-            <div class="offer-grid" data-rail="305"></div>
-        </section>
-    </div>
+    <div class="home-editorial-panel discover-theme-grid" id="editorial-themas"></div>
     <div class="home-editorial-panel" id="editorial-tips" hidden>
         <p class="home-editorial-more"><a class="link" href="blogs.html">Alle artikelen →</a></p>
         <div class="blog-grid" id="blog-preview" data-rail="270"></div>
     </div>
-    <div class="home-editorial-panel" id="editorial-verslagen" hidden>
-        <p class="home-editorial-more"><a class="link" href="reisverslagen.html">Alle reisverslagen →</a></p>
-        <div class="editorial-grid" id="live-story-preview" data-rail="300"></div>
-    </div>
 </section>
+<section class="section" id="home-story-feature" aria-label="Uitgelicht reisverslag"></section>
 
 <footer class="site-footer">
     <div class="footer-inner"></div>
@@ -63,9 +51,10 @@
 </footer>
 
 <script src="site-data.js?v=20261217-kiezen9"></script>
-<script src="site.js?v=20261217-kiezen9"></script>
+<script src="site.js?v=20261217-ontdek10"></script>
+<script src="discover.js?v=20261217-ontdek10"></script>
 <script src="search-navigation.js?v=20261217-kiezen9"></script>
-<script src="inspiration-tabs.js?v=20261217-niveaus7"></script>
+<script src="inspiration-tabs.js?v=20261217-ontdek10"></script>
 <script>
     renderHeader('home');
     renderSearchNavigation('hero-searchbar');
@@ -75,8 +64,8 @@
     // CTA-kaart. Andere pagina's blijven renderKeuzehulpCTA gebruiken.
     renderKeuzehulpHero('keuzehulp-block');
     renderBlogPreview('blog-preview', 'Vakantie');
-    renderRealStories('live-story-preview');
-    renderThemedCollections();
+    USDiscover.cards(document.getElementById('editorial-themas'));
+    USDiscover.feature();
     renderFooter();
 
     bindHomeEditorial();

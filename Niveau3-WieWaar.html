@@ -14,6 +14,7 @@
          destination (Italië, Frankrijk, Bergen, Aan-Zee, ...) of
          valt terug op 'generic'. -->
     <link rel="stylesheet" href="premium-hero.css?v=20261217-rust8">
+    <link rel="stylesheet" href="discover.css?v=20261217-ontdek10">
 </head>
 <body>
 
@@ -85,9 +86,6 @@
 </section>
 </div>
 
-<!-- KEUZEHULP -->
-<section class="section" id="keuzehulp-block"></section>
-
 <!-- REDACTIE — direct boven de nieuwsbrief (sleepbaar) -->
 
 
@@ -98,9 +96,10 @@
 <script src="site-data.js?v=20261217-kiezen9"></script>
 <script src="sub-context.js?v=1"></script>
 <script src="context-copy.js?v=1"></script>
-<script src="site.js?v=20261217-kiezen9"></script>
-<script src="inspiration-tabs.js?v=20261217-niveaus7"></script>
-<script src="premium-page.js?v=20261217-niveaus7"></script>
+<script src="site.js?v=20261217-ontdek10"></script>
+<script src="discover.js?v=20261217-ontdek10"></script>
+<script src="inspiration-tabs.js?v=20261217-ontdek10"></script>
+<script src="premium-page.js?v=20261217-ontdek10"></script>
 <script>
     const params = new URLSearchParams(location.search);
     const who = params.get('who') || '';
@@ -141,7 +140,6 @@
     document.getElementById('all-link').href = `Navigatie.html?${new URLSearchParams({who, where, ...(region?{region}:{})}).toString()}`;
 
     renderBlogPreview('blog-preview', `${whoLabel || ''} ${whereLabel || ''}`.trim() || 'Vakantie');
-    renderKeuzehulpCTA('keuzehulp-block');
     renderNewsSocial('news-social');
     renderFooter();
     bindCarousel('what-carousel');

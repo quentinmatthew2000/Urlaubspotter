@@ -541,7 +541,7 @@
     // aansluiten op het bestaande "Populaire combinaties" blok.
     const HOME_PICKS = [
         {icon:"⛺", title:"Kamperen met kinderen", href:LVL3_WIEWAT("families-kids","camping")},
-        {icon:"🐕", title:"Met je hond naar zee", href:"index.html#thema-hond"},
+        {icon:"🐕", title:"Met je hond naar zee", href:"thema-met-je-hond-naar-zee.html"},
         {icon:"💆", title:"Wellness voor twee", href:LVL3_WIEWAT("couples","wellness")},
         {icon:"🌊", title:"Zwemparken voor tieners", href:LVL3_WIEWAT("families-teens","holiday-park")+"&sub=zwemparadijs"},
         {icon:"🏙️", title:"Een stadsweekend met vrienden", href:LVL3_WIEWAT("friends","city-trip")},

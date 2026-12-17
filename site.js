@@ -1450,32 +1450,6 @@ function renderBlogPreview(containerId, topic = '') {
     `).join('');
 }
 
-// ============ KEUZEHULP CTA ============
-// Compacte CTA-kaart, gebruikt op subpagina's (Niveau 2/3/4) onder
-// de matches. Op de homepage gebruiken we de grotere
-// renderKeuzehulpHero hieronder als emotionele instap.
-function renderKeuzehulpCTA(containerId) {
-    const el = document.getElementById(containerId);
-    if (!el) return;
-    const q = new URLSearchParams(location.search);
-    const start = new URLSearchParams();
-    ['who','what','where'].forEach(k=>{if(q.get(k))start.set(k,q.get(k));});
-    const result = 'accommodaties.html';
-    el.innerHTML = `
-        <section class="level-chooser" aria-label="Keuzehulp">
-            <div class="level-chooser-copy">
-                <span class="section-label">Keuzehulp</span>
-                <h2>Welke vakantie past bij jou?</h2>
-                <p>Beantwoord zeven korte vragen over je reis. Je krijgt suggesties en leest waarom die bij je passen.</p>
-            </div>
-            <div class="level-chooser-actions">
-                <a class="btn btn-primary" href="Keuzehulp.html${start.size?'?'+start.toString():''}">Vind mijn vakantie</a>
-                <a class="link" href="${result}">Bekijk alle accommodaties</a>
-            </div>
-        </section>`;
-
-}
-
 // ============ KEUZEHULP HERO BANNER (homepage) ============
 // Single-column dark premium discovery-blok (geen illustratie meer).
 // Vervangt de oude functionele Keuzehulp-kaart op de homepage door
@@ -1518,27 +1492,6 @@ function renderRealStories(id) {
       <a class="link" href="reisverslag-detail.html?id=${a.id}">Lees het verslag →</a></div>
       </article>`).join('');
 }
-function renderThemedCollections() {
-    const collections = [
-       {id:'thema-hond', blog:'hond-aan-zee-kiezen', text:'Gids: met je hond naar zee', picks:a=>a.rawFacilities.includes('aan-zee')&&a.petAccommodationTypes.length, good:'Hond welkom in geselecteerde verblijven'},
-       {id:'thema-regen', blog:'kamperen-met-kinderen-regenplan', text:'Gids: kamperen met een regenplan', picks:a=>a.rawStayTypes.includes('camping')&&a.rawFacilities.includes('binnenzwembad'), good:'Kamperen met een binnenzwembad'}
-    ];
-    for (const t of collections) {
-       const section=document.getElementById(t.id);
-       if(!section)continue;
-       const guide=SITE_DATA.blogs.find(b=>b.slug===t.blog);
-       const link=section.querySelector('.section-head > a');
-       if(guide)link.href='blog-detail.html?id='+guide.id;
-       link.textContent=guide?t.text+' →':'Alle blogs →';
-       const grid=section.querySelector('.offer-grid');
-       grid.innerHTML=SITE_DATA.accommodations.filter(a=>a.photo&&t.picks(a)).slice(0,5).map(a=>`
-           <a class="offer-card theme-offer-card" href="${USCatalog.detail(a)}">
-             <div class="offer-img">${USCatalog.photo(a)}</div>
-             <div class="offer-body"><p><strong>${a.name}</strong><br><span>${t.good}</span></p><span class="offer-arrow" aria-hidden="true">›</span></div>
-           </a>`).join('');
-    }
-}
-
 // Eén inspiratieblok op de homepage. De oude themalinks blijven
 // werken, ook wanneer iemand via een link direct naar een thema gaat.
 function bindHomeEditorial() {
@@ -1556,7 +1509,7 @@ function bindHomeEditorial() {
     }
     function checkHash() {
         const key=location.hash.slice(1);
-        if (!['thema-hond','thema-regen'].includes(key))return;
+        if(!/^thema-[a-z]+$/.test(key)||!document.getElementById(key))return;
         show('themas');
         requestAnimationFrame(()=>document.getElementById(key)?.scrollIntoView({block:'start'}));
     }

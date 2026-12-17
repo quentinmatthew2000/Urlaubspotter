@@ -211,7 +211,7 @@ const app = {
         try {
             const from=new URL(document.referrer);
             const sameSite=from.origin===location.origin && from.pathname.startsWith(new URL('.',location.href).pathname);
-            const isResults=/(?:accommodaties|Niveau[234]-[^/]+|Keuzehulp|Navigatie)\.html$/i.test(from.pathname) && !from.searchParams.has('acc');
+            const isResults=/(?:accommodaties|Niveau[234]-[^/]+|Keuzehulp|Navigatie|thema-[a-z-]+)\.html$/i.test(from.pathname) && !from.searchParams.has('acc');
             if(sameSite&&isResults&&history.length>1){history.back();return;}
         }catch{}
         window.location.href = 'index.html';

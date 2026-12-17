@@ -16,6 +16,7 @@
          en injecteert de Tips + Stories carousels gescoord tegen
          de actieve context. -->
     <link rel="stylesheet" href="premium-hero.css?v=20261217-rust8">
+    <link rel="stylesheet" href="discover.css?v=20261217-ontdek10">
 </head>
 <body>
 
@@ -59,18 +60,6 @@
     <div class="listing-grid cols-3" id="listing" data-rail="280"></div>
 </section>
 
-<!-- Subcategorie bij camping -->
-<section class="section" id="campingtype-section" style="display:none">
-    <div class="section-head">
-        <div>
-            <span class="eyebrow">Type camping</span>
-            <h2>Wat voor camping zoek je?</h2>
-            <p class="lead">Van natuurcamping tot camping met waterpark — kies het type dat bij jullie past.</p>
-        </div>
-    </div>
-    <div class="cat-grid small" id="campingtype-tiles"></div>
-</section>
-
 <!-- BLOG — Tips (sleepbaar) -->
 <div class="section-bg-alt-wrap">
 <section class="section">
@@ -84,9 +73,6 @@
     <div class="blog-grid" id="blog-preview" data-rail="260"></div>
 </section>
 </div>
-
-<!-- KEUZEHULP -->
-<section class="section" id="keuzehulp-block"></section>
 
 <!-- Legacy Populaire regio's NL section removed — vervangen door
      contextuele Inspiratie voor jou tabs. -->
@@ -106,9 +92,10 @@
 <script src="site-data.js?v=20261217-kiezen9"></script>
 <script src="sub-context.js?v=1"></script>
 <script src="context-copy.js?v=1"></script>
-<script src="site.js?v=20261217-kiezen9"></script>
-<script src="inspiration-tabs.js?v=20261217-niveaus7"></script>
-<script src="premium-page.js?v=20261217-niveaus7"></script>
+<script src="site.js?v=20261217-ontdek10"></script>
+<script src="discover.js?v=20261217-ontdek10"></script>
+<script src="inspiration-tabs.js?v=20261217-ontdek10"></script>
+<script src="premium-page.js?v=20261217-ontdek10"></script>
 <script>
     const params = new URLSearchParams(location.search);
     const who = params.get('who') || '';
@@ -179,15 +166,6 @@
     // Legacy regions-tiles NL carousel removed \u2014 vervangen door
     // contextuele Inspiratie voor jou tabs.
 
-    // Subcategorie bij camping
-    if (what === 'camping') {
-        document.getElementById('campingtype-section').style.display = '';
-        renderCategoryTiles('campingtype-tiles', DATA.campingTypes(), {
-            linkBuilder: (v) => `Niveau4-WieWatWaar.html?who=${who}&what=${what}&campingtype=${v}`,
-            gradient: 'linear-gradient(135deg, #43e97b 0%, #38f9d7 100%)'
-        });
-    }
-
     // Geschikte accommodaties — sub-aware zodat een Glamping-pagina
     // ook werkelijk Glamping-accommodaties toont (niet de hele
     // Camping-pool). Soft-match valt terug op WAT-resultaat als
@@ -198,7 +176,6 @@
     document.getElementById('all-link').href = `Navigatie.html?${new URLSearchParams({who, what, ...(sub ? {sub} : {})}).toString()}`;
 
     renderBlogPreview('blog-preview', `${whoLabel || ''} ${whatLabel || ''}`.trim() || 'Vakantie');
-    renderKeuzehulpCTA('keuzehulp-block');
     renderNewsSocial('news-social');
     renderFooter();
 

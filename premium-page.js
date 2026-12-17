@@ -136,15 +136,28 @@
             }
         }
 
+        if (what === 'camping' && !sub && who === 'families-kids') {
+            const place = region ? `${regionPrep} ${regionLabel}` : where ? `in ${whereLabel}` : '';
+            title = ['Samen kamperen met kinderen',place].filter(Boolean).join(' ');
+        }
+
         const eyebrowParts = [];
         if (whoLabel) eyebrowParts.push(whoLabel);
         if (subLabel || whatLabel) eyebrowParts.push(subLabel || whatLabel);
         if (regionDisplay || whereLabel) eyebrowParts.push(regionDisplay || whereLabel);
         const eyebrow = '';
-        lead = who || what || where || region
-            ? (ctx.level===4 ? 'Je ziet welke accommodaties bij deze combinatie passen. Verfijn je keuze of bekijk een park.' : 'Ontdek passende accommodaties en bekijk welke combinaties je zoekopdracht verder verfijnen.')
-            : 'Vergelijk vakantieparken, campings en hotels.';
-
+        const leads = {
+            'camping|families-kids': 'Van je eigen tent tot een safaritent die al klaarstaat. Ontdek waar jullie fijn buiten kunnen zijn.',
+            'camping|families-babies': 'Van schaduw bij de tent tot een rustig plekje voor het middagslaapje. Kies wat je kampeertrip makkelijker maakt.',
+            'camping|families-teens': 'Tijd samen én ruimte voor een eigen plan. Ontdek campings om met tieners naartoe te gaan.',
+            'camping|pets': 'Kijk niet alleen of je hond welkom is, maar ook waar je samen zo naar buiten loopt.',
+            'hotel|couples': 'Voor een weekend met z’n tweeën: kijk welk hotel bij je plannen én je tempo past.',
+            'holiday-park|families-kids': 'Van samen zwemmen tot buiten spelen. Ontdek welk park bij jullie dagen past.'
+        };
+        lead = (!sub && leads[[what,who].join('|')]) || (ctx.level===4
+             ? 'Deze accommodaties passen bij de combinatie die je hebt gekozen.'
+             : 'Bekijk de selectie of verfijn je vakantie op gezelschap, type en bestemming.');
+ 
         return { title, lead, eyebrow };
     }
 
@@ -411,14 +424,19 @@
             </span>
         `).join('');
 
+        const cover = config.cover;
+        const photo = cover?.photo
+            ? `<figure class="ph-hero-media"><img src="${cover.photo}" alt="" width="780" height="500" fetchpriority="high"><figcaption><a href="${USCatalog.detail(cover)}">${cover.name}</a></figcaption></figure>` : '';
         const heroHTML = `
-            <section class="ph-hero ph-hero--${config.theme || 'generic'}">
+            <section class="ph-hero ph-hero--${config.theme || 'generic'} ph-hero--discovery">
                 <div class="ph-hero-inner">
                     <nav class="ph-hero-breadcrumb" aria-label="Kruimelpad">${crumbHTML}</nav>
+                    <div class="ph-hero-feature"><div class="ph-hero-feature-copy">
                     ${config.eyebrow ? `<span class="ph-hero-eyebrow">${config.eyebrow}</span>` : ''}
                     <h1 class="ph-hero-title">${config.title}</h1>
                     ${config.lead ? `<p class="ph-hero-lead">${config.lead}</p>` : ''}
                     ${chipsHTML ? `<div class="ph-hero-chips">${chipsHTML}</div>` : ''}
+                    </div>${photo}</div>
                 </div>
             </section>
         `;
@@ -556,27 +574,6 @@
         return mount;
     }
 
-    // ---------- KEUZEHULP REPOSITIONING ----------
-    // "De ultieme zoektool" hoort als logische volgende stap NA
-    // de accommodatie-suggesties te staan.
-    //   • Niveau 2 (1 dim): keuzehulp DIRECT onder het matches-blok
-    //     — de zoektool is daar de natuurlijke vervolgstap.
-    //   • Niveau 3 (2 dims): keuzehulp NA de stories-rail — de
-    //     bezoeker krijgt eerst zijn aanbevelingen + inspiratie en
-    //     daarna pas de verfijning-CTA.
-    function repositionKeuzehulp(layout) {
-        const keuzehulpBlock = document.getElementById('keuzehulp-block');
-        if (!keuzehulpBlock) return;
-        if (layout === 'niveau3' || layout === 'niveau4') {
-            const stories = document.querySelector('.ph-stories');
-            if (stories) { stories.insertAdjacentElement('afterend', keuzehulpBlock); return; }
-        }
-        const listing = document.getElementById('matches-listing')
-            || document.getElementById('listing');
-        const section = listing ? listing.closest('section') : null;
-        if (section) section.insertAdjacentElement('afterend', keuzehulpBlock);
-    }
-
     // ---------- NIVEAU 3 LAYOUT REORDER ----------
     // Telt actieve dimensies — (WIE, WAT+sub, WAAR+region) elk
     // tellen als 1. Op een Niveau 3 pagina staan er precies 2 aan;
@@ -616,40 +613,6 @@
         //    ph-stories straks op de juiste plek terechtkomen)
         const insp = document.getElementById('inspiration-tabs');
         if (insp) listingSection.insertAdjacentElement('afterend', insp);
-    }
-
-    function renderContextThemes(ctx) {
-        if(document.querySelector('.level-themes'))return;
-        const anchor=document.getElementById('inspiration-tabs')||document.querySelector('.ph-hero');
-        if(!anchor)return;
-        const matches=DATA.filterWithSub({...ctx,exactSub:true}).filter(a=>a.photo);
-        if(!matches.length)return;
-        const used=new Set();
-        const slots=[
-            {title:'Met je hond naar zee',icon:'🐾',fit:a=>a.petAccommodationTypes.length&&a.rawFacilities.includes('aan-zee'),label:'Hond welkom in geselecteerde verblijven',slug:'hond-aan-zee-kiezen'},
-            {title:'Campings met een goed regenplan',icon:'☂',fit:a=>a.rawStayTypes.includes('camping')&&a.rawFacilities.includes('binnenzwembad'),label:'Kamperen met een binnenzwembad',slug:'kamperen-met-kinderen-regenplan'},
-            {title:'Vakantieparken met waterpret',icon:'🌊',fit:a=>a.what.includes('holiday-park')&&a.rawFacilities.includes('waterglijbanen')&&a.rawFacilities.includes('binnenzwembad'),label:'Binnenzwembad met glijbanen'}
-        ];
-        if (ctx.sub==='zwemparadijs' || ctx.sub==='waterpark') slots.unshift(slots.pop());
-        const chosen=[];
-        for(const t of slots) {
-            const parks=matches.filter(a=>t.fit(a)&&!used.has(a.id)).slice(0,5);
-            if(parks.length<2)continue;
-            parks.forEach(a=>used.add(a.id));
-            chosen.push({...t,parks});
-            if(chosen.length===2)break;
-        }
-        if(!chosen.length)chosen.push({title:ctx.what==='hotel'?'Hotels om te bekijken':'Uitgelicht voor jouw selectie',icon:'✦',parks:matches.slice(0,5)});
-        const params=new URLSearchParams(Object.fromEntries(['who','what','where','region','sub'].filter(k=>ctx[k]).map(k=>[k,ctx[k]])));
-        const mount=document.createElement('div');
-        mount.className='level-themes section-bg-alt-wrap';
-        mount.innerHTML=chosen.map(t=>{
-            const guide=SITE_DATA.blogs.find(b=>b.slug===t.slug&&t.parks.some(a=>b.parkIds.includes(a.cmsId)));
-            return `<section class="section"><div class="section-head"><div class="offer-head"><span class="offer-icon" aria-hidden="true">${t.icon}</span><div><span class="eyebrow">Van de redactie</span><h2>${t.title}</h2></div></div><a class="link" href="${guide?'blog-detail.html?id='+guide.id:'Navigatie.html?'+params.toString()}">${guide?'Lees de gids →':'Bekijk alle resultaten →'}</a></div>
-                <div class="offer-grid level-theme-grid">${t.parks.map(a=>`<a class="offer-card theme-offer-card" href="${USCatalog.detail(a)}"><div class="offer-img">${USCatalog.photo(a)}</div><div class="offer-body"><p><strong>${a.name}</strong><br><span>${t.label||a.location}</span></p><span class="offer-arrow" aria-hidden="true">›</span></div></a>`).join('')}</div></section>`;
-        }).join('');
-        anchor.insertAdjacentElement('afterend',mount);
-        if(typeof makeHorizontalRail==='function') mount.querySelectorAll('.level-theme-grid').forEach(el=>makeHorizontalRail(el,{itemMinWidth:340,threshold:2}));
     }
 
     // ---------- ORCHESTRATOR ----------
@@ -692,6 +655,7 @@
             lead:    ctx.lead    || copy.lead,
             breadcrumb,
             chips,
+            cover: window.USDiscover?.heroPhoto(ctx),
         });
 
         // Niveau 3 reorder: listing direct onder de hero, dan
@@ -736,7 +700,7 @@
             const old=legacyBlog.closest('.section-bg-alt-wrap')||legacyBlog.closest('section');
             if(old)old.hidden=true;
         }
-        renderContextThemes(ctx);
+
 
         applyPremiumTips({
             theme,
@@ -756,9 +720,7 @@
             stories:  storiesForContext(ctx, 5),
         });
 
-        // Keuzehulp-positionering hangt af van het layout-niveau —
-        // zie repositionKeuzehulp() voor de regels.
-        repositionKeuzehulp(layout);
+        window.USDiscover?.contextThemes(ctx);
     }
 
     // ---------- EXPORT ----------
