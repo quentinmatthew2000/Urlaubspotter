@@ -27,7 +27,7 @@ window.USDiscover = (() => {
          fit:a=>a.who.includes('solo')&&a.what.includes('hotel')&&(a.what.includes('city-trip')||a.rawFacilities.includes('city')),
          tips:['Kijk wanneer de receptie sluit en hoe je vanaf het station of de parkeerplaats naar je hotel loopt.','Vergelijk een rustige kamer aan de binnenkant met een kamer aan de straatkant. Vraag wat beschikbaar is op je reisdata.']},
         {key:'solo-buiten', icon:'camping', types:['camping','glamping'], audiences:['solo'], href:'thema.html?thema=solo-buiten',
-         title:'Alleen kamperen, midden in het groen', category:'Buiten zijn op je eigen ritme', guide:'alleen-kamperen-hut-of-tent',
+         title:'Alleen kamperen, midden in het groen', category:'Buiten zijn op je eigen ritme', guide:'solo-kamperen-stad-texel-of-bergen',
          intro:'Een groene plek als uitvalsbasis voor een wandeling of om juist een dag nergens heen te hoeven.',
          fit:a=>a.who.includes('solo')&&a.what.includes('camping')&&a.rawFacilities.some(k=>['natuur','natuurcamping','bosrijke-omgeving'].includes(k)),
          tips:['Check waar sanitair en receptie liggen en vraag of je ook laat kunt aankomen.','Bekijk of je meteen vanaf de camping kunt wandelen, en hoe je boodschappen kunt doen als je zonder auto reist.']},
@@ -46,7 +46,7 @@ window.USDiscover = (() => {
          title:'Kamperen met je hond', category:'Samen naar buiten',
          intro:'Zoek een camping waar voor jullie kampeerplek of huurverblijf is vastgelegd dat een hond welkom is.',
          fit:a=>a.who.includes('pets')&&a.what.includes('camping')&&a.petAccommodationTypes.length>0,
-         guide:'camping-met-hond-plek-of-huur',
+         guide:'kamperen-met-de-hond-buiten-nederland',
          tips:['Controleer de regels voor jouw kampeerplek of huurverblijf, inclusief kosten en het aantal honden.','Kijk waar je meteen kunt wandelen en of honden daar aan de lijn moeten.']},
         {key:'rustige-parken', icon:'park', types:['holiday-park'], audiences:['couples','seniors'], href:'thema.html?thema=rustige-parken',
          title:'Een rustig weekend tussen het groen', category:'Een huisje op je eigen tempo',
@@ -60,13 +60,22 @@ window.USDiscover = (() => {
         ,{key:'vrienden-budget', icon:'hotel', types:['hotel','city-trip'], audiences:['friends'], href:'thema.html?thema=vrienden-budget',
          title:'Budgethotels voor een stedentrip met vrienden', category:'Meer overhouden voor de stad',
          intro:'Vergelijk eenvoudige hotelkamers en hostels met privékamers. Kijk wat de hele groep betaalt, niet alleen naar het instaptarief.',
-         fit:a=>a.what.includes('hotel')&&a.rawFacilities.includes('budget'),guide:'budgetstedentrip-vrienden-privekamer',
+         fit:a=>a.what.includes('hotel')&&a.rawFacilities.includes('budget'),guide:'budget-weekend-met-vrienden-buiten-duitsland',
          tips:['Kijk of er losse bedden of stapelbedden in de kamer staan. Kies geen los bed als jullie samen willen slapen.','Vergelijk bij dezelfde reisdata de totaalprijs inclusief ontbijt, late aankomst, handdoeken en vervoer.']},
         {key:'wellness-buitenland', icon:'water', types:['hotel','wellness'], audiences:['couples','seniors'], href:'thema.html?thema=wellness-buitenland',
          title:'Samen naar een wellnesshotel over de grens', category:'Wellness in Europa',
          intro:'Vergelijk wellnesshotels en echte thermenresorts buiten Nederland. Kies of jullie vooral in de spa willen blijven of ook op pad willen.',
          fit:a=>a.country!=='netherlands'&&a.what.includes('hotel')&&a.what.includes('wellness')&&a.rawFacilities.includes('spa'),
-         guide:'thermenhotels-oostenrijk-italie-voor-twee',tips:['Controleer welke baden en sauna’s bij jouw tarief horen.','Kijk of je op aankomst- en vertrekdag naar de spa kunt en welke kledingregels gelden.']}
+         guide:'wellness-aan-zee-of-kuurstad',tips:['Controleer welke baden en sauna’s bij jouw tarief horen.','Kijk of je op aankomst- en vertrekdag naar de spa kunt en welke kledingregels gelden.']}
+,
+        {key:'adult-only',icon:'hotel',types:['hotel','wellness','city-trip'],audiences:['couples','seniors','solo'],href:'thema.html?thema=adult-only',
+         title:'Samen weg naar een adults-only hotel',category:'Kies tussen stad, strand en wellness',
+         intro:'Een volwassenenhotel kan rustig zijn of juist midden in de stad liggen. Vergelijk op locatie én sfeer.',
+         fit:a=>a.audience.adultOnly,guide:'adults-only-stad-strand-of-meer',tips:['Minimumleeftijden verschillen. Controleer die voor het specifieke hotel.','Kijk naar waar je kamer ligt en vraag of zwembad of spa tijdens je data open is.']},
+        {key:'toegankelijk-verblijf',icon:'hotel',types:['hotel','holiday-park','city-trip'],href:'thema.html?thema=toegankelijk-verblijf',
+         title:'Verblijven met concrete toegankelijkheidsinfo',category:'Vraag naar het exacte kamertype',
+         intro:'Deze aanbieders geven informatie over een aangepaste kamer of een specifiek aangepast huisje. Het is geen garantie dat ieder verblijf past.',
+         fit:a=>a.rawFacilities.includes('toegankelijkheidsinfo'),guide:'toegankelijk-verblijf-kies-op-maatvoering',tips:['Laat deurbreedte, drempels en badkamer voor jouw boeking bevestigen.','Vraag ook naar de route tussen parkeerplaats, kamer, ontbijt en eventuele voorzieningen.']}
     ];
     const dims=['who','what','where','region','sub','campingtype'];
     const esc=s=>String(s??'').replace(/[&<>"']/g,k=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[k]));

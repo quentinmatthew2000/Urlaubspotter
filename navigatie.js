@@ -103,9 +103,14 @@ const app = {
 
     // ========== INIT ==========
     init() {
+        const legacyCountries={frankrijk:'france',belgie:'belgium',duitsland:'germany',spanje:'spain',italie:'italy',oostenrijk:'austria',kroatie:'croatia'};
+        for (const [country,label] of DATA.countries()) {
+            const key=legacyCountries[country]||country;
+            this.labels.where[key] ||= label;
+        }
         this.accommodations = SITE_DATA.accommodations.map(src=>{
             const photo=src.photo || '';
-            return {...src, __synth:true, whereKey:({frankrijk:'france',belgie:'belgium',duitsland:'germany',spanje:'spain',italie:'italy',oostenrijk:'austria',kroatie:'croatia'}[src.country]||src.country), whereProvince:src.where, whatKeys:src.what, whoKeys:src.who,
+            return {...src, __synth:true, whereKey:(legacyCountries[src.country]||src.country), whereProvince:src.where, whatKeys:src.what, whoKeys:src.who,
               accommodationKeys:src.accommodationTypes.map(x=>({'hotel-kamer':'hotel-room',appartement:'apartment'})[x]||x),
               locationKeys:src.settings.includes('aan-zee')?['sea']:[],
               facilityKeys:[...src.facilities, ...(src.facilities.includes('binnenzwembad')?['water']:[])],
@@ -128,7 +133,8 @@ const app = {
             'belgie':'belgium','duitsland':'germany','frankrijk':'france','spanje':'spain',
             'italie':'italy','oostenrijk':'austria','portugal':'portugal','kroatie':'croatia',
             'netherlands':'netherlands','belgium':'belgium','germany':'germany','france':'france',
-            'spain':'spain','italy':'italy','austria':'austria','croatia':'croatia'
+            'spain':'spain','italy':'italy','austria':'austria','croatia':'croatia',
+            'denmark':'denemarken','czechia':'tsjechie','czech-republic':'tsjechie','poland':'polen'
         };
         const whatMap = { 'adventure-trip':'adventure','adventure':'adventure' };
 
@@ -857,14 +863,14 @@ const app = {
         const actual=(window.USDetailStays||{})[acc.cmsId]||[];
         const stayTitle=document.querySelector('#tab-rooms h3');
         stayTitle.textContent=acc.whatKeys.includes('hotel')?'Kamers en suites':acc.whatKeys.includes('camping')?'Kampeerplaatsen en huurverblijven':'Huisjes en andere verblijven';
-        const providerLabel=acc.whatKeys.includes('hotel')?'het hotel':acc.whatKeys.includes('camping')?'de camping':'het park';
+        const providerLabel=acc.rawFacilities?.includes('hostel')?'het hostel':acc.whatKeys.includes('hotel')?'het hotel':acc.whatKeys.includes('camping')?'de camping':'het park';
         const stayCard=({name,meta,note,url,photo,alt,source,editorialGallery})=>{
             const details=photo&&source?`<figure class="detail-stay-photo"><img src="${escape(photo)}" alt="${escape(alt||name)}" loading="lazy" decoding="async" width="600" height="400"><figcaption><a href="${escape(source)}" target="_blank" rel="noopener noreferrer">Foto: Kids Vakantiegids</a></figcaption></figure>`:'';
-            return `<article class="detail-stay-card${details?' detail-stay-card--photo':''}">${details}<div class="detail-stay-body"><h4>${escape(name)}</h4><p class="detail-stay-meta">${escape(meta)}</p><p>${escape(note)}</p><a class="detail-stay-link" href="${escape(url)}" target="_blank" rel="noopener noreferrer">${photo?'Bekijk dit verblijf':'Foto’s en details bij '+providerLabel} <span aria-hidden="true">↗</span></a>${editorialGallery?`<a class="detail-stay-link detail-gallery-link" href="${escape(editorialGallery)}" target="_blank" rel="noopener noreferrer">Ook bij Kids Vakantiegids <span aria-hidden="true">↗</span></a>`: ''}</div></article>`;
+            return `<article class="detail-stay-card${details?' detail-stay-card--photo':''}">${details}<div class="detail-stay-body"><h4>${escape(name)}</h4><p class="detail-stay-meta">${escape(meta)}</p>${note?`<p>${escape(note)}</p>`:''}<a class="detail-stay-link" href="${escape(url)}" target="_blank" rel="noopener noreferrer">${photo?'Bekijk dit verblijf':'Foto’s en details bij '+providerLabel} <span aria-hidden="true">↗</span></a>${editorialGallery?`<a class="detail-stay-link detail-gallery-link" href="${escape(editorialGallery)}" target="_blank" rel="noopener noreferrer">Ook bij Kids Vakantiegids <span aria-hidden="true">↗</span></a>`: ''}</div></article>`;
         };
         document.getElementById('rooms-list').innerHTML=actual.length
             ? '<p class="detail-tab-note">Een selectie van verblijfstypes. Bekijk bij '+providerLabel+' alle varianten en de beschikbaarheid voor jouw data.</p><div class="detail-stay-grid">'+actual.map(stayCard).join('')+'</div>'
-            : (names.length?'<ul class="detail-room-list">'+names.map(n=>'<li>'+escape(n)+'</li>').join('')+'</ul>':'')+'<p class="detail-tab-note">De aanbieder toont de exacte varianten, foto’s en beschikbaarheid.</p>'+(propertyUrl?'<a class="detail-stay-link" href="'+escape(propertyUrl)+'" target="_blank" rel="noopener noreferrer">Bekijk de verblijven bij '+providerLabel+' <span aria-hidden="true">↗</span></a>':'');
+            : (names.length?'<ul class="detail-room-list">'+names.map(n=>'<li>'+escape(n)+'</li>').join('')+'</ul>':'')+'<p class="detail-tab-note">Voor deze plek hebben we de exacte verblijfstypes nog niet uitgewerkt. Bij de aanbieder zie je de actuele varianten en foto’s.</p>'+(propertyUrl?'<a class="detail-stay-link" href="'+escape(propertyUrl)+'" target="_blank" rel="noopener noreferrer">Bekijk de verblijven bij '+providerLabel+' <span aria-hidden="true">↗</span></a>':'');
         const pets=clean((acc.petAccommodationTypes||[]).map(k=>typeNames[k]));
         const petsEl=document.getElementById('detail-pet-stays');
         petsEl.hidden=!pets.length;

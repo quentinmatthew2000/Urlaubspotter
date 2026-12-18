@@ -411,7 +411,7 @@ function renderListingPreview(containerId, accommodations, {limit=6,photosOnly=f
                 <p class="listing-card-loc">${USIcon('pin')} ${a.location}</p>
                 ${USCatalog.comparison(a)}
                 <div class="listing-card-foot">
-                    <span class="listing-card-rating">${USCatalog.badge(a)}</span><span class="listing-card-price">${a.what.includes('hotel')?'Bekijk hotel':a.what.includes('camping')?'Bekijk camping':'Bekijk park'}</span>
+                    <span class="listing-card-rating">${USCatalog.badge(a)}</span><span class="listing-card-price">${a.rawFacilities?.includes('hostel')?'Bekijk hostel':a.what.includes('hotel')?'Bekijk hotel':a.what.includes('camping')?'Bekijk camping':'Bekijk park'}</span>
                 </div>
             </div>
         </a>`;

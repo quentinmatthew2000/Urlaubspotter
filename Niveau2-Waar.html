@@ -40,6 +40,11 @@
     <div class="chips" id="active-filters" style="margin-top:16px"></div>
 </section>
 
+<section class="section" id="destination-country-section" hidden>
+    <div class="section-head"><div><h2>Kies een land</h2></div></div>
+    <div class="cat-grid small" id="destination-country-tiles"></div>
+</section>
+
 <!-- GESCHIKTE ACCOMMODATIES (alleen bij preset) -->
 <section class="section preset-only" style="display:none">
     <div class="section-head">
@@ -73,13 +78,13 @@
     <div class="footer-bottom"></div>
 </footer>
 
-<script src="site-data.js?v=20261218-doelgroepen1"></script>
+<script src="site-data.js?v=20261218-details3"></script>
 <script src="sub-context.js?v=1"></script>
 <script src="context-copy.js?v=1"></script>
-<script src="site.js?v=20261218-inspiratie1"></script>
-<script src="discover.js?v=20261218-doelgroepen1"></script>
-<script src="inspiration-tabs.js?v=20261218-doelgroepen1"></script>
-<script src="premium-page.js?v=20261218-doelgroepen1"></script>
+<script src="site.js?v=20261218-niches2"></script>
+<script src="discover.js?v=20261218-niches2"></script>
+<script src="inspiration-tabs.js?v=20261218-niches2"></script>
+<script src="premium-page.js?v=20261218-niches2"></script>
 <script>
     renderHeader('waar');
 
@@ -137,6 +142,13 @@
         renderListingPreview('matches-listing', matches, { limit: 6, photosOnly: true });
     } else {
         document.getElementById('active-filters').style.display = 'none';
+        const supported=DATA.countries().filter(([where])=>DATA.filter({where}).length);
+        if(supported.length) {
+            document.getElementById('destination-country-section').hidden=false;
+            renderCategoryTiles('destination-country-tiles',supported,{
+                linkBuilder:where=>USCategoryRoute({where}),gradient:SITE_DATA.gradients.where
+            });
+        }
     }
 
     // Carry-forward: deeper navigatie (Niveau 3) behoudt region OF

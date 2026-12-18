@@ -1141,7 +1141,13 @@
         function visibleChoices(){
             if(activeTab==='themas')return themeChoices;
             const legacy=itemsForCurrentTab();
-            if(!contextual)return legacy;
+            if(!contextual) {
+                if(hasAnyContext||activeTab!=='bestemmingen')return legacy;
+                const known=new Set(legacy.map(it=>new URL(it.href,location.href).searchParams.get('where')));
+                const countries=DATA.countries().filter(([where])=>!known.has(where)&&exactMatches({where}).length)
+                    .map(([where,title])=>({icon:DATA.icon(where),title,href:NIVWAAR(where)}));
+                return [...legacy,...countries];
+            }
             if(hasContextWat&&hasContextWie&&hasContextWaar)return contextOptions(activeTab);
             const fits=validChoices(activeTab,legacy);
             const seen=new Set(fits.map(x=>x.href));

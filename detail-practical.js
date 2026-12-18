@@ -51,7 +51,7 @@ window.USDetailPractical=(()=>{
         const facilitySources=[...new Set([info.facilitySource,info.kvg].filter(Boolean))];
         const facilityLinks=facilitySources.map(u=>link(u,u.includes('kidsvakantiegids.nl')?'Faciliteiten bij Kids Vakantiegids':'Faciliteiten bij de aanbieder')).join('')||link(provider,'Voorzieningen bij de aanbieder');
         const sources=link(info.practical||provider,'Praktische info bij de aanbieder');
-        const spots=(info.nearby||[]).map(([name,place,category,summary,url])=>'<article class="detail-spot"><span class="detail-spot-type">'+esc(category)+' · '+esc(place)+'</span><h4>'+esc(name)+'</h4><p>'+esc(summary)+'</p>'+link(url,'Bezoekinformatie')+'</article>').join('');
+        const spots=(info.nearby||[]).map(([name,place,category,summary,url])=>'<article class="detail-spot"><span class="detail-spot-type">'+esc(category)+' · '+esc(place)+'</span><h4>'+esc(name)+'</h4><p>'+esc(summary)+'</p>'+link(url,category==='Omgevingstip van Landal'?'Bekijk de tip bij Landal':'Bezoekinformatie')+'</article>').join('');
         const nearbyLinks=['Bezienswaardigheden','Restaurants','Supermarkten'].map(what=>link(maps(what+' in de buurt van '+mapSearch),what+' op de kaart')).join('');
         mount.innerHTML=`
           <section class="detail-practical__panel" aria-labelledby="detail-fac-title">
@@ -75,7 +75,7 @@ window.USDetailPractical=(()=>{
           </section>
           <section class="detail-practical__panel" aria-labelledby="detail-near-title">
             <h3 id="detail-near-title">Wat is er in de buurt?</h3>
-            ${spots?`<div class="detail-spot-grid">${spots}</div>`:'<p class="detail-micro">Verken de omgeving van de accommodatie op de kaart.</p>'}
+            ${spots?`<div class="detail-spot-grid">${spots}</div>`:'<p class="detail-micro">Voor dit adres hebben we nog geen specifieke uitstapjes gecontroleerd. Open de kaart als je de omgeving alvast wilt bekijken.</p>'}
             <div class="detail-links">${nearbyLinks}</div>
           </section>`;
         const button=mount.querySelector('.detail-weather-action');
