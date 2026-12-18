@@ -1,0 +1,56 @@
+/* Only the three category cues; cards, search and hamburger stay neutral. */
+[data-stay-accent="hotel"], .sn-tab[data-sn-bar-tab="hotels"] {
+    --stay-ink: #1e4574;
+    --stay-wash: #f0f5fb;
+    --stay-line: #dce7f3;
+}
+[data-stay-accent="camping"], .sn-tab[data-sn-bar-tab="campings"] {
+    --stay-ink: #315d43;
+    --stay-wash: #f0f6ee;
+    --stay-line: #dce8da;
+}
+[data-stay-accent="park"], .sn-tab[data-sn-bar-tab="vakantieparken"] {
+    --stay-ink: #934e3d;
+    --stay-wash: #fbf2ed;
+    --stay-line: #f0dfd6;
+}
+.sn-tab.active[data-sn-bar-tab] { color: var(--stay-ink, var(--sn-accent)); }
+.sn-tab.active[data-sn-bar-tab]::after {
+    background-color: var(--stay-ink, var(--sn-accent));
+    box-shadow: none;
+}
+[data-stay-accent] .ph-hero--discovery .ph-hero-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: .45em;
+    width: fit-content;
+    padding: .3em .72em;
+    margin-bottom: .65rem;
+    color: var(--stay-ink);
+    background-color: var(--stay-wash);
+    border: 1px solid var(--stay-line);
+    border-radius: 999px;
+    opacity: 1;
+    font-size: .79rem;
+    line-height: 1.25;
+    font-weight: 680;
+    text-transform: none;
+    letter-spacing: 0;
+}
+[data-stay-accent] .ph-hero--discovery .ph-hero-eyebrow::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    flex: none;
+    border-radius: 50%;
+    background-color: currentColor;
+}
+body[data-stay-accent] #inspiration-tabs .it-section.it-contextual {
+    background: var(--stay-wash);
+    border: 1px solid var(--stay-line);
+    border-radius: 16px;
+    max-width: min(1280px, calc(100% - 24px));
+}
+body[data-stay-accent] #inspiration-tabs .it-tabs::after {
+    background: linear-gradient(to right, transparent, var(--stay-wash) 65%);
+}

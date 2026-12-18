@@ -842,13 +842,22 @@
         document.body.classList.add(`ph-layout-${layout}`);
         if (theme === 'hotel') document.body.classList.add('ph-hotel-page');
 
+        const categoryAccents = {
+            'hotel': ['hotel','Resorts &amp; Hotels'], 'wellness': ['hotel','Resorts &amp; Hotels'],
+            'camping': ['camping','Campings'], 'glamping': ['camping','Campings'],
+            'holiday-park': ['park','Vakantieparken']
+        };
+        const categoryAccent = Object.hasOwn(categoryAccents, ctx.what) ? categoryAccents[ctx.what] : null;
+        if (categoryAccent) document.body.dataset.stayAccent = categoryAccent[0];
+        else delete document.body.dataset.stayAccent;
+
         const copy       = heroCopyForContext(ctx);
         const breadcrumb = breadcrumbForContext(ctx, ctx.root);
         const chips      = chipsForContext(ctx);
 
         applyPremiumHero({
             theme,
-            eyebrow: ctx.eyebrow || copy.eyebrow,
+            eyebrow: ctx.eyebrow || categoryAccent?.[1] || copy.eyebrow,
             title:   ctx.title   || copy.title,
             lead:    level===4 ? '' : (ctx.lead || copy.lead),
             compact: level===4,
