@@ -45,16 +45,6 @@
     border-radius: 50%;
     background-color: currentColor;
 }
-body[data-stay-accent] #inspiration-tabs .it-section.it-contextual {
-    background: var(--stay-wash);
-    border: 1px solid var(--stay-line);
-    border-radius: 16px;
-    max-width: min(1280px, calc(100% - 24px));
-}
-body[data-stay-accent] #inspiration-tabs .it-tabs::after {
-    background: linear-gradient(to right, transparent, var(--stay-wash) 65%);
-}
-
 /* Use the same family as the label, not a legacy lavender/teal tone. */
 body[data-stay-accent] .ph-hero--discovery:not(.ph-hero--results) .ph-hero-feature {
     background-color: var(--stay-wash);
@@ -72,7 +62,7 @@ body[data-stay-accent] .discover-theme-head :is(.discover-theme-top,.discover-ad
     background-color: var(--stay-wash);
 }
 body[data-stay-accent] .discover-theme-head :is(.discover-kicker,.discover-theme-intro h1,.discover-links a),
-body[data-stay-accent] .context-advice-section .discover-advice h2 {
+body[data-stay-accent] .context-advice h2 {
     color: var(--stay-ink);
 }
 body[data-stay-accent] .ph-tips,
@@ -80,4 +70,41 @@ body[data-stay-accent] .ph-stories {
     --ph-tips-accent: var(--stay-ink);
     --ph-stories-accent: var(--stay-ink);
     --ph-stories-bg: var(--stay-wash);
+}
+
+/* Intro, photo and practical advice share one outer card and one tint. */
+.joined-travel-intro:is(.ph-hero-feature,.discover-theme-top) {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+    align-items: stretch;
+    min-height: 0;
+}
+.joined-travel-intro > .discover-advice {
+    margin: 0;
+    padding: clamp(16px, 2.8vw, 32px);
+    border-radius: 0;
+    background: transparent;
+}
+body[data-stay-accent] .joined-travel-intro > .discover-advice {
+    background: transparent;
+}
+.joined-travel-intro > .discover-advice:empty { display: none; }
+.joined-travel-intro > .discover-advice ul { margin-bottom: 0; }
+.joined-travel-intro:not(:has(.ph-hero-media,.discover-theme-cover)) > .discover-advice {
+    border-top: 1px solid var(--stay-line, #dde7e6);
+}
+.joined-travel-intro .ph-hero-media,
+.joined-travel-intro .discover-theme-cover {
+    height: clamp(116px, 32vw, 152px);
+}
+.joined-travel-intro .discover-theme-cover img {
+    height: 100%;
+    max-height: none;
+    aspect-ratio: auto;
+}
+@media (min-width: 641px) {
+    .joined-travel-intro .ph-hero-media,
+    .joined-travel-intro .discover-theme-cover {
+        height: clamp(180px, 24vw, 275px);
+    }
 }

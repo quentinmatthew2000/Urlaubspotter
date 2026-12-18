@@ -806,11 +806,16 @@
         if(!anchor) return;
         const tips = adviceForContext(ctx);
         const esc=USCatalog.esc;
-        anchor.insertAdjacentHTML('afterend',`<section class="section context-advice-section" aria-labelledby="context-check-heading">
-          <div class="discover-advice context-advice">
-            <h2 id="context-check-heading">Hier zou ik op letten</h2>
-            <ul>${tips.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>
-          </div></section>`);
+        const adviceContent = `<h2 id="context-check-heading">Hier zou ik op letten</h2>
+            <ul>${tips.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`;
+        const intro = level<4 && anchor.querySelector('.ph-hero-feature');
+        if (intro) {
+            intro.classList.add('joined-travel-intro');
+            intro.insertAdjacentHTML('beforeend',`<section class="discover-advice context-advice" aria-labelledby="context-check-heading">${adviceContent}</section>`);
+        } else {
+            anchor.insertAdjacentHTML('afterend',`<section class="section context-advice-section" aria-labelledby="context-check-heading">
+              <div class="discover-advice context-advice">${adviceContent}</div></section>`);
+        }
     }
 
     // ---------- ORCHESTRATOR ----------
