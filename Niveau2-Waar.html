@@ -7,7 +7,7 @@
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="0">
     <title>Waar wil je heen? · Urlaubspotter</title>
-    <link rel="stylesheet" href="site.css?v=20261218-inspiratie1">
+    <link rel="stylesheet" href="site.css?v=20261218-menu1">
     <link rel="stylesheet" href="inspiration-tabs.css?v=20261218-inspiratie1">
     <!-- Premium category hero — Niveau 2 — Waar › <bestemming> krijgt
          de NIEUWE contextuele landing-template (sticky nav, editorial
@@ -81,8 +81,8 @@
 <script src="site-data.js?v=20261218-details3"></script>
 <script src="sub-context.js?v=1"></script>
 <script src="context-copy.js?v=1"></script>
-<script src="site.js?v=20261218-niches2"></script>
-<script src="discover.js?v=20261218-niches2"></script>
+<script src="site.js?v=20261218-menu1"></script>
+<script src="discover.js?v=20261218-menu1"></script>
 <script src="inspiration-tabs.js?v=20261218-niches2"></script>
 <script src="premium-page.js?v=20261218-niches2"></script>
 <script>
@@ -135,7 +135,7 @@
         // Geschikte accommodaties — sub-aware filter ondersteunt nu
         // ook region (DATA.filter expanded region naar zijn wheres).
         const matches = DATA.filterWithSub({ where: wherePre, region: regionPre });
-        document.getElementById('matches-title').textContent = `${matches.filter(a=>a.photo).length} met foto · ${matches.length} passend`;
+        document.getElementById('matches-title').textContent = selectedAccommodationLabel(matches.length);
         document.getElementById('matches-lead').textContent = `Accommodaties ${titlePhrase}.`;
         const allLinkQuery = regionPre ? `region=${regionPre}` : `where=${wherePre}`;
         document.getElementById('matches-all-link').href = `Navigatie.html?${allLinkQuery}`;

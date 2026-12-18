@@ -416,7 +416,7 @@ function renderListingPreview(containerId, accommodations, {limit=6,photosOnly=f
             </div>
         </a>`;
     }).join('')+extra;
-    if(!list.length&&!extra)el.innerHTML=`<div class="listing-empty">${accommodations.length?'Er staan nog geen accommodaties met foto in deze selectie.':'Geen accommodaties gevonden voor deze selectie.'}</div>`;
+    if(!list.length&&!extra)el.innerHTML=`<div class="listing-empty">${accommodations.length?'Er staan nog geen accommodaties in dit overzicht.':'Geen accommodaties gevonden voor deze selectie.'}</div>`;
 }
 
 // ---- Feature-card tags voor detail-pagina's ------------------------
@@ -823,6 +823,55 @@ function photoUrlForEditorial(item, w = 720, h = 460) {
 }
 
 // ============ HEADER / FOOTER INJECT ============
+// Disclosure links point to an existing landing page with real results.
+function renderExploreMenu() {
+    const esc = (s) => String(s).replace(/[&<>"']/g, (c) =>
+        ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    const relevant = (dim, entries) => entries.filter(([key]) =>
+        DATA.filter({[dim]:key}).length > 0);
+    const landing = (page, param, entries) => entries.map(([key,label]) =>
+        [page + '?' + new URLSearchParams({[param]:key}), label]);
+    const labels = {'camping':'Campings', 'hotel':'Resorts & hotels', 'holiday-park':'Vakantieparken',
+        'city-trip':'Stedentrips', 'adventure-trip':'Actief & avontuurlijk', 'solo':'Soloreizigers',
+        'seniors':'Senioren', 'pets':'Met huisdieren'};
+    const rename = (rows) => rows.map(([key,label]) => [key, labels[key] || label]);
+    const countries = relevant('where', DATA.countries()).sort(([a,x],[b,y]) =>
+        a==='netherlands'?-1:b==='netherlands'?1:x.localeCompare(y,'nl'));
+    const destinations = landing('Niveau2-Waar.html','where',countries);
+    if (DATA.filter({region:'europa'}).length) destinations.unshift(['Niveau2-Waar.html?region=europa','Heel Europa']);
+    const themeLabels = {regen:'Kamperen met een regenplan', glamping:'Glamping zonder eigen tent',
+        boutique:'Bijzondere boutiquehotels', 'solo-stad':'Solo op stedentrip', 'solo-buiten':'Solo kamperen in het groen',
+        'vrienden-camping':'Actief kamperen met vrienden', 'vrienden-park':'Een huisje met vrienden',
+        'rustige-parken':'Rustige vakantieparken', 'vrienden-budget':'Budgethotels voor vrienden',
+        'wellness-buitenland':'Wellness in het buitenland', 'adult-only':'Adults-only hotels',
+        'toegankelijk-verblijf':'Verblijven met toegankelijkheidsinfo'};
+    const themes = (window.USDiscover?.available() || []).map(([theme]) =>
+        [theme.href, themeLabels[theme.key] || theme.title]);
+    const path = location.pathname.split('/').pop();
+    const params = new URLSearchParams(location.search);
+    const isCurrent = (href) => {
+        const [file,query=''] = href.split('?');
+        const target = new URLSearchParams(query);
+        return file===path && [...target].every(([key,value]) => params.get(key)===value) &&
+            (target.size>0 || !['who','what','where','region'].some(key=>params.has(key)));
+    };
+    const link = ([href,label]) => `<a href="${esc(href)}"${isCurrent(href)?' aria-current="page"':''}>${esc(label)}</a>`;
+    const group = (title, icon, links, index) => `<details class="nav-disclosure" name="nav-explore">
+        <summary class="nav-item">${USIcon(icon)}<span>${title}</span><i class="nav-chevron" aria-hidden="true"></i></summary>
+        <div class="nav-submenu"><ul>${links.map(item=>'<li>'+link(item)+'</li>').join('')}</ul>
+        <div class="nav-submenu-index">${link(index)}</div></div></details>`;
+    return [
+        group('Vakantietypes','park',landing('Niveau2-Wat.html','what',rename(relevant('what',DATA.what()))),['Niveau2-Wat.html','Alle vakantietypes']),
+        group('Bestemmingen','globe',destinations,['Niveau2-Waar.html','Alle bestemmingen']),
+        group('Reisgezelschap','people',landing('Niveau2-Wie.html','who',rename(relevant('who',DATA.who()))),['Niveau2-Wie.html','Alle reisgezelschappen']),
+        group('Thema’s','spark',themes,['themas.html','Alle thema’s'])
+    ].join('');
+}
+
+function selectedAccommodationLabel(count) {
+    return count ? `${count} passende ${count===1?'accommodatie':'accommodaties'}` : 'Geen passende accommodaties';
+}
+
 function renderHeader(activePage = '') {
     const header = document.querySelector('.site-header .inner');
     if (!header) return;
@@ -856,15 +905,10 @@ function renderHeader(activePage = '') {
               <a class="nav-item" href="accommodaties.html">${USIcon('pin')}<span><strong>Alle accommodaties</strong><small>Bekijk en filter alle adressen</small></span><i aria-hidden="true">→</i></a>
             </section>
             <section class="nav-group" aria-labelledby="nav-verkennen"><h2 id="nav-verkennen">Verken op je eigen manier</h2>
-              <div class="nav-line-grid">
-                <a class="nav-item" href="Niveau2-Wat.html">${USIcon('park')}<span>Vakantietypes</span><i aria-hidden="true">›</i></a>
-                <a class="nav-item" href="Niveau2-Waar.html">${USIcon('globe')}<span>Bestemmingen</span><i aria-hidden="true">›</i></a>
-                <a class="nav-item" href="Niveau2-Wie.html">${USIcon('people')}<span>Reisgezelschap</span><i aria-hidden="true">›</i></a>
-              </div>
+              <div class="nav-explore-grid">${renderExploreMenu()}</div>
             </section>
             <section class="nav-group" aria-labelledby="nav-inspiratie"><h2 id="nav-inspiratie">Inspiratie & redactie</h2>
               <div class="nav-line-grid">
-                <a class="nav-item" href="index.html#ontdek-meer">${USIcon('spark')}<span>Thema’s</span><i aria-hidden="true">›</i></a>
                 <a class="nav-item" href="blogs.html">${USIcon('book')}<span>Blogs &amp; tips</span><i aria-hidden="true">›</i></a>
                 <a class="nav-item" href="reisverslagen.html">${USIcon('book')}<span>Reisverslagen</span><i aria-hidden="true">›</i></a>
                 <a class="nav-item" href="over-ons.html">${USIcon('people')}<span>Over de redactie</span><i aria-hidden="true">›</i></a>

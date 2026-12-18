@@ -11,7 +11,7 @@
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="0">
     <title>Wat voor vakantie? · Urlaubspotter</title>
-    <link rel="stylesheet" href="site.css?v=20261218-inspiratie1">
+    <link rel="stylesheet" href="site.css?v=20261218-menu1">
     <link rel="stylesheet" href="inspiration-tabs.css?v=20261218-inspiratie1">
     <!-- Premium category hero — geactiveerd voor alle WAT-presets
          (hotel / camping / vakantiepark, met of zonder sub) via
@@ -94,8 +94,8 @@
 <script src="site-data.js?v=20261218-details3"></script>
 <script src="sub-context.js?v=1"></script>
 <script src="context-copy.js?v=1"></script>
-<script src="site.js?v=20261218-niches2"></script>
-<script src="discover.js?v=20261218-niches2"></script>
+<script src="site.js?v=20261218-menu1"></script>
+<script src="discover.js?v=20261218-menu1"></script>
 <script src="inspiration-tabs.js?v=20261218-niches2"></script>
 <script src="premium-page.js?v=20261218-niches2"></script>
 <script>
@@ -143,7 +143,7 @@
 
         // Geschikte accommodaties — sub-aware filtering.
         const matches = DATA.filterWithSub({ what: whatPre, sub: subPre, exactSub: true });
-        document.getElementById('matches-title').textContent = `${matches.filter(a=>a.photo).length} met foto · ${matches.length} passend`;
+        document.getElementById('matches-title').textContent = selectedAccommodationLabel(matches.length);
         document.getElementById('matches-lead').textContent = `Accommodaties die passen bij ${mainLabel.toLowerCase()}.`;
         const allLinkParams = subPre ? `?what=${whatPre}&sub=${subPre}` : `?what=${whatPre}`;
         document.getElementById('matches-all-link').href = `Navigatie.html${allLinkParams}`;

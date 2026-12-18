@@ -7,7 +7,7 @@
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="0">
     <title>Wie + Waar · Urlaubspotter</title>
-    <link rel="stylesheet" href="site.css?v=20261218-inspiratie1">
+    <link rel="stylesheet" href="site.css?v=20261218-menu1">
     <link rel="stylesheet" href="inspiration-tabs.css?v=20261218-inspiratie1">
     <!-- Premium category hero — overlay'd op deze Wie+Waar pagina.
          Geen WAT in de context, dus de theme komt uit de
@@ -94,8 +94,8 @@
 <script src="site-data.js?v=20261218-details3"></script>
 <script src="sub-context.js?v=1"></script>
 <script src="context-copy.js?v=1"></script>
-<script src="site.js?v=20261218-niches2"></script>
-<script src="discover.js?v=20261218-niches2"></script>
+<script src="site.js?v=20261218-menu1"></script>
+<script src="discover.js?v=20261218-menu1"></script>
 <script src="inspiration-tabs.js?v=20261218-niches2"></script>
 <script src="premium-page.js?v=20261218-niches2"></script>
 <script>
@@ -134,7 +134,7 @@
 
     const filtered = DATA.filterWithSub({ who, where, region });
     renderListingPreview('listing', filtered, { limit: 9, photosOnly: true });
-    document.getElementById('listing-title').textContent = `${filtered.filter(a=>a.photo).length} met foto · ${filtered.length} passend`;
+    document.getElementById('listing-title').textContent = selectedAccommodationLabel(filtered.length);
     document.getElementById('all-link').href = `Navigatie.html?${new URLSearchParams({who, where, ...(region?{region}:{})}).toString()}`;
 
     renderBlogPreview('blog-preview', `${whoLabel || ''} ${whereLabel || ''}`.trim() || 'Vakantie');

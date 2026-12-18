@@ -169,5 +169,12 @@ window.USDiscover = (() => {
         if(ctx.what==='hotel'||ctx.what==='wellness')return (pref&&results.find(a=>a.cmsId.includes(pref)))||results.find(a=>a.type==='hotel')||null;
         return (pref&&results.find(a=>a.cmsId.includes(pref)))||results[0]||null;
     }
-    return {themes,cards,contextThemes,feature,page,heroPhoto,inspirationChoices};
+    function available() {
+        const list=matches();
+        return themes.map(t=>[t,list.filter(t.fit)]).filter(([,rows])=>rows.length>0);
+    }
+    function index(root) {
+        root.innerHTML=available().map(([t,rows])=>desc(t,rows,{})).join('');
+    }
+    return {themes,cards,contextThemes,feature,page,heroPhoto,inspirationChoices,available,index};
 })();
