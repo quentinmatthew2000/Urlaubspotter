@@ -1,37 +1,37 @@
 /* Redactionele selectie. Typefoto’s uitsluitend met bevestigde match en gebruiksrechten. */
 window.USDetailStays = {
   "park-fitz-roy": [
-  {
-    "name": "Standaardkamer",
-    "meta": "25 m² · via lift bereikbaar",
-    "note": "Kingsize bed en inloopdouche.",
-    "url": "https://fitz-roy.nl/urban-hotel/"
-  },
-  {
-    "name": "Patiokamer",
-    "meta": "25 m² · begane grond",
-    "note": "Kijkt uit op de Urban Garden.",
-    "url": "https://fitz-roy.nl/urban-hotel/"
-  },
-  {
-    "name": "Superiorkamer",
-    "meta": "30 m² · alleen via de trap",
-    "note": "Met kingsize bed en inloopdouche.",
-    "url": "https://fitz-roy.nl/urban-hotel/"
-  },
-  {
-    "name": "Junior suite",
-    "meta": "38 m²",
-    "note": "Met ligbad voor twee en een aparte inloopdouche.",
-    "url": "https://fitz-roy.nl/urban-hotel/"
-  },
-  {
-    "name": "Residential Suite",
-    "meta": "70 m²",
-    "note": "De grootste suite, met jetbad en inloopdouche.",
-    "url": "https://fitz-roy.nl/urban-hotel/"
-  }
-],
+    {
+      "name": "Standaardkamer",
+      "meta": "25 m² · via lift bereikbaar",
+      "note": "Kingsize bed en inloopdouche.",
+      "url": "https://fitz-roy.nl/urban-hotel/"
+    },
+    {
+      "name": "Patiokamer",
+      "meta": "25 m² · begane grond",
+      "note": "Kijkt uit op de Urban Garden.",
+      "url": "https://fitz-roy.nl/urban-hotel/"
+    },
+    {
+      "name": "Superiorkamer",
+      "meta": "30 m² · alleen via de trap",
+      "note": "Met kingsize bed en inloopdouche.",
+      "url": "https://fitz-roy.nl/urban-hotel/"
+    },
+    {
+      "name": "Junior suite",
+      "meta": "38 m²",
+      "note": "Met ligbad voor twee en een aparte inloopdouche.",
+      "url": "https://fitz-roy.nl/urban-hotel/"
+    },
+    {
+      "name": "Residential Suite",
+      "meta": "70 m²",
+      "note": "De grootste suite, met jetbad en inloopdouche.",
+      "url": "https://fitz-roy.nl/urban-hotel/"
+    }
+  ],
   "park-de-zandstuve": [
     {
       "name": "Vechtdallodge",
@@ -457,6 +457,94 @@ window.USDetailStays = {
       "note": "Op de camping, bij een gedeeld toiletgebouw.",
       "url": "https://www.leistert.nl/accommodaties/4-persoons-safari-tent",
       "editorialGallery": "https://www.kidsvakantiegids.nl/recreatiepark-de-leistert/accommodaties"
+    }
+  ],
+  "park-rcn-de-jagerstee": [
+    {
+      "name": "Kampeerplaats",
+      "meta": "Bosligging · stroomaansluiting",
+      "note": "Een plek op een kampeerveld met bomen eromheen.",
+      "url": "https://www.rcn.nl/nl/vakantieparken/nederland/veluwe/rcn-de-jagerstee/kamperen/rcn-de-jagerstee-kampeerplaats"
+    },
+    {
+      "name": "Comfortkampeerplaats",
+      "meta": "Privé sanitair",
+      "note": "Met een verwarmde eigen douche en toilet.",
+      "url": "https://www.rcn.nl/nl/vakantieparken/nederland/veluwe/rcn-de-jagerstee/kamperen/rcn-de-jagerstee-comfort-kampeerplaats-met-prive-sanitair"
+    },
+    {
+      "name": "Camperplaats",
+      "meta": "Verharde ondergrond",
+      "note": "Een vlakke, verharde plek voor een camper.",
+      "url": "https://www.rcn.nl/nl/vakantieparken/nederland/veluwe/rcn-de-jagerstee/kamperen/rcn-de-jagerstee-camperplaats"
+    }
+  ],
+  "park-thermen-bussloo": [
+    {
+      "name": "Luxe kamer",
+      "meta": "Bos- of meerzicht",
+      "note": "Een balkon of terras is een optie, niet standaard.",
+      "url": "https://www.thermenbussloo.nl/wellnesshotel/kamertypes/luxe-kamer"
+    },
+    {
+      "name": "Luxe suite",
+      "meta": "Eigen balkon",
+      "note": "Met jacuzzi en dubbele regendouche.",
+      "url": "https://www.thermenbussloo.nl/wellnesshotel/kamertypes/luxe-suite"
+    }
+  ],
+  "park-sanadome": [
+    {
+      "name": "Deluxe",
+      "meta": "Hotelkamer",
+      "note": "Bekijk de bedindeling en voorwaarden voor je reisdata.",
+      "url": "https://sanadome.nl/hotel/"
+    },
+    {
+      "name": "Superior",
+      "meta": "Hotelkamer",
+      "note": "Vergelijk bij het hotel de indeling en voorzieningen met de Deluxe.",
+      "url": "https://sanadome.nl/hotel/"
+    },
+    {
+      "name": "Aangepaste hotelkamer",
+      "meta": "Toegankelijk verblijf",
+      "note": "Vraag vooraf of de indeling past bij jouw specifieke behoeften.",
+      "url": "https://sanadome.nl/hotel/"
+    }
+  ],
+  "park-fort-resort-beemster": [
+    {
+      "name": "Fortkamer",
+      "meta": "In het fort",
+      "note": "Overnacht in het historische fort zelf.",
+      "url": "https://fortresortbeemster.nl/hotel/kamers-en-tarieven"
+    },
+    {
+      "name": "Fortwachterskamer",
+      "meta": "Voormalige fortwachterswoning",
+      "note": "Deze kamer ligt niet in het fort zelf.",
+      "url": "https://fortresortbeemster.nl/hotel/kamers-en-tarieven"
+    }
+  ],
+  "park-haarhuis": [
+    {
+      "name": "Royal Loft",
+      "meta": "40 m² · twee verdiepingen",
+      "note": "Apart woon- en slaapgedeelte, kitchenette en een trap in de loft.",
+      "url": "https://hotelhaarhuis.nl/nl/hotel/kamers/royal-loft"
+    },
+    {
+      "name": "Heritage Sauna Room",
+      "meta": "16 m² · privésauna",
+      "note": "Met barrel sauna en regendouche.",
+      "url": "https://hotelhaarhuis.nl/nl/hotel/kamers/heritage-sauna-room"
+    },
+    {
+      "name": "Signature Suite",
+      "meta": "Vrijstaand ligbad",
+      "note": "Vergelijk met een kamer met douche als dat beter past.",
+      "url": "https://hotelhaarhuis.nl/nl/hotel/kamers"
     }
   ]
 };

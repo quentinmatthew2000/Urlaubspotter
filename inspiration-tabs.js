@@ -1090,7 +1090,7 @@
                 if(target.searchParams.has('what') && q.what!==base.what && !target.searchParams.has('sub'))q.sub=null;
                 if(id==='vakantietype' && target.searchParams.has('what')&&!target.searchParams.has('sub'))q.sub=null;
                 const matching=exactMatches(q);
-                if(!matching.length) continue;
+                if(!matching.some(a=>a.photo)) continue;
                 if(['who','what','where','region','sub'].every(k=>(q[k]||null)===(base[k]||null)))continue;
                 const fields=Object.entries(q).filter(([,v])=>v);
                 const dest=q.where||q.region;
@@ -1132,7 +1132,7 @@
         }
 
         let activeTab = orderedTabIds[0];
-        let expanded = false;
+        
         const compactHome = opts.compactHome === true && !hasAnyContext;
         const compact = compactHome || contextual;
         function visibleChoices(){
@@ -1143,9 +1143,8 @@
             const seen=new Set(fits.map(x=>x.href));
             const supplementary=contextOptions(activeTab).filter(x=>!seen.has(x.href));
             const merged=[...fits,...supplementary];
-            return activeTab==='populair'?merged.slice(0,14):merged;
+            return merged.slice(0, activeTab==='populair' ? 12 : 10);
         }
-        const showMore = () => compact && visibleChoices().length>4;
 
         function tabsHTML() {
             return tabsInOrder().map(t => `
@@ -1238,16 +1237,53 @@
             return tab.items;
         }
 
+        const audiencePhrases = {
+            'families-kids':'met kinderen', 'families-babies':'met baby’s en peuters',
+            'families-teens':'met tieners', couples:'voor twee', friends:'met vrienden',
+            seniors:'voor senioren', solo:'voor je soloreis', pets:'met je hond'
+        };
+        const typePhrases = {
+            camping:'Kamperen', glamping:'Glamping', hotel:'Een hotel', 'holiday-park':'Vakantieparken',
+            wellness:'Wellness', 'city-trip':'Een stadsweekend', 'adventure-trip':'Actief op vakantie',
+            sun:'Een zonvakantie', winter:'Wintersport'
+        };
+        const subtypePhrases = {
+            'camping:waterpark':'Campings met aquapark', 'camping:kids':'Kindercampings',
+            'camping:zee':'Kamperen aan zee', 'holiday-park:zwemparadijs':'Zwemparken',
+            'hotel:boutique':'Boetiekhotels', 'hotel:design':'Designhotels',
+            'hotel:wellness':'Wellnesshotels', 'hotel:city':'Hotels in de stad'
+        };
+        function choiceTitle(item){
+            if(!contextual && !item.title.includes('+')) return item.title;
+            const p=new URL(item.href,location.href).searchParams;
+            const who=p.get('who'),what=p.get('what'),sub=p.get('sub'),where=p.get('where'),region=p.get('region');
+            const trip=(sub&&(subtypePhrases[what+':'+sub]||DATA.subLabel(what,sub)))||typePhrases[what]||DATA.label('what',what)||'Op vakantie';
+            const audience=audiencePhrases[who]||'';
+            const dest=_destSuffix(where,region).trim();
+            const lower=s=>s?s[0].toLocaleLowerCase('nl-NL')+s.slice(1):'';
+            const upper=s=>s?s[0].toLocaleUpperCase('nl-NL')+s.slice(1):'';
+            if(activeTab==='reisgezelschap' && contextWhat && (contextWhere||contextRegion)) return upper(audience||trip);
+            if(activeTab==='bestemmingen' && contextWho && contextWhat) return upper(dest||trip);
+            if(activeTab==='vakantietype' && contextWho && (contextWhere||contextRegion)) return trip;
+            if(what&&who&&where) return trip+' '+audience+' '+dest;
+            if(what&&who) return trip+' '+audience+(dest?' '+dest:'');
+            if(what&&dest) return trip+' '+dest;
+            if(who&&dest) return 'Op vakantie '+audience+' '+dest;
+            if(who) return upper(audience);
+            if(dest) return upper(dest);
+            return what?trip:lower(item.title).replace(/\s*\+\s*/g,' · ');
+        }
         function gridHTML() {
             const items = visibleChoices();
-            const fold=compact&&items.length>4;
             if(!items.length)return '<p class="it-empty">Bij deze filters zijn nog geen extra combinaties beschikbaar.</p>';
-            return items.map((it,i) => `
-                <a class="it-item${fold && i>=4 ? " it-extra-item"+(i>=8?" it-extra-desktop":"") : ""}" href="${it.href}">
-                    <span class="it-item-icon" aria-hidden="true">${window.USIcon?.(it.title) || ""}</span>
-                    <span class="it-item-title">${it.escaped?it.title:escapeHTML(it.title)}</span>
-                </a>
-            `).join("");
+            return items.map(it => {
+                const title=choiceTitle(it);
+                return `
+                    <a class="it-item" href="${escapeHTML(it.href)}">
+                        <span class="it-item-icon" aria-hidden="true">${window.USIcon?.(title) || ""}</span>
+                        <span class="it-item-title">${escapeHTML(title)}</span>
+                    </a>`;
+            }).join("");
         }
 
         function render() {
@@ -1259,10 +1295,9 @@
                             ${tabsHTML()}
                         </div>
                     </div>
-                    <div class="it-grid${showMore()&&!expanded?" it-is-collapsed":""}" id="${containerId}-panel" data-it-grid role="tabpanel" aria-label="${escapeHTML(tabsInOrder().find(t=>t.id===activeTab).label)}">
+                    <div class="it-grid" id="${containerId}-panel" data-it-grid role="tabpanel" aria-label="${escapeHTML(tabsInOrder().find(t=>t.id===activeTab).label)}">
                         ${gridHTML()}
                     </div>
-                    ${compact?`<button type="button" class="it-more" data-it-more aria-expanded="false" aria-controls="${containerId}-panel"${showMore()?"":" hidden"}>Meer inspiratie</button>`:""}
                 </section>
             `;
             updateOverflowHint();
@@ -1276,31 +1311,13 @@
             tabs.classList.toggle("has-overflow", overflowing);
         }
 
-        function syncPresentation() {
-            if (!compact) return;
-            const grid=container.querySelector("[data-it-grid]");
-            const button=container.querySelector("[data-it-more]");
-            if (grid) grid.classList.toggle("it-is-collapsed",showMore()&&!expanded);
-            if (button) {
-                button.hidden=!showMore();
-                button.setAttribute("aria-expanded",String(expanded));
-                button.textContent=expanded?"Minder inspiratie":"Meer inspiratie";
-            }
-        }
-
         function bindEvents() {
             container.addEventListener("click", (e) => {
-                if (compact && e.target.closest("[data-it-more]")) {
-                    expanded=!expanded;
-                    syncPresentation();
-                    return;
-                }
                 const tab = e.target.closest("[data-it-tab]");
                 if (!tab) return;
                 const next = tab.dataset.itTab;
                 if (next === activeTab) return;
                 activeTab = next;
-                expanded=false;
                 // Re-render alleen tab-states + grid; geen page reload.
                 container.querySelectorAll(".it-tab").forEach(b => {
                     const isActive = b.dataset.itTab === activeTab;
@@ -1313,7 +1330,7 @@
                     const label=tabsInOrder().find(t=>t.id===activeTab)?.label;
                     if(label)grid.setAttribute("aria-label",label);
                 }
-                syncPresentation();
+                updateOverflowHint();
             });
 
             // Update overflow-hint bij resize zodat de chevron alleen

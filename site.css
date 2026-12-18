@@ -2524,3 +2524,13 @@ body.nav-open {touch-action:auto}
 .context-advice-section.section {padding-top:2px;padding-bottom:17px}
 .context-advice-section .context-advice {margin-top:0}
 .context-advice-section .context-advice ul {margin-bottom:0}
+
+/* Direct access to profiles without publication-cleared photography. */
+.listing-text-options{grid-column:1/-1;padding:1rem 1.15rem;border:1px solid #dce5ed;border-radius:12px;background:#f8fafc;color:#26394d}
+.listing-text-options h3{margin:0 0 .45rem;font-size:1rem}
+.listing-text-options ul{margin:0;padding-left:1.15rem}
+.listing-text-options li{padding:.25rem 0}
+.listing-text-options a{color:#1b5682;text-decoration:underline;text-underline-offset:.18em}
+.listing-text-options li span{color:#53677b;margin-left:.35rem;font-size:.88rem}
+.detail-photo-credit{margin:.5rem 0 .85rem;font-size:.81rem;color:#52647a}
+.detail-photo-credit a{color:inherit;text-decoration:underline;text-underline-offset:.15em}

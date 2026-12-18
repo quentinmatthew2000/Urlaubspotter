@@ -711,35 +711,17 @@ const app = {
         }
         noResults.style.display = 'none';
 
-        grid.innerHTML = filtered.map(acc => {
-            // Listing-card tags: type-tag + ligging-tag + tot 3
-            // facility-tags afgeleid uit acc.facilityKeys via de
-            // canonieke labels.facilities-map. Geeft elke kaart 3-5
-            // betekenisvolle chips i.p.v. de oude 2. Dedupliceert
-            // op label-niveau zodat we geen "Hotel · Hotel" krijgen
-            // wanneer een what-/facility-key naar dezelfde tekst
-            // resolved.
-            const seen = new Set();
-            const pushUnique = (txt, target) => {
-                if (txt && !seen.has(txt)) { seen.add(txt); target.push(txt); }
-            };
-            const tagLabels = [];
-            (acc.whatKeys || []).slice(0, 1).forEach(k => pushUnique(this.labels.what[k], tagLabels));
-            (acc.locationKeys || []).slice(0, 1).forEach(k => pushUnique(this.labels.location[k], tagLabels));
-            (acc.facilityKeys || []).slice(0, 3).forEach(k => pushUnique(this.labels.facilities[k], tagLabels));
-            return `
-                <a class="accommodation-card" href="${USCatalog.detail(acc)}">
-                    ${acc.image ? `<img src="${acc.image}" alt="${acc.alt||acc.name}" loading="lazy">` : ''}
-                    <div class="accommodation-card-content">
-                        <h3>${acc.name}</h3>
-                        <p class="accommodation-card-location">${acc.location}</p>
-                        <div class="accommodation-card-rating">${USCatalog.badge(acc)}</div>
-                        <div class="accommodation-card-price">Bekijk park</div>
-                        ${USCatalog.comparison(acc)}
-                    </div>
-                </a>
-            `;
-        }).join('');
+        grid.innerHTML = filtered.filter(acc=>acc.photo).map(acc=>`
+            <a class="accommodation-card" href="${USCatalog.detail(acc)}">
+                ${USCatalog.photo(acc)}
+                <div class="accommodation-card-content">
+                    <h3>${acc.name}</h3>
+                    <p class="accommodation-card-location">${acc.location}</p>
+                    <div class="accommodation-card-rating">${USCatalog.badge(acc)}</div>
+                    <div class="accommodation-card-price">Bekijk verblijf</div>
+                    ${USCatalog.comparison(acc)}
+                </div>
+            </a>`).join('')+unillustratedStays(filtered);
     },
 
     // ========== RENDER: DETAIL (Niveau 5) ==========
@@ -753,7 +735,7 @@ const app = {
         // met de actie-iconen op mobile en perste de title-breedte.
         // Sterren-rating is nog steeds zichtbaar in "In het Kort"
         // (acc.rating/10) + de reviews-rail verderop.
-        document.getElementById('detail-title').textContent = acc.name;
+        document.getElementById('detail-title').innerHTML = acc.name;
         const verified = acc.editorialStatus === 'VERIFIED';
         const status=document.getElementById('detail-editorial-label');
         status.dataset.kind=verified?'verified':'curated';
@@ -774,18 +756,23 @@ const app = {
             </div>
         `).join('');
 
+        const photoCredit=document.getElementById('detail-photo-credit');
+        photoCredit.hidden=!acc.photo||!acc.credit;
+        photoCredit.innerHTML=photoCredit.hidden?'':'Foto: '+(acc.photoSource?'<a href="'+acc.photoSource+'" target="_blank" rel="noopener noreferrer">'+acc.credit+'</a>':acc.credit)
+            +(acc.photoLicenseUrl?' · <a href="'+acc.photoLicenseUrl+'" target="_blank" rel="noopener noreferrer">'+acc.photoLicense+'</a> · verkleind':'');
         const photoLink = document.getElementById('detail-official-photos');
-        const fitzRoyPhotos = acc.cmsId === 'park-fitz-roy';
-        photoLink.hidden = !fitzRoyPhotos;
-        if(fitzRoyPhotos) photoLink.href = 'https://fitz-roy.nl/urban-hotel/';
+        const officialGallery = window.USDetailInfoData?.[acc.route]?.gallery || (acc.cmsId === 'park-fitz-roy' ? 'https://fitz-roy.nl/urban-hotel/' : '');
+        photoLink.hidden = !officialGallery && !!acc.images.length;
+        const fallbackURL = new DOMParser().parseFromString(acc.url, 'text/html').body.textContent;
+        if(!photoLink.hidden) photoLink.href = officialGallery || fallbackURL;
         else photoLink.removeAttribute('href');
 
         const escape=USCatalog.esc;
         const clean = list => [...new Map(list.filter(Boolean).map(x=>[x.trim().toLowerCase(),x.trim()])).values()];
         const audience=clean((acc.whoKeys||[]).map(k=>this.labels.who[k]));
-        const summary=(term,content,cls='')=>content?'<div class="detail-fit-item '+cls+'"><dt>'+(cls==='detail-fit-note'?'<span class="detail-tip-icon" aria-hidden="true">i</span>':'')+term+'</dt><dd>'+escape(content)+'</dd></div>':'';
+        const summary=(term,content,cls='')=>content?'<div class="detail-fit-item '+cls+'"><dt>'+(cls==='detail-fit-note'?'<span class="detail-tip-icon" aria-hidden="true">i</span>':'')+term+'</dt><dd>'+content+'</dd></div>':'';
         const primary=acc.editorial||'';
-        document.getElementById('ihk-list').innerHTML='<dl class="detail-fit-grid">'+summary('Waarom deze plek past',primary,'detail-fit-main')+summary('Voor wie',audience.join(' · '))+summary('Goed om vooraf te weten',acc.goodToKnow||'','detail-fit-note')+'</dl>';
+        document.getElementById('ihk-list').innerHTML='<dl class="detail-fit-grid">'+summary('Waarom deze plek past',primary,'detail-fit-main')+summary('Voor wie',escape(audience.join(' · ')))+summary('Goed om vooraf te weten',acc.goodToKnow||'','detail-fit-note')+'</dl>';
 
         document.getElementById('detail-location').innerHTML='<span aria-hidden="true">'+(window.USIcon?.('pin')||'')+'</span> '+escape(acc.location);
         document.getElementById('detail-description').innerHTML = acc.description;
@@ -816,7 +803,7 @@ const app = {
         }
 
         // Sticky CTA
-        document.getElementById('sticky-cta-title').textContent = acc.name;
+        document.getElementById('sticky-cta-title').innerHTML = acc.name;
         let propertyUrl = '';
         try { const u=new URL(acc.url); if(u.protocol==='https:'||u.protocol==='http:')propertyUrl=u.href; } catch {}
         for (const id of ['sticky-provider-link','detail-provider-link']) {
@@ -883,29 +870,24 @@ const app = {
         petsEl.textContent=pets.length?'Met huisdier: '+pets.join(', ')+'. Vraag bij het boeken naar de voorwaarden.':'';
         window.USDetailPractical?.render(acc, propertyUrl);
 
-        // Vergelijkbare accommodaties: match op zelfde where of gedeelde what,
-        // huidige uitsluiten, altijd minstens 3 resultaten tonen (pad aan met
-        // best-gewaardeerde populaire items als er te weinig matches zijn).
-        const curWhere = acc.whereKey || acc.where;
-        const curWhat = acc.whatKeys || acc.what || [];
-        const pool = (typeof SITE_DATA !== 'undefined' && SITE_DATA.accommodations) || [];
-        const seen = new Set([acc.id]);
-        const matches = pool.filter(a => {
-            if (seen.has(a.id)) return false;
-            return a.where === curWhere || (a.what || []).some(w => curWhat.includes(w));
-        });
-        matches.forEach(a => seen.add(a.id));
-        // Fallback: vul aan met top-rated andere accommodaties
-        const padding = pool
-            .filter(a => !seen.has(a.id))
-            .sort((a, b) => (b.rating || 0) - (a.rating || 0));
-        const alts = matches.concat(padding).slice(0, 4);
+        // A related card must have a genuine cover and match the type or area.
+        const kinds = ['hotel','camping','holiday-park'];
+        const currentKinds = kinds.filter(k=>acc.what.includes(k));
+        const score = a => {
+            const sameKind = currentKinds.some(k=>a.what.includes(k));
+            const sameArea = a.country === acc.country && a.where === acc.where;
+            if (!sameKind && !sameArea) return 0;
+            const share = (x,y) => x.filter(k=>y.includes(k)).length;
+            return 1 + (sameKind?12:0) + (sameArea?8:0) + (a.country===acc.country?2:0)
+                + 2*share(a.who,acc.who) + share(a.rawFacilities,acc.rawFacilities);
+        };
+        const alts = SITE_DATA.accommodations.filter(a=>a.id!==acc.id&&a.photo)
+            .map(a=>[a,score(a)]).filter(([,n])=>n>0)
+            .sort((a,b)=>b[1]-a[1]||a[0].name.localeCompare(b[0].name,'nl'))
+            .slice(0,4).map(([a])=>a);
+        const alternatives=document.getElementById('alternatives-grid');
+        alternatives.closest('.alternatives-section').hidden=!alts.length;
 
-        // Kleine deterministische gradient per id, zelfde aanpak als elders
-        const ALT_GRADIENTS = [
-            ['#4facfe','#00c6ff'], ['#43e97b','#38f9d7'], ['#f093fb','#f5576c'],
-            ['#fa709a','#fee140'], ['#667eea','#764ba2'], ['#84fab0','#8fd3f4']
-        ];
         // Match signals + check-svg uit site.js gebruiken — zelfde
         // recommendation-taal als "Voor jou geselecteerd" cards.
         // Fallback: als buildMatchSignals niet beschikbaar is (oude
@@ -913,9 +895,7 @@ const app = {
         // crashen.
         const hasSignals = typeof buildMatchSignals === 'function';
         const checkSvg = '<svg class="match-check-icon" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.5 8.5l3 3 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-        document.getElementById('alternatives-grid').innerHTML = alts.map(a => {
-            const [c1, c2] = ALT_GRADIENTS[a.id % ALT_GRADIENTS.length];
-            const emoji = a.emoji || '🏝️';
+        alternatives.innerHTML = alts.map(a => {
             const signals = hasSignals ? buildMatchSignals(a) : [];
             const matchesHtml = signals.length
                 ? `<ul class="listing-card-matches" aria-label="Waarom dit past">
@@ -924,7 +904,7 @@ const app = {
                 : '';
             return `
                 <a class="card" href="Navigatie.html?acc=${a.id}" style="text-decoration:none;color:inherit;">
-                    <div class="card-img-fallback" style="display:flex;align-items:center;justify-content:center;font-size:2.6rem;background:linear-gradient(135deg,${c1} 0%,${c2} 100%);color:white;">${USCatalog.photo(a) || emoji}</div>
+                    <div class="card-img-fallback">${USCatalog.photo(a)}</div>
                     <div class="card-content">
                         <h3>${a.name}</h3>
                         <p class="card-location">📍 ${a.location}</p>

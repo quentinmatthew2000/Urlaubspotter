@@ -690,11 +690,11 @@
                :`<div class="subtype-cover-placeholder" aria-hidden="true">${window.USIcon?.(q.sub||q.what)||''}</div>`;
            return `<a href="${esc(window.USCategoryRoute(q))}"${current?' aria-current="page"':''}${empty?' class="type-empty"':''}>${coverHTML}<span class="subtype-card-label"><strong>${esc(label)}</strong>${empty?'':`<small>${count} ${count===1?'adres':'adressen'}</small>`}</span></a>`;
         };
-        const backed=stores.filter(x=>x.count||(types&&(!x.q.sub||ctx.sub===x.q.sub)));
+        const backed=stores.filter(x=>x.cover);
         const waiting=types?stores.filter(r=>!backed.includes(r)):[];
-        if(!backed.length)return false;
+        if(!backed.length&&!waiting.length)return false;
         after.insertAdjacentHTML(beforeInspiration?'beforebegin':'afterend',`<nav class="section subtype-guide subtype-guide--visual subtype-guide--${esc(ctx.what||'categories')}" aria-label="${name}"><h2>${name}</h2><div class="subtype-photo-grid">${backed.map(r=>card(r)).join('')}</div>
-           ${waiting.length?`<details class="subtype-waiting"><summary>Bekijk andere types</summary><p>Voor deze types hebben we nog geen adressen binnen je selectie.</p><div class="subtype-pills">${waiting.map(r=>card(r,true)).join('')}</div></details>`:''}</nav>`);
+           ${waiting.length?`<details class="subtype-waiting"><summary>Bekijk andere types</summary><p>Deze types hebben nog geen foto of geen adressen binnen je selectie.</p><div class="subtype-pills">${waiting.map(r=>card(r,true)).join('')}</div></details>`:''}</nav>`);
         return true;
     }
 

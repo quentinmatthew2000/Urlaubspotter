@@ -88,39 +88,7 @@
             moreLink.href = config.resultsHref || ('accommodaties.html?' + params.toString());
         }
 
-        // Listing — eerste 8 resultaten, klikt door naar detail.
-        if (listingEl) {
-            if (list.length === 0) {
-                listingEl.innerHTML = `
-                    <div class="listing-empty">
-                        Nog geen accommodaties beschikbaar voor deze selectie —
-                        <a href="accommodaties.html">bekijk alle accommodaties</a>.
-                    </div>
-                `;
-            } else {
-                listingEl.innerHTML = [...list].sort((a,b) => Number(!!b.photo)-Number(!!a.photo)).slice(0, 8).map(a => {
-                    const slug = slugifyName(a.name);
-                    const grad = (typeof gradientFor === 'function')
-                        ? gradientFor(a)
-                        : 'linear-gradient(135deg, #4facfe 0%, #00c6ff 100%)';
-                    return `
-                        <a class="listing-card" href="${USCatalog.detail(a)}">
-                            <div class="listing-card-img" style="background: ${grad}">
-                                ${USCatalog.photo(a) || a.emoji || '🏝️'}
-                                <span class="listing-card-badge">${DATA.label('where', a.where)}</span>
-                            </div>
-                            <div class="listing-card-body">
-                                <h3>${a.name}</h3>
-                                <p class="listing-card-loc">📍 ${a.location}</p>
-                                ${USCatalog.comparison(a)}
-                                <div class="listing-card-foot">
-                                    <span class="listing-card-rating">${USCatalog.badge(a)}</span><span class="listing-card-price">Bekijk park</span>
-                                </div>
-                            </div>
-                        </a>`;
-                }).join('');
-            }
-        }
+        if (listingEl) renderListingPreview(listingEl.id,list,{limit:8});
     }
 
     function slugifyName(s) {

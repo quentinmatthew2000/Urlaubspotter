@@ -386,36 +386,37 @@ function buildMatchSignals(a) {
 }
 const _MATCH_CHECK_SVG = '<svg class="match-check-icon" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.5 8.5l3 3 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
-function renderListingPreview(containerId, accommodations, { limit = 6, photosOnly = false } = {}) {
-    const el = document.getElementById(containerId);
-    if (!el) return;
-    const list = accommodations.filter(a=>!photosOnly||a.photo).sort((a,b) => Number(!!b.photo)-Number(!!a.photo)).slice(0, limit);
-    if (list.length === 0) {
-        el.innerHTML = `<div class="listing-empty">${photosOnly && accommodations.length ? "Er staan nog geen accommodaties met foto in deze selectie." : "Geen accommodaties gevonden voor deze selectie."}</div>`;
-        return;
-    }
-    el.innerHTML = list.map(a => {
-        const hotel = a.what.includes('hotel');
-        const photoHint = a.cmsId === 'park-fitz-roy';
-        const place=DATA.label('where', a.where);
-        return `
-        <a class="listing-card${a.photo ? '' : ' listing-card--text'}" href="Navigatie.html?acc=${a.id}">
-            ${a.photo? `<div class="listing-card-img" style="background: ${gradientFor(a)}">
-                ${USCatalog.photo(a)}
+// Keep discoverable profiles without a rights-cleared cover out of photo cards.
+function unillustratedStays(list) {
+    const rows=list.filter(a=>!a.photo);
+    if(!rows.length)return '';
+    return `<section class="listing-text-options">
+        <h3>Ook passend, foto’s bij de aanbieder</h3>
+        <ul>${rows.map(a=>`<li><a href="${USCatalog.detail(a)}">${a.name}</a> <span>${a.location}</span></li>`).join('')}</ul>
+    </section>`;
+}
+function renderListingPreview(containerId, accommodations, {limit=6,photosOnly=false}={}) {
+    const el=document.getElementById(containerId);
+    if(!el)return;
+    const list=accommodations.filter(a=>a.photo).slice(0,limit);
+    const extra=photosOnly?'':unillustratedStays(accommodations);
+    el.innerHTML=list.map(a=>{
+        const place=DATA.label('where',a.where);
+        return `<a class="listing-card" href="${USCatalog.detail(a)}">
+            <div class="listing-card-img">${USCatalog.photo(a)}
                 <span class="listing-card-badge">${place}</span>
-            </div>` : ''}
+            </div>
             <div class="listing-card-body">
-                ${!a.photo && place ? `<span class="listing-card-category">${place}</span>` : ''}
                 <h3>${a.name}</h3>
                 <p class="listing-card-loc">${USIcon('pin')} ${a.location}</p>
                 ${USCatalog.comparison(a)}
-                ${photoHint ? '<p class="listing-card-gallery-note">Kamerfoto’s bij het hotel</p>' : ''}
                 <div class="listing-card-foot">
-                    <span class="listing-card-rating">${USCatalog.badge(a)}</span><span class="listing-card-price">${hotel?'Bekijk hotel':a.what.includes('camping')?'Bekijk camping':'Bekijk park'}</span>
+                    <span class="listing-card-rating">${USCatalog.badge(a)}</span><span class="listing-card-price">${a.what.includes('hotel')?'Bekijk hotel':a.what.includes('camping')?'Bekijk camping':'Bekijk park'}</span>
                 </div>
             </div>
         </a>`;
-    }).join('');
+    }).join('')+extra;
+    if(!list.length&&!extra)el.innerHTML=`<div class="listing-empty">${accommodations.length?'Er staan nog geen accommodaties met foto in deze selectie.':'Geen accommodaties gevonden voor deze selectie.'}</div>`;
 }
 
 // ---- Feature-card tags voor detail-pagina's ------------------------
