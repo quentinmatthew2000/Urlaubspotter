@@ -17,10 +17,56 @@ window.USDiscover = (() => {
          intro:'Wel dat buitengevoel, geen tent die je zelf moet opzetten. Deze plekken hebben glampingverblijven die bij aankomst al klaarstaan.',
          fit:a=>a.rawStayTypes.includes('glamping'), cover:'park-de-zeeuwse-kust',
          story:'de-zeeuwse-kust-in-drie-seizoenen', tips:['Vergelijk de indeling: slapen de kinderen in een aparte ruimte en kan die donker worden?','Check of je eigen sanitair hebt en wat er beschikbaar is om binnen te koken als het regent.']},
-        {key:'wellness',scene:{"photo":"thema-wellness-sfeer.webp","author":"Hotels 42","source":"https://commons.wikimedia.org/wiki/File:Spa_area.jpg","license":"CC0 1.0","licenseUrl":"https://creativecommons.org/publicdomain/zero/1.0/"},audiences:['couples'],icon:'water',href:'thema-wellness-voor-twee.html',title:'Wellness voor twee',category:'Samen ontspannen',intro:'Van thermale baden tot een hotel bij een saunacomplex. Kies vooral hoe jullie samen willen ontspannen.',fit:a=>a.what.includes('hotel')&&a.what.includes('wellness')&&a.who.includes('couples'),types:['hotel','wellness'],guide:'wellnesshotel-voor-twee-kiezen',tips:["Check of entree voor de spa is inbegrepen, en of je die op je aankomst- en vertrekdag kunt gebruiken.", "Vergelijk badkledingdagen en boek een massage of beautybehandeling los als die niet bij het arrangement zit."]},
-        {key:'boutique',scene:{"photo":"thema-boutique-sfeer.webp","author":"Shixart1985","source":"https://commons.wikimedia.org/wiki/File:Elegant_hotel_room_with_dining_setup_and_cozy_ambiance_near_the_city_center_in_the_early_morning.jpg","license":"CC BY 2.0","licenseUrl":"https://creativecommons.org/licenses/by/2.0/"},audiences:['seniors'],icon:'hotel',href:'thema-boutiquehotels-op-je-eigen-tempo.html',title:'Boutiquehotels op je eigen tempo',category:'Comfortabel de stad in',intro:'Een bijzonder stadshotel waar je na een museum, lunch of wandeling makkelijk kunt uitrusten.',fit:a=>a.what.includes('hotel')&&a.rawFacilities.includes('boutique')&&a.who.includes('seniors'),types:['hotel','city-trip'],guide:'boutiquehotel-comfortabel-stadsweekend',tips:["Kijk naar de foto’s van jouw kamertype, niet alleen naar de lobby. In een boetiekhotel kan elke kamer anders zijn: een lichte hoekkamer voelt heel anders dan een knusse kamer onder het dak.", "Kies waar je wakker wilt worden: een kamer aan de binnenplaats voor meer rust, of een kamer aan de straatkant voor uitzicht op de stad. Vraag het hotel welke kamers bij die voorkeur passen."]},
+        {key:'wellness',scene:{"photo":"thema-wellness-sfeer.webp","author":"Hotels 42","source":"https://commons.wikimedia.org/wiki/File:Spa_area.jpg","license":"CC0 1.0","licenseUrl":"https://creativecommons.org/publicdomain/zero/1.0/"},audiences:['couples'],icon:'water',href:'thema-wellness-voor-twee.html',title:'Wellness voor twee: rustig logeren of uitgebreid naar de spa',category:'Samen ontspannen',intro:'Van thermale baden tot een hotel bij een saunacomplex. Kies vooral hoe jullie samen willen ontspannen.',fit:a=>a.what.includes('hotel')&&a.what.includes('wellness')&&a.who.includes('couples'),types:['hotel','wellness'],guide:'spaweekend-met-verschillend-ritme',tips:["Check of entree voor de spa is inbegrepen, en of je die op je aankomst- en vertrekdag kunt gebruiken.", "Vergelijk badkledingdagen en boek een massage of beautybehandeling los als die niet bij het arrangement zit."]},
+        {key:'boutique',scene:{"photo":"thema-boutique-sfeer.webp","author":"Shixart1985","source":"https://commons.wikimedia.org/wiki/File:Elegant_hotel_room_with_dining_setup_and_cozy_ambiance_near_the_city_center_in_the_early_morning.jpg","license":"CC BY 2.0","licenseUrl":"https://creativecommons.org/licenses/by/2.0/"},audiences:['seniors'],icon:'hotel',href:'thema-boutiquehotels-op-je-eigen-tempo.html',title:'Boutiquehotels op je eigen tempo',category:'Comfortabel de stad in',intro:'Een bijzonder stadshotel waar je na een museum, lunch of wandeling makkelijk kunt uitrusten.',fit:a=>a.what.includes('hotel')&&a.rawFacilities.includes('boutique')&&a.who.includes('seniors'),types:['hotel','city-trip'],guide:'boutiquehotel-in-eigen-tempo',tips:["Kijk naar de foto’s van jouw kamertype, niet alleen naar de lobby. In een boetiekhotel kan elke kamer anders zijn: een lichte hoekkamer voelt heel anders dan een knusse kamer onder het dak.", "Kies waar je wakker wilt worden: een kamer aan de binnenplaats voor meer rust, of een kamer aan de straatkant voor uitzicht op de stad. Vraag het hotel welke kamers bij die voorkeur passen."]},
         {"key": "kustparken", "icon": "water", "types": ["holiday-park"], "href": "thema-vakantieparken-aan-zee.html", "title": "Vakantieparken aan zee", "category": "Dicht bij de kust", "intro": "Een huisje als uitvalsbasis en het strand voor de deur of op loopafstand. Ontdek welke parken bij jullie kustvakantie passen.", "cover": "park-beach-resort-nieuwvliet-bad", "story": "de-zeeuwse-kust-in-drie-seizoenen", "tips": ["Controleer de wandelroute naar het strand vanaf het huisje, niet alleen de afstand vanaf de ingang van het park.", "Kijk of er voor jullie reisperiode een overdekt alternatief op het park open is."],fit:a=>a.what.includes('holiday-park')&&a.rawFacilities.includes('aan-zee')},
-        {"key": "peuterpret", "audiences": ["families-babies", "families-kids"], "icon": "water", "types": ["holiday-park"], "href": "thema-vakantieparken-met-peuterbad.html", "title": "Vakantieparken met een peuterbad", "category": "Voor kleine waterratten", "intro": "Een ondiep bad om rustig aan het water te wennen. Deze vakantieparken hebben een apart peuterbad.", "cover": "park-de-huttenheugte", "story": null, "tips": ["Vraag of het peuterbad binnen of buiten ligt en of het tijdens jouw reis open is.", "Controleer of zwemluiers verplicht zijn en of je voor het zwembad moet reserveren."],fit:a=>a.what.includes('holiday-park')&&a.rawFacilities.includes('peuterbad')}
+        {"key": "peuterpret", "audiences": ["families-babies", "families-kids"], "icon": "water", "types": ["holiday-park"], "href": "thema-vakantieparken-met-peuterbad.html", "title": "Vakantieparken met een peuterbad", "category": "Voor kleine waterratten", "intro": "Een ondiep bad om rustig aan het water te wennen. Deze vakantieparken hebben een apart peuterbad.", "cover": "park-de-huttenheugte", "story": null, "tips": ["Vraag of het peuterbad binnen of buiten ligt en of het tijdens jouw reis open is.", "Controleer of zwemluiers verplicht zijn en of je voor het zwembad moet reserveren."],fit:a=>a.what.includes('holiday-park')&&a.rawFacilities.includes('peuterbad')},
+        {key:'solo-stad', icon:'hotel', types:['hotel','city-trip'], audiences:['solo'], href:'thema.html?thema=solo-stad',
+         title:'Alleen op stedentrip, zonder gedoe bij aankomst', category:'Makkelijk aankomen', guide:'eerste-soloweekend-zonder-auto',
+         intro:'Een stadshotel als uitvalsbasis: leg je bagage neer en begin je weekend met een wandeling die je zelf kiest.',
+         fit:a=>a.who.includes('solo')&&a.what.includes('hotel')&&(a.what.includes('city-trip')||a.rawFacilities.includes('city')),
+         tips:['Kijk wanneer de receptie sluit en hoe je vanaf het station of de parkeerplaats naar je hotel loopt.','Vergelijk een rustige kamer aan de binnenkant met een kamer aan de straatkant. Vraag wat beschikbaar is op je reisdata.']},
+        {key:'solo-buiten', icon:'camping', types:['camping','glamping'], audiences:['solo'], href:'thema.html?thema=solo-buiten',
+         title:'Alleen kamperen, midden in het groen', category:'Buiten zijn op je eigen ritme', guide:'alleen-kamperen-hut-of-tent',
+         intro:'Een groene plek als uitvalsbasis voor een wandeling of om juist een dag nergens heen te hoeven.',
+         fit:a=>a.who.includes('solo')&&a.what.includes('camping')&&a.rawFacilities.some(k=>['natuur','natuurcamping','bosrijke-omgeving'].includes(k)),
+         tips:['Check waar sanitair en receptie liggen en vraag of je ook laat kunt aankomen.','Bekijk of je meteen vanaf de camping kunt wandelen, en hoe je boodschappen kunt doen als je zonder auto reist.']},
+        {key:'vrienden-camping', icon:'camping', types:['camping','glamping'], audiences:['friends'], href:'thema.html?thema=vrienden-camping',
+         title:'Kamperen met vrienden die graag buiten zijn', category:'Samen iets ondernemen', guide:'vrienden-actief-kampeerweekend',
+         intro:'Een camping als uitvalsbasis om samen te wandelen, fietsen of het water op te gaan. Bekijk per plek wat je er echt kunt doen.',
+         fit:a=>a.who.includes('friends')&&a.what.includes('camping')&&a.rawFacilities.includes('actief-buiten'),
+         tips:['Vraag de camping vooraf of jullie als vriendengroep welkom zijn. Leeftijdsregels en een eventuele borg verschillen per adres.','Wil je kampeerplekken naast elkaar? Vraag wat de camping kan bevestigen voordat iedereen apart boekt.']},
+        {key:'vrienden-park', icon:'park', types:['holiday-park'], audiences:['friends'], href:'thema.html?thema=vrienden-park',
+         title:'Een huisje voor een weekend met vrienden', category:'Samen weg met zes of meer',
+         intro:'Dit zijn vakantieparken met een verblijf voor zes of meer personen. Check per huisje hoe de bedden zijn verdeeld en welke groepsregels gelden.',
+         fit:a=>a.who.includes('friends')&&a.what.includes('holiday-park')&&a.rawFacilities.includes('groep-6-plus'),
+         guide:'vriendenhuis-tel-slaapkamers',
+         tips:['Tel echte bedden, badkamers en zitplaatsen. “Voor acht personen” betekent niet altijd dat het huis geschikt is voor acht volwassenen.','Vraag het park naar regels voor vriendengroepen, een mogelijke borg en toegang tot het binnenbad.']},
+        {key:'hond-camping', icon:'pet', types:['camping','glamping'], audiences:['pets'], href:'thema.html?thema=hond-camping',
+         title:'Kamperen met je hond', category:'Samen naar buiten',
+         intro:'Zoek een camping waar voor jullie kampeerplek of huurverblijf is vastgelegd dat een hond welkom is.',
+         fit:a=>a.who.includes('pets')&&a.what.includes('camping')&&a.petAccommodationTypes.length>0,
+         guide:'camping-met-hond-plek-of-huur',
+         tips:['Controleer de regels voor jouw kampeerplek of huurverblijf, inclusief kosten en het aantal honden.','Kijk waar je meteen kunt wandelen en of honden daar aan de lijn moeten.']},
+        {key:'rustige-parken', icon:'park', types:['holiday-park'], audiences:['couples','seniors'], href:'thema.html?thema=rustige-parken',
+         title:'Een rustig weekend tussen het groen', category:'Een huisje op je eigen tempo',
+         intro:'Een huisje bij bos of water waar je zelf bepaalt hoeveel je wilt doen.',
+         fit:a=>a.what.includes('holiday-park')&&a.settings.includes('natuur')&&a.who.some(x=>x==='couples'||x==='seniors'),
+         guide:'rustig-vakantiepark-volwassenen',tips:['Gebruik de parkplattegrond om een ligging weg van doorgaand verkeer te zoeken.','Vraag of je de ligging echt kunt vastleggen. Buiten drukke periodes kunnen receptie en horeca andere tijden hebben.']},
+        {key:'all-inclusive', icon:'hotel', types:['hotel'], audiences:['families-kids','families-babies','families-teens'], href:'thema.html?thema=all-inclusive',
+         title:'All-inclusive met het gezin', category:'Kijk wat echt inbegrepen is',
+         intro:'Kies tussen een resort met veel op het terrein en een hotel waarvan je vaker naar buiten wilt.',
+         fit:a=>a.what.includes('hotel')&&a.rawFacilities.includes('all-inclusive'),guide:'all-inclusive-mallorca-gezin',tips:['Vergelijk een pakket met een los tarief voor jouw kamer en reisdata.','Controleer welke drankjes, snacks, strandvoorzieningen en activiteiten bij het tarief horen.']}
+        ,{key:'vrienden-budget', icon:'hotel', types:['hotel','city-trip'], audiences:['friends'], href:'thema.html?thema=vrienden-budget',
+         title:'Budgethotels voor een stedentrip met vrienden', category:'Meer overhouden voor de stad',
+         intro:'Vergelijk eenvoudige hotelkamers en hostels met privékamers. Kijk wat de hele groep betaalt, niet alleen naar het instaptarief.',
+         fit:a=>a.what.includes('hotel')&&a.rawFacilities.includes('budget'),guide:'budgetstedentrip-vrienden-privekamer',
+         tips:['Kijk of er losse bedden of stapelbedden in de kamer staan. Kies geen los bed als jullie samen willen slapen.','Vergelijk bij dezelfde reisdata de totaalprijs inclusief ontbijt, late aankomst, handdoeken en vervoer.']},
+        {key:'wellness-buitenland', icon:'water', types:['hotel','wellness'], audiences:['couples','seniors'], href:'thema.html?thema=wellness-buitenland',
+         title:'Samen naar een wellnesshotel over de grens', category:'Wellness in Europa',
+         intro:'Vergelijk wellnesshotels en echte thermenresorts buiten Nederland. Kies of jullie vooral in de spa willen blijven of ook op pad willen.',
+         fit:a=>a.country!=='netherlands'&&a.what.includes('hotel')&&a.what.includes('wellness')&&a.rawFacilities.includes('spa'),
+         guide:'thermenhotels-oostenrijk-italie-voor-twee',tips:['Controleer welke baden en sauna’s bij jouw tarief horen.','Kijk of je op aankomst- en vertrekdag naar de spa kunt en welke kledingregels gelden.']}
     ];
     const dims=['who','what','where','region','sub','campingtype'];
     const esc=s=>String(s??'').replace(/[&<>"']/g,k=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[k]));
@@ -29,20 +75,33 @@ window.USDiscover = (() => {
     function desc(t, row, ctx) {
         const cover=row.find(a=>a.cmsId===t.cover&&a.photo)||row.find(a=>a.photo);
         const coverPhoto=cover?.photo||t.scene?.photo;
-        const query=new URLSearchParams(viewContext(ctx)).toString();
-        return `<a class="discover-theme" id="thema-${t.key}" href="${t.href}${query?'?'+esc(query):''}">
+        return `<a class="discover-theme" id="thema-${t.key}" href="${esc(themeHref(t,ctx))}">
             ${coverPhoto?`<div class="discover-theme-media"><img src="${coverPhoto}" alt="" loading="lazy" decoding="async" width="640" height="360">${(!cover&&t.scene)?'<span class="scene-badge">Sfeerbeeld</span>':''}</div>`:`<div class="discover-theme-placeholder" aria-hidden="true">${window.USIcon?.(t.icon||'compass')||''}</div>`}
             <div class="discover-theme-copy"><span>${t.category}</span><h3>${t.title}</h3>
             <p>${row.length} ${row.length===1?'plek':'plekken'} <b aria-hidden="true">→</b></p></div></a>`;
     }
-    function cards(root,ctx={},contextual=false) {
+    const fitsContext=(t,ctx)=> (!ctx.what||t.types.includes(ctx.what))&&(!ctx.who||!t.audiences||t.audiences.includes(ctx.who));
+    const themeHref=(t,ctx={})=>{
+        const query=new URLSearchParams(viewContext(ctx)).toString();
+        return t.href+(query?(t.href.includes('?')?'&':'?')+query:'');
+    };
+    function eligibleThemes(ctx={},contextual=false) {
         const list=matches(ctx);
-        const hits=(contextual?themes:themes.slice(0,6))
-          .filter(t=>(!ctx.what||t.types.includes(ctx.what))&&(!ctx.who||!t.audiences||t.audiences.includes(ctx.who)))
+        return (contextual?themes:['wellness','boutique','regen','hond','solo-stad','vrienden-park'].map(key=>themes.find(t=>t.key===key)))
+          .filter(t=>fitsContext(t,ctx))
           .map(t=>[t,list.filter(t.fit)])
-          .filter(([,m])=>m.length>= (contextual?2:1));
+          .filter(([t,m])=>m.length>=(contextual?2:1) && (!contextual||m.some(a=>a.photo)||!!t.scene?.photo));
+    }
+    function cards(root,ctx={},contextual=false) {
+        const hits=eligibleThemes(ctx,contextual);
         root.innerHTML=hits.map(([t,rows])=>desc(t,rows,ctx)).join('');
         return hits.length;
+    }
+    function inspirationChoices(ctx={}) {
+        return eligibleThemes(ctx,true)
+            .sort(([a],[b])=> Number(!!ctx.who&&!!b.audiences)-Number(!!ctx.who&&!!a.audiences))
+            .slice(0,8)
+            .map(([t,rows])=>({title:t.title,href:themeHref(t,ctx),icon:t.icon,count:rows.length}));
     }
     function contextThemes(ctx, {aboveResults=false}={}) {
         const anchor=(aboveResults&&document.getElementById('inspiration-tabs'))||(document.getElementById('listing')||document.getElementById('matches-listing'))?.closest('section')||document.getElementById('inspiration-tabs')||document.querySelector('.ph-hero');
@@ -66,23 +125,30 @@ window.USDiscover = (() => {
             <p class="discover-sign">Esley was er zelf. <a href="over-ons.html">Zo selecteert de redactie →</a></p></div></article>`;
     }
     function page(key) {
-        const t=themes.find(a=>a.key===key);
-        if(!t)return;
         const q=new URLSearchParams(location.search);
+        const t=themes.find(a=>a.key===(key||q.get('thema')));
+        if(!t)return;
+        const liveTitle=document.getElementById('dynamic-theme-title');
+        if(liveTitle) {
+            liveTitle.textContent=t.title;
+            document.getElementById('dynamic-theme-intro').textContent=t.intro;
+            document.getElementById('dynamic-theme-crumb').textContent=t.title;
+            document.title=t.title+' · Urlaubspotter';
+        }
         const ctx=viewContext(Object.fromEntries(q));
-        const total=(!ctx.what||t.types.includes(ctx.what))&&(!ctx.who||!t.audiences||t.audiences.includes(ctx.who))?matches(ctx).filter(t.fit):[];
+        const total=fitsContext(t,ctx)?matches(ctx).filter(t.fit):[];
         const lead=total.find(a=>a.cmsId===t.cover&&a.photo)||total.find(a=>a.photo);
         const labels=[ctx.who&&DATA.label('who',ctx.who), ctx.what&&DATA.label('what',ctx.what),
             ctx.sub&&ctx.what&&DATA.subLabel(ctx.what,ctx.sub),ctx.where&&DATA.label('where',ctx.where),
             ctx.region&&DATA.regionDisplayName(ctx.region)].filter(Boolean);
-        if(lead)document.getElementById('theme-cover').innerHTML=`<figure class="discover-theme-cover"><img src="${lead.photo}" alt="" width="720" height="460" fetchpriority="high"><figcaption>${lead.name}</figcaption></figure>`;
+        if(lead)document.getElementById('theme-cover').innerHTML=`<figure class="discover-theme-cover"><img src="${lead.photo}" alt="${lead.alt}" width="720" height="460" fetchpriority="high"><figcaption>${lead.name}${lead.photoLicenseUrl?` · <a href="${lead.photoSource}">${lead.credit}</a> · <a href="${lead.photoLicenseUrl}">${lead.photoLicense}</a> · verkleind`:""}</figcaption></figure>`;
         else if(t.scene)document.getElementById('theme-cover').innerHTML=`<figure class="discover-theme-cover"><img src="${t.scene.photo}" alt="" width="800" height="500" fetchpriority="high"><figcaption>Sfeerbeeld · <a href="${t.scene.source}">${t.scene.author}</a> · <a href="${t.scene.licenseUrl}">${t.scene.license}</a> · bijgesneden</figcaption></figure>`;
         if(labels.length)document.getElementById('theme-context').innerHTML=`<p><strong>Jouw selectie:</strong> ${labels.map(esc).join(' · ')} <a class="link" href="${t.href}">Bekijk het hele thema</a></p>`;
         document.getElementById('theme-result-count').textContent=total.length?`${total.length} passende ${total.length===1?'plek':'plekken'}`:'Geen plekken binnen deze selectie';
         renderListingPreview('theme-results',total,{limit:total.length});
         const accepted=new Set(total.map(a=>a.cmsId));
-        const fits=article=>article&&article.parkIds.length&&article.parkIds.every(id=>accepted.has(id));
-        const guide=SITE_DATA.blogs.find(a=>a.slug===t.guide&&fits(a)), story=SITE_DATA.stories.find(a=>a.slug===t.story&&fits(a));
+        const fits=(article,strict)=>article&&article.parkIds.length&&(strict?article.parkIds.every(id=>accepted.has(id)):article.parkIds.some(id=>accepted.has(id)));
+        const guide=SITE_DATA.blogs.find(a=>a.slug===t.guide&&fits(a)), story=SITE_DATA.stories.find(a=>a.slug===t.story&&fits(a,true));
         document.getElementById('theme-advice').innerHTML=`<h2>Hier zou ik op letten</h2><ul>${t.tips.map(x=>'<li>'+x+'</li>').join('')}</ul><div class="discover-links">
           ${guide?`<a class="link" href="blog-detail.html?id=${guide.id}">Lees de bijbehorende tips →</a>`:''}
           ${story?`<a class="link" href="reisverslag-detail.html?id=${story.id}">Lees het reisverslag →</a>`:''}</div>`;
@@ -94,5 +160,5 @@ window.USDiscover = (() => {
         if(ctx.what==='hotel'||ctx.what==='wellness')return (pref&&results.find(a=>a.cmsId.includes(pref)))||results.find(a=>a.type==='hotel')||null;
         return (pref&&results.find(a=>a.cmsId.includes(pref)))||results[0]||null;
     }
-    return {themes,cards,contextThemes,feature,page,heroPhoto};
+    return {themes,cards,contextThemes,feature,page,heroPhoto,inspirationChoices};
 })();

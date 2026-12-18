@@ -299,12 +299,15 @@
       'binnenzwembad-kiezen-met-peuters':{what:['holiday-park'],who:['families-babies']}
     };
     function editorialSpec(entry,ctx,spec,eligible,isStory=false) {
-      if(!entry.parkIds.length || !entry.parkIds.every(id=>eligible.has(id)))return false;
       const meta=entry.scope||spec[entry.slug];
       if(meta&&ctx.who&&meta.who?.length&&!meta.who.includes(ctx.who))return false;
       if(ctx.what && (meta?.what?.length?!meta.what.includes(ctx.what):isStory||ctx.what==='hotel'||ctx.what==='wellness'))return false;
-      if(meta?.sub&&ctx.sub&&meta.sub!==ctx.sub)return false;
-      return true;
+      const subs=Array.isArray(meta?.sub)?meta.sub:meta?.sub?[meta.sub]:[];
+      if(ctx.sub&&subs.length&&!subs.includes(ctx.sub))return false;
+      const where=ctx.where, nl=Object.keys(SITE_DATA.labels.whereNL);
+      if(where&&meta?.where?.length&&!meta.where.includes(where)&&!(nl.includes(where)&&meta.where.includes('netherlands'))&&!(where==='netherlands'&&meta.where.some(k=>nl.includes(k))))return false;
+      if(isStory)return entry.parkIds.length>0&&entry.parkIds.every(id=>eligible.has(id));
+      return entry.parkIds.some(id=>eligible.has(id));
     }
     function tipsForContext(ctx, limit) {
         const eligible = new Set(DATA.filterWithSub({...ctx,exactSub:true}).map(a=>a.cmsId));
@@ -642,7 +645,7 @@
         const esc=USCatalog.esc;
         const shortLabels={
             camping:{'':'Alle campings',waterpark:'Met aquapark',honden:'Met de hond',zee:'Aan zee',kids:'Kindercampings'},
-            hotel:{'':'Alle hotels',boutique:'Boutiquehotels',wellness:'Wellnesshotels',design:'Designhotels',city:'Hotels in het centrum',resort:'Resorts'},
+            hotel:{'':'Alle hotels',budget:'Budgethotels',boutique:'Boutiquehotels',wellness:'Wellnesshotels',design:'Designhotels',city:'Hotels in het centrum',resort:'Resorts'},
             'holiday-park':{'':'Alle vakantieparken',zwemparadijs:'Met zwemparadijs',kids:'Voor gezinnen'}
         }[ctx.what]||{};
         let entries;

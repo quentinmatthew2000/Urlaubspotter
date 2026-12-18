@@ -127,6 +127,7 @@
     // gebruiken daarom de directe `?what=...` route.
     const WHAT_REFINEMENTS = {
         hotel: [
+            {icon:"hotel",title:"Budgethotels",href:NIVWAT_SUB("hotel","budget")},
             { icon: "🛎️",  title: "Boutique hotels",              href: NIVWAT_SUB("hotel", "boutique") },
             { icon: "🥂",  title: "Adult Only hotels",            href: NIVWAT_SUB("hotel", "adult-only") },
             // Wellness/Glamping zijn ook eigen what-keys in SITE_DATA.
@@ -1120,8 +1121,10 @@
             );
             return [];
         }
+        const themeChoices=contextual&&!(hasContextWat&&hasContextWie&&hasContextWaar)?window.USDiscover?.inspirationChoices(base)||[]:[];
+        if(themeChoices.length)orderedTabIds.push('themas');
         const TAB_LABEL_OVERRIDES = hasAnyContext
-            ? { populair: "Populaire zoekcombinaties" }
+            ? { populair: "Populaire zoekcombinaties", themas:"Thema’s" }
             : {};
         function tabsInOrder() {
             return orderedTabIds.map(id => {
@@ -1136,13 +1139,14 @@
         const compactHome = opts.compactHome === true && !hasAnyContext;
         const compact = compactHome || contextual;
         function visibleChoices(){
+            if(activeTab==='themas')return themeChoices;
             const legacy=itemsForCurrentTab();
             if(!contextual)return legacy;
             if(hasContextWat&&hasContextWie&&hasContextWaar)return contextOptions(activeTab);
             const fits=validChoices(activeTab,legacy);
             const seen=new Set(fits.map(x=>x.href));
             const supplementary=contextOptions(activeTab).filter(x=>!seen.has(x.href));
-            const merged=[...fits,...supplementary];
+            const merged=[...(activeTab==='populair'?themeChoices.slice(0,2).map(t=>({...t,theme:true})):[]),...fits,...supplementary];
             return merged.slice(0, activeTab==='populair' ? 12 : 10);
         }
 
@@ -1250,10 +1254,11 @@
         const subtypePhrases = {
             'camping:waterpark':'Campings met aquapark', 'camping:kids':'Kindercampings',
             'camping:zee':'Kamperen aan zee', 'holiday-park:zwemparadijs':'Zwemparken',
-            'hotel:boutique':'Boetiekhotels', 'hotel:design':'Designhotels',
+            'hotel:budget':'Budgethotels', 'hotel:boutique':'Boetiekhotels', 'hotel:design':'Designhotels',
             'hotel:wellness':'Wellnesshotels', 'hotel:city':'Hotels in de stad'
         };
         function choiceTitle(item){
+            if(activeTab==='themas'||item.theme)return item.title;
             if(!contextual && !item.title.includes('+')) return item.title;
             const p=new URL(item.href,location.href).searchParams;
             const who=p.get('who'),what=p.get('what'),sub=p.get('sub'),where=p.get('where'),region=p.get('region');
@@ -1280,7 +1285,7 @@
                 const title=choiceTitle(it);
                 return `
                     <a class="it-item" href="${escapeHTML(it.href)}">
-                        <span class="it-item-icon" aria-hidden="true">${window.USIcon?.(title) || ""}</span>
+                        <span class="it-item-icon" aria-hidden="true">${window.USIcon?.(activeTab==='themas'?it.icon:title) || ""}</span>
                         <span class="it-item-title">${escapeHTML(title)}</span>
                     </a>`;
             }).join("");

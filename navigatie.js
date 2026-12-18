@@ -759,7 +759,7 @@ const app = {
         const photoCredit=document.getElementById('detail-photo-credit');
         photoCredit.hidden=!acc.photo||!acc.credit;
         photoCredit.innerHTML=photoCredit.hidden?'':'Foto: '+(acc.photoSource?'<a href="'+acc.photoSource+'" target="_blank" rel="noopener noreferrer">'+acc.credit+'</a>':acc.credit)
-            +(acc.photoLicenseUrl?' · <a href="'+acc.photoLicenseUrl+'" target="_blank" rel="noopener noreferrer">'+acc.photoLicense+'</a> · verkleind':'');
+            +(acc.photoLicenseUrl?' · <a href="'+acc.photoLicenseUrl+'" target="_blank" rel="noopener noreferrer">'+acc.photoLicense+'</a> · verkleind'+(acc.alt?' · '+acc.alt:''):'');
         const photoLink = document.getElementById('detail-official-photos');
         const officialGallery = window.USDetailInfoData?.[acc.route]?.gallery || (acc.cmsId === 'park-fitz-roy' ? 'https://fitz-roy.nl/urban-hotel/' : '');
         photoLink.hidden = !officialGallery && !!acc.images.length;
