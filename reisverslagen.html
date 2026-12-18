@@ -252,7 +252,7 @@
     <div class="rv-hero-inner">
         <span class="eyebrow">Van de redactie</span>
         <h1>Reisverslagen</h1>
-        <p>Eerlijke verslagen van onze redactie — zelf bezocht, zelf getest. Van Toscaanse glamping-pods tot wellness-weekenden in eigen land.</p>
+        <p>Echte vakantie-ervaringen van de redactie. Lees welk verblijf is getest, wat anders uitpakte dan verwacht en waar je bij het boeken op kunt letten.</p>
     </div>
 </section>
 
@@ -269,7 +269,7 @@
     <div class="footer-bottom"></div>
 </footer>
 
-<script src="site-data.js?v=20261218-inspiratie1"></script>
+<script src="site-data.js?v=20261218-kvg2"></script>
 <script src="site.js?v=20261218-inspiratie1"></script>
 <script>
     renderHeader('');
@@ -294,14 +294,7 @@
              </svg>`)}`;
     }
 
-    // Auteur-rol uit het author-veld extraheren ("Lisa · Redacteur
-    // kamperen" → "Redacteur kamperen") zodat het filter-pillsysteem
-    // op rol kan filteren in plaats van op auteursnaam.
-    function authorRole(author) {
-        if (!author) return 'Algemeen';
-        const idx = author.indexOf('·');
-        return idx >= 0 ? author.slice(idx + 1).trim() : author;
-    }
+    const reportGroup = s => ['Met jonge kinderen', 'Met tieners'].includes(s.category) ? s.category : 'Met kinderen';
     function shortIntro(text, max) {
         if (!text) return '';
         const m = max || 150;
@@ -309,10 +302,10 @@
         return text.slice(0, m).replace(/\s+\S*$/, '') + '…';
     }
 
-    const ALL_STORIES = (SITE_DATA.stories || []).slice()
-        .sort((a,b) => (b.date || '').localeCompare(a.date || ''));
+    const sourceYear = s => Number((s.visitPeriod || s.date || '').match(/20[0-9]{2}/)?.[0] || 0);
+    const ALL_STORIES = (SITE_DATA.stories || []).slice().sort((a,b) => sourceYear(b) - sourceYear(a));
     const roleSet = new Set(['Alle']);
-    ALL_STORIES.forEach(s => roleSet.add(authorRole(s.author)));
+    ALL_STORIES.forEach(s => roleSet.add(reportGroup(s)));
 
     // Filter-pills bovenaan: "Alle" + één pill per redacteur-rol.
     let activeRole = 'Alle';
@@ -333,7 +326,7 @@
 
     function visibleStories() {
         if (activeRole === 'Alle') return ALL_STORIES;
-        return ALL_STORIES.filter(s => authorRole(s.author) === activeRole);
+        return ALL_STORIES.filter(s => reportGroup(s) === activeRole);
     }
 
     function renderStories() {
@@ -351,10 +344,10 @@
         featuredEl.innerHTML = `
             <a class="rv-featured-card" href="reisverslag-detail.html?id=${first.id}">
                 <div class="rv-featured-img" style="background-image:url('${bgImage(first.image)}');">
-                    <span class="rv-badge">${authorRole(first.author)}</span>
+                    <span class="rv-badge">${reportGroup(first)}</span>
                 </div>
                 <div class="rv-featured-body">
-                    <span class="author">Door ${first.author}</span>
+                    <span class="author">${first.author}</span>
                     <h2>${first.title}</h2>
                     <p>${first.intro}</p>
                     <span class="read-cta">Lees het verslag →</span>
@@ -364,10 +357,10 @@
         gridEl.innerHTML = rest.map(s => `
             <a class="rv-card" href="reisverslag-detail.html?id=${s.id}">
                 <div class="rv-card-img" style="background-image:url('${bgImage(s.image)}');">
-                    <span class="rv-badge">${authorRole(s.author)}</span>
+                    <span class="rv-badge">${reportGroup(s)}</span>
                 </div>
                 <div class="rv-card-body">
-                    <span class="rv-card-author">Door ${s.author}</span>
+                    <span class="rv-card-author">${s.author}</span>
                     <h3>${s.title}</h3>
                     <p>${s.intro}</p>
                     <span class="read-cta">Lees het verslag →</span>

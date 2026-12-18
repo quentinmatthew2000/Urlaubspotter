@@ -701,7 +701,7 @@ const valueLabels = {
     'actief-vakantie': 'Actief',
     'budget': 'Budget', 'comfort': 'Comfort', 'luxe': 'Luxe',
     'duitsland': 'Duitsland', 'netherlands': 'Nederland', 'frankrijk': 'Frankrijk',
-    'italie': 'Italië', 'spanje': 'Spanje',
+    'italie': 'Italië', 'spanje': 'Spanje', 'belgie': 'België', 'oostenrijk': 'Oostenrijk', 'portugal': 'Portugal', 'kroatie': 'Kroatië', 'belgie': 'België', 'oostenrijk': 'Oostenrijk', 'portugal': 'Portugal', 'kroatie': 'Kroatië',
     'europa': 'In Europa', 'azie': 'In Azië', 'afrika': 'In Afrika', 'amerika': 'In Amerika',
     'aan-zee': 'Aan zee', 'in-bergen': 'In de bergen', 'aan-meer': 'Aan een meer',
     'natuur': 'Nabij natuur', 'centrum': 'In de buurt van het centrum',

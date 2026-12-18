@@ -764,6 +764,7 @@ const app = {
         const officialGallery = window.USDetailInfoData?.[acc.route]?.gallery || (acc.cmsId === 'park-fitz-roy' ? 'https://fitz-roy.nl/urban-hotel/' : '');
         photoLink.hidden = !officialGallery && !!acc.images.length;
         const fallbackURL = new DOMParser().parseFromString(acc.url, 'text/html').body.textContent;
+        photoLink.textContent = officialGallery?.startsWith('https://www.kidsvakantiegids.nl/') ? 'Meer foto’s bij Kids Vakantiegids' : 'Bekijk foto’s bij de aanbieder';
         if(!photoLink.hidden) photoLink.href = officialGallery || fallbackURL;
         else photoLink.removeAttribute('href');
 

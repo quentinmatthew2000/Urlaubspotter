@@ -59,7 +59,7 @@
     <div class="footer-bottom"></div>
 </footer>
 
-<script src="site-data.js?v=20261218-inspiratie1"></script>
+<script src="site-data.js?v=20261218-kvg2"></script>
 <script src="site.js?v=20261218-inspiratie1"></script>
 <script>
     renderHeader('');
@@ -101,8 +101,8 @@
             <a href="reisverslagen.html" class="article-back">← Alle reisverslagen</a>
             <div class="article-hero" style="background-image:url('${bgImage(story.image)}')"></div>
             <div class="article-meta">
-                <span class="author">Door ${story.author}</span>
-                <span>${dateStr}</span>
+                <span class="author">Oorspronkelijk verslag: ${story.author}</span>
+                ${story.visitPeriod ? `<span>${story.visitPeriod.replace(/^Oorspronkelijk verslag: /, "Bronjaar: ")}</span>` : dateStr ? `<span>${dateStr}</span>` : ""}
             </div>
             <h1>${story.title}</h1>
             <div class="article-body">${paragraphs}</div>
@@ -111,12 +111,20 @@
                 <div class="editorial-grid" id="related-stories"></div>
             </section>
         `;
-        const others = (SITE_DATA.stories || []).filter(s => s.id !== id).slice(0, 3);
+        const byId = new Map(USCatalog.parks.map(p => [p.cmsId, p]));
+        const current = new Set(story.parkIds);
+        const countries = new Set(story.parkIds.map(k => byId.get(k)?.country).filter(Boolean));
+        const score = s => s.parkIds.some(k => current.has(k)) ? 5 :
+            s.parkIds.some(k => countries.has(byId.get(k)?.country)) &&
+            (s.scope?.what || []).some(k => (story.scope?.what || []).includes(k)) ? 2 : 0;
+        const others = (SITE_DATA.stories || []).filter(s => s.id !== id && s.image && score(s))
+            .sort((a,b) => score(b) - score(a)).slice(0,3);
+        if (!others.length) article.querySelector('.related').hidden = true;
         document.getElementById('related-stories').innerHTML = others.map(s => `
             <a class="editorial-card" href="reisverslag-detail.html?id=${s.id}" style="text-decoration:none;color:inherit;">
                 <div class="editorial-card-img" style="background:url('${bgImage(s.image)}') center/cover;"></div>
                 <div class="editorial-card-body">
-                    <span class="editorial-author">Door ${s.author}</span>
+                    <span class="editorial-author">${s.author}</span>
                     <h3>${s.title}</h3>
                     <p>${(s.content || '').slice(0, 120)}…</p>
                 </div>
