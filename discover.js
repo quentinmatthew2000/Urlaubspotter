@@ -137,6 +137,16 @@ window.USDiscover = (() => {
         const q=new URLSearchParams(location.search);
         const t=themes.find(a=>a.key===(key||q.get('thema')));
         if(!t)return;
+        const categoryForType = new Map([
+            ['hotel','hotel'], ['wellness','hotel'], ['camping','camping'],
+            ['glamping','camping'], ['holiday-park','park']
+        ]);
+        const activeType = q.get('what');
+        const families = new Set(t.types.map(type=>categoryForType.get(type)).filter(Boolean));
+        const activeFamily = t.types.includes(activeType) && categoryForType.get(activeType);
+        const accent = activeFamily || (families.size===1 ? [...families][0] : null);
+        if(accent) document.body.dataset.stayAccent=accent;
+        else delete document.body.dataset.stayAccent;
         const liveTitle=document.getElementById('dynamic-theme-title');
         if(liveTitle) {
             liveTitle.textContent=t.title;

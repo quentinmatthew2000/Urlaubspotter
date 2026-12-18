@@ -54,3 +54,30 @@ body[data-stay-accent] #inspiration-tabs .it-section.it-contextual {
 body[data-stay-accent] #inspiration-tabs .it-tabs::after {
     background: linear-gradient(to right, transparent, var(--stay-wash) 65%);
 }
+
+/* Use the same family as the label, not a legacy lavender/teal tone. */
+body[data-stay-accent] .ph-hero--discovery:not(.ph-hero--results) .ph-hero-feature {
+    background-color: var(--stay-wash);
+    border-color: var(--stay-line);
+}
+body[data-stay-accent] .ph-hero--discovery .ph-hero-title {
+    color: var(--stay-ink);
+}
+body[data-stay-accent] .ph-hero--discovery .ph-hero-feature .ph-chip {
+    border-color: var(--stay-line);
+    color: var(--stay-ink);
+}
+body[data-stay-accent] .context-advice-section .discover-advice,
+body[data-stay-accent] .discover-theme-head :is(.discover-theme-top,.discover-advice) {
+    background-color: var(--stay-wash);
+}
+body[data-stay-accent] .discover-theme-head :is(.discover-kicker,.discover-theme-intro h1,.discover-links a),
+body[data-stay-accent] .context-advice-section .discover-advice h2 {
+    color: var(--stay-ink);
+}
+body[data-stay-accent] .ph-tips,
+body[data-stay-accent] .ph-stories {
+    --ph-tips-accent: var(--stay-ink);
+    --ph-stories-accent: var(--stay-ink);
+    --ph-stories-bg: var(--stay-wash);
+}

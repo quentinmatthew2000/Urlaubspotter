@@ -531,7 +531,8 @@
     function applyPremiumStories(config) {
         if (document.querySelector('.ph-stories') || !config.stories?.length) return;
 
-        const anchor = document.querySelector('.ph-tips')
+        const tipsSection = document.querySelector('.ph-tips');
+        const anchor = tipsSection
             || document.querySelector('.ph-layout-niveau4 .search-matches')
             || document.querySelector('.level-themes')
             || document.querySelector('.ph-premium-page :is(#listing,#matches-listing)')?.closest('section') || document.getElementById('inspiration-tabs')
@@ -566,7 +567,7 @@
                 </div>
             </section>
         `;
-        anchor.insertAdjacentHTML('afterend', sectionHTML);
+        anchor.insertAdjacentHTML(config.beforeTips && tipsSection ? 'beforebegin' : 'afterend', sectionHTML);
 
         // Hide legacy editorial-grid blokken (Niveau 2 + 3 hadden
         // allemaal een hardcoded "Reisverslagen" sectie onder hun
@@ -912,6 +913,7 @@
             title:    storiesTitleForContext(ctx),
             moreHref: 'reisverslagen.html',
             moreLabel:'Alle reisverslagen →',
+            beforeTips: level===2 || level===3,
             stories,
         });
 
