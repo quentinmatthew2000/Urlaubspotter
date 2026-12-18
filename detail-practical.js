@@ -44,12 +44,17 @@ window.USDetailPractical=(()=>{
             const mapSearch=[textOf(acc.name),info.address||textOf(acc.location),info.country].filter(Boolean).join(', ');
         const weatherHref='https://www.yr.no/en/search?'+new URLSearchParams({q:locale});
         const fields=[['Plaats',locale],['Regio',textOf(acc.region)],['Land',info.country],['Adres',info.address],['Inchecken',info.checkIn],['Uitchecken',info.checkOut]];
-        const facilitySet=[...(info.facilities||[]), ...(info.facilities?.length?[]:(acc.tags||[]).map(textOf))].filter(Boolean);
-        const unique=[...new Map(facilitySet.map(f=>[f.trim().toLowerCase(),f.trim()])).values()];
+        const facilitySet=[...(info.featuredFacilities||[]), ...(info.facilities||[])]
+            .filter(f=>typeof f==='string' && f.trim()).map(f=>f.trim());
+        const unique=[...new Map(facilitySet.map(f=>[f.normalize('NFC').toLocaleLowerCase('nl-NL'),f])).values()];
         const list=(values,cls)=>'<ul class="'+cls+'">'+values.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>';
         const leads=unique.slice(0,8), remaining=unique.slice(8);
-        const facilitySources=[...new Set([info.facilitySource,info.kvg].filter(Boolean))];
-        const facilityLinks=facilitySources.map(u=>link(u,u.includes('kidsvakantiegids.nl')?'Faciliteiten bij Kids Vakantiegids':'Faciliteiten bij de aanbieder')).join('')||link(provider,'Voorzieningen bij de aanbieder');
+        const isEditorialSource=input=>{
+            try { const host=new URL(input).hostname; return host==='kidsvakantiegids.nl'||host.endsWith('.kidsvakantiegids.nl'); }
+            catch { return false; }
+        };
+        const official=[info.facilitySource,provider].find(u=>safeLink(u)&&!isEditorialSource(u));
+        const facilityLink=link(official,'Faciliteiten bij de aanbieder');
         const sources=link(info.practical||provider,'Praktische info bij de aanbieder');
         const spots=(info.nearby||[]).map(([name,place,category,summary,url])=>'<article class="detail-spot"><span class="detail-spot-type">'+esc(category)+' · '+esc(place)+'</span><h4>'+esc(name)+'</h4><p>'+esc(summary)+'</p>'+link(url,category==='Omgevingstip van Landal'?'Bekijk de tip bij Landal':'Bezoekinformatie')+'</article>').join('');
         const nearbyLinks=['Bezienswaardigheden','Restaurants','Supermarkten'].map(what=>link(maps(what+' in de buurt van '+mapSearch),what+' op de kaart')).join('');
@@ -59,7 +64,7 @@ window.USDetailPractical=(()=>{
             ${leads.length?list(leads,'detail-facs-lead'):'<p class="detail-micro">Bekijk het actuele overzicht bij de aanbieder.</p>'}
             ${remaining.length?`<details><summary>Bekijk nog ${remaining.length} voorzieningen</summary>${list(remaining,'detail-facs-all')}</details>`:''}
             ${leads.length?'<p class="detail-micro">Check bij je boeking wat open is, wat erbij zit en waarvoor je moet reserveren.</p>':''}
-            <div class="detail-links">${facilityLinks}</div>
+            ${facilityLink?'<div class="detail-links">'+facilityLink+'</div>':''}
           </section>
           <section class="detail-practical__panel" aria-labelledby="detail-location-title">
             <h3 id="detail-location-title">Locatie &amp; aankomst</h3>
