@@ -200,6 +200,15 @@ function practicalFacilityFits(p, option){
 }
 
 function facilityFits(p, option, party = null) {
+    if(option==='uitgaan'||option==='cultuur') {
+        const nearby=window.USDetailInfoData?.[p.route]?.nearby;
+        const hasLinkedSpot=matcher=>Array.isArray(nearby)&&nearby.some(spot=>Array.isArray(spot)
+            &&typeof spot[4]==='string'&&spot[4].startsWith('https://')&&matcher.test(spot[2]||''));
+        if(option==='uitgaan')return !!p.rawFacilities?.includes('uitgaan-nabij')||p.facilities.includes('uitgaan')
+            ||hasLinkedSpot(/^uitgaan$/i);
+        return !!p.rawFacilities?.includes('cultuur-nabij')||p.facilities.includes('cultuur')
+            ||hasLinkedSpot(/\b(?:museum|architectuur|cultuur|erfgoed|monument|bezienswaardigheid|uitzichtpunt|geschiedenis|kunst)\b/i);
+    }
     if(option==='vrouwen-slaapzaal') {
         if(!p.rawFacilities?.includes('dames-slaapzaal'))return false;
         const max=Math.max(0,...(window.USDetailStays?.[p.cmsId]||[]).filter(s=>/^Slaapzaal voor vrouwen/i.test(s.name))
@@ -894,7 +903,7 @@ const valueLabels = {
     'tent': 'Tent', 'caravan': 'Caravan', 'mobile-home': 'Stacaravan', 'bungalow': 'Bungalow',
     'chalet': 'Chalet', 'safari-tent': 'Safaritent', 'villa': 'Villa',
     'hotel-kamer': 'Hotelkamer', 'appartement': 'Appartement',
-    'uitgaan':'Uitgaan in de buurt', 'cultuur':'Musea en cultuur', 'woestijnexcursies':'Woestijnexcursies in de regio',
+    'uitgaan':'Uitgaan in de buurt', 'cultuur':'Bezienswaardigheden in de buurt', 'woestijnexcursies':'Woestijnexcursies in de regio',
     'binnenzwembad': 'Binnenzwembad', 'glijbanen': 'Glijbanen', 'kids-fun': 'Kinderpret',
     'all-inclusive': 'All-inclusive', 'sports-games': 'Sport en spel',
     'outdoor': 'Buitenactiviteiten', 'relax': 'Wellness of spa',
