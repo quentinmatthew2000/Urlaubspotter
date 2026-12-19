@@ -1433,3 +1433,74 @@ button.usp-more:hover .usp-circle {
     .detail-facs-all {gap:5px 11px;font-size:.84rem}
 }
 .detail-gallery-link {display:table;margin-left:0;color:#446273;font-weight:600}
+
+/* Accommodatiepagina's: duidelijke navigatie en rustige praktische informatie. */
+#page-detail .detail-slider {max-height:clamp(245px,44vh,445px)}
+#page-detail .gallery-thumbnails:empty {display:none}
+#page-detail #detail-photo-credit {margin:3px 0 6px}
+#page-detail #detail-location {margin:5px 0 8px;font-size:.94rem}
+#page-detail .tabs {margin-top:12px}
+#page-detail .tab-buttons {
+    gap:clamp(4px,1vw,8px);padding:clamp(5px,1vw,8px);overflow:visible;
+    border:1px solid #d5e0e9;border-radius:16px;background:#f1f6fa!important;
+    box-shadow:0 6px 15px #213d5714;margin:0 0 clamp(16px,2.4vw,25px);
+}
+#page-detail .tab-button {
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
+    min-width:0;min-height:55px;margin:0;padding:6px 2px;border:1px solid #e0e8ef;
+    border-radius:11px;background:#fff;color:#294a63;font-weight:730;font-size:clamp(.75rem,2.8vw,.96rem);
+    line-height:1.13;
+}
+#page-detail .tab-button svg {width:18px;height:18px;flex:none}
+#page-detail .tab-button:hover {background:#e5eff7;border-color:#bbcdda}
+#page-detail .tab-button.active {
+    background:#204a6d;color:#fff;border-color:#204a6d;box-shadow:0 2px 6px #1e3e5a36;
+}
+#page-detail .tab-button:focus-visible {outline:2px solid #1c527e;outline-offset:2px}
+#page-detail .tab-button.active:focus-visible {outline-color:#154772}
+#page-detail .detail-fit-heading h3 {margin:0;font-size:clamp(1.19rem,3vw,1.58rem);color:#18314a;font-weight:730}
+#page-detail #tab-details .detail-review {margin-top:16px}
+#page-detail #tab-details .in-het-kort {margin:13px 0 20px}
+.detail-info-intro {padding:0 2px;margin:0 0 14px}
+#page-detail .detail-info-intro h3 {font-size:clamp(1.34rem,3.8vw,1.9rem);line-height:1.16;letter-spacing:-.03em;color:#18324a;margin:0 0 5px}
+.detail-info-intro p {margin:0;color:#52687b;font-size:.92rem;line-height:1.45}
+#page-detail .detail-practical {grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:clamp(10px,2vw,16px)}
+#page-detail .detail-practical__panel {padding:clamp(14px,2.35vw,22px);border:1px solid #dce5ed;border-radius:16px;background:#fff}
+#page-detail .detail-practical__panel h3 {padding-bottom:8px;margin:0 0 9px;border-bottom:1px solid #e6edf2;color:#23455f;line-height:1.22}
+#page-detail .detail-info-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+#page-detail .detail-info-grid>div {padding:8px 10px;background:#f3f7fa;border:0;border-radius:8px;overflow-wrap:anywhere}
+#page-detail .detail-info-grid>div:has(dd:only-child) {min-width:0}
+#page-detail .detail-info-grid dd {margin:2px 0 0;line-height:1.33;font-size:.85rem}
+#page-detail .detail-facs-lead {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 11px;margin:0;padding:0}
+#page-detail .detail-facs-lead li {display:flex;align-items:baseline;gap:6px;border:0;border-radius:0;border-bottom:1px solid #eef2f5;background:none;padding:6px 0;line-height:1.32}
+#page-detail .detail-facs-lead li::before {content:'✓';color:#286b56;font-size:.75rem;font-weight:750}
+#page-detail .detail-practical details {padding:8px 9px;background:#f2f7fb;border-radius:9px}
+#page-detail .detail-practical summary {padding:1px 0}
+#page-detail .detail-weather,#page-detail .detail-practical__panel[aria-labelledby="detail-near-title"] {grid-column:1/-1}
+#page-detail .detail-weather {background:#f5f9fc}
+#page-detail .detail-weather-action {border:1px solid #2e5a7d;background:#245175;color:#fff;border-radius:9px;min-height:42px}
+#page-detail .detail-weather-action:hover {background:#193e5d}
+#page-detail .detail-weather-action:disabled {opacity:.68}
+#page-detail .detail-weather-days {grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+#page-detail .detail-weather-days li {background:#fff;border:1px solid #dfeaf2;border-radius:9px;padding:8px;line-height:1.4;overflow-wrap:anywhere}
+#page-detail .detail-spot-grid {grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+#page-detail .detail-spot {background:#f5f8fa;border-color:#e4edf3;border-radius:10px;padding:11px}
+#page-detail .detail-price-panel {border-radius:16px;background:#f2f7fa}
+#page-detail .detail-price-panel .btn {white-space:normal}
+@media(min-width:730px){
+    #page-detail .tab-button{flex-direction:row;gap:8px;min-height:54px}
+}
+@media(max-width:720px){
+    #page-detail .detail-practical {grid-template-columns:minmax(0,1fr)}
+    #page-detail .detail-weather-days {grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+@media(max-width:450px){
+    #page-detail .detail-slider {aspect-ratio:16/10;max-height:240px}
+    #page-detail .detail-facs-lead li {font-size:.8rem}
+    #page-detail .detail-spot-grid {grid-template-columns:minmax(0,1fr)}
+    #page-detail .detail-weather-days {grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+#page-detail .detail-weather-days--week time,#page-detail .detail-weather-temps,#page-detail .detail-weather-description {display:block}
+#page-detail .detail-weather-days--week time {color:#31536d;font-weight:720}
+#page-detail .detail-weather-temps {color:#163d59;font-size:.98rem;font-weight:770;margin:3px 0}
+#page-detail .detail-weather-description {color:#4b6173;font-size:.76rem}

@@ -812,7 +812,7 @@ const app = {
         // Sticky CTA
         document.getElementById('sticky-cta-title').innerHTML = acc.name;
         let propertyUrl = '';
-        try { const u=new URL(acc.url); if(u.protocol==='https:'||u.protocol==='http:')propertyUrl=u.href; } catch {}
+        try { const u=new URL(fallbackURL); if((u.protocol==='https:'||u.protocol==='http:')&&!u.username&&!u.password)propertyUrl=u.href; } catch {}
         for (const id of ['sticky-provider-link','detail-provider-link']) {
             const link=document.getElementById(id);
             link.hidden=!propertyUrl;

@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Urlaubspotter — Keuzehulp</title>
     <link rel="stylesheet" href="site.css?v=20261218-menu1">
-    <link rel="stylesheet" href="keuzehulp.css?v=20261219-topkeuze1">
+    <link rel="stylesheet" href="keuzehulp.css?v=20261219-resultaatteller1">
 <style>.option-card[hidden],.kh-context-note[hidden]{display:none!important}</style>
 </head>
 <body data-no-searchnav>
@@ -243,7 +243,8 @@
             <!-- STEP 8: Results -->
             <div id="step-8" class="step results-step">
                 <h2 tabindex="-1">Deze accommodaties passen bij jou</h2>
-                <p class="subtitle" id="matchText">Op basis van je keuzes</p>
+                <p class="subtitle" id="matchText" aria-live="polite">Op basis van je keuzes</p>
+                <p class="kh-preview-note" id="kh-preview-note" hidden></p>
                 <p id="kh-results-party" class="kh-results-party" hidden></p>
 
                 <div class="accommodation-grid" id="accommodationResults"></div>
@@ -273,7 +274,7 @@
     <script src="keuzehulp-data.js?v=20261217-fotos3"></script>
     <script src="detail-stays.js?v=20261219-breed1"></script>
     <script src="detail-info-data.js?v=20261219-uitgaan1"></script>
-    <script src="keuzehulp.js?v=20261219-topkeuze1"></script>
+    <script src="keuzehulp.js?v=20261219-resultaatteller1"></script>
     <script>renderHeader('keuzehulp');</script>
 </body>
 </html>

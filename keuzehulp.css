@@ -852,3 +852,9 @@ body {
  .kh-match-page .kh-compact-grid {grid-template-columns:repeat(2,minmax(0,1fr));}
  .kh-match-page .kh-compact-card:not(.is-top-featured) .kh-compact-photo {aspect-ratio:2.55/1;}
 }
+
+#matchText { color:#233b56;font-weight:730;margin-bottom:.5rem }
+.kh-preview-note {color:#465d74;line-height:1.45;font-size:.92rem;margin:.5rem auto .85rem}
+.kh-preview-note[hidden] {display:none!important}
+.kh-results-choices {justify-content:center;text-align:left;margin:.6rem auto .9rem;max-width:48rem}
+.kh-results-choices .label {color:#28496a;font-size:.87rem}

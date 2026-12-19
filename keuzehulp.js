@@ -846,8 +846,8 @@ function updateUI() {
         btnNext.textContent = state.currentStep === 7 ? 'Zie resultaten →' : 'Volgende →';
         if(state.currentStep===2)readParty(false);
         else renderStepOptions(state.currentStep);
-        renderSelectionSummary();
     }
+    renderSelectionSummary();
     const heading=document.querySelector('.step.active h2');
     if(heading&&document.activeElement!==document.body){heading.focus({preventScroll:true});heading.scrollIntoView({block:'start'});}
     document.querySelector('.progress-bar')?.setAttribute('aria-valuenow',String(Math.min(state.currentStep,7)));
@@ -987,9 +987,12 @@ function renderSelectionSummary() {
     if (chips.length === 0) return;
 
     const summary = document.createElement('div');
-    summary.className = 'selection-summary';
-    summary.innerHTML = `<span class="label">Jouw keuzes tot nu toe:</span>` +
-        chips.map(c => `<span class="selection-chip">${c}</span>`).join('');
+    const isResults=state.currentStep===8;
+    summary.className='selection-summary'+(isResults?' kh-results-choices':'');
+    if(isResults){summary.setAttribute('role','group');summary.setAttribute('aria-label','Jouw gekozen voorkeuren');}
+    const label=isResults?'Jouw keuzes:':'Jouw keuzes tot nu toe:';
+    summary.innerHTML=`<span class="label">${label}</span>`+
+        [...new Set(chips)].map(c=>`<span class="selection-chip">${USCatalog.esc(c)}</span>`).join('');
     const subtitle = stepEl.querySelector('.subtitle');
     subtitle.insertAdjacentElement('afterend', summary);
 }
@@ -1077,21 +1080,33 @@ function chooseResults(answers, party=state.party) {
     const exactIds = new Set(exact.map(p => p.id));
     const review=ranked.filter(p=>!exactIds.has(p.id)&&eligibleIds.has(p.id)&&p.groupMatch.status!=='smaller'&&relevant(p));
     const reviewIds=new Set(review.map(p=>p.id));
-    // Laat bij echte alternatieven ook verschil zien in de eerste zes,
-    // in plaats van zes vrijwel gelijke resultaten met dezelfde score.
+    // Beste kandidaat eerst; geef daarna gekozen alternatieven een plek.
     const options = [
-        [answers.vakantietype, (p,v) => holidayFit(p,v) >= 1],
-        [answers.bestemming, (p,v) => p.country === v || CONTINENT_OF[p.country] === v],
-        [desired, (p,v) => p.facilityHits.includes(v)]
+        [answers.vakantietype, (p,v) => holidayFit(p,v)],
+        [answers.bestemming, (p,v) => Number(p.country === v || CONTINENT_OF[p.country] === v)],
+        [desired, (p,v) => Number(p.facilityHits.includes(v))],
+        [answers.budget, (p,v) => Number(confirmedTier(p)===v)],
+        [answers.ligging, (p,v) => Number(matchesSetting(p,v))]
     ];
-    const featured = exact.slice(0, 1);
-    for (const [choices, fits] of options) {
-        const accepted = choices.filter(v => v !== 'geen-voorkeur');
-        if (accepted.length < 2) continue;
-        for (const v of accepted) {
-            if (featured.length >= 5 || featured.some(p => fits(p,v))) continue;
-            const comparable = exact.find(p => fits(p,v) && p.evalResult.score >= exact[0].evalResult.score - 15);
-            if (comparable) featured.push(comparable);
+    const featured=exact.slice(0,1);
+    const coverageCap=Math.min(8,topSize(exact.length));
+    const lanes=options.map(([choices,fit])=>({
+        fit, remaining:realChoices(choices).map(value=>({
+            value,fitsAt:exact.some(p=>fit(p,value)>=1)?1:Number.MIN_VALUE
+        }))
+    })).filter(lane=>lane.remaining.length>1);
+    while(featured.length<coverageCap&&lanes.some(lane=>lane.remaining.length)){
+        for(const lane of lanes){
+            if(featured.length>=coverageCap)break;
+            while(lane.remaining.length){
+                const {value,fitsAt}=lane.remaining.shift();
+                if(featured.some(p=>lane.fit(p,value)>=fitsAt))continue;
+                const representative=exact.find(p=>lane.fit(p,value)>=fitsAt);
+                if(representative){
+                    featured.push(representative);
+                    break;
+                }
+            }
         }
     }
     const featuredIds = new Set(featured.map(p => p.id));
@@ -1105,7 +1120,9 @@ function topSize(count){
 }
 function showResults() {
     const resultsContainer = document.getElementById('accommodationResults');
-    const matchText = document.getElementById('matchText');
+    const matchText=document.getElementById('matchText');
+    const previewNote=document.getElementById('kh-preview-note');
+    previewNote.hidden=true;
 
     const {scored,exactIds,reviewIds,hasFacilities}=chooseResults(state.answers);
     const all=document.getElementById('kh-all-link');
@@ -1126,11 +1143,6 @@ function showResults() {
             +(party.pets?' · '+petCount(party.pets):'')
             +'. De genoemde capaciteit is geen bevestiging van beschikbaarheid.';
     }
-    // Aantal totaal gekozen criteria voor de subtitle
-    const totalCriteria = Object.values(state.answers)
-        .flat()
-        .filter(v => v && v !== 'geen-voorkeur').length;
-
     if (scored.length === 0) {
         // Edge: alle accos uitgesloten of <40%. Toon een eerlijke
         // boodschap i.p.v. niets — laat de gebruiker weten dat de
@@ -1141,7 +1153,7 @@ function showResults() {
                 <p>Binnen je keuzes hebben we nu geen passend adres met foto. Kies bijvoorbeeld een extra bestemming of pas je vakantietype aan.</p>
             </div>
         `;
-        matchText.textContent = `${totalCriteria} criteria • Geen passende matches gevonden`;
+        matchText.textContent='Geen passende accommodaties gevonden.';
         return;
     }
 
@@ -1153,13 +1165,17 @@ function showResults() {
     let next = 0;
     resultsContainer.replaceChildren();
     function updateSummary() {
-        const cards = [...resultsContainer.children];
-        const exactCount = cards.filter(el => exactIds.has(Number(el.dataset.id))).length;
-        matchText.textContent = !cards.length ? 'Geen passende foto’s gevonden'
-            : !exactCount ? cards.length+(cards.length===1?' suggestie om te controleren':' suggesties om te controleren')
-            : cards.length+' '+(cards.length === 1 ? 'suggestie' : 'suggesties')+
-                (cards.length > exactCount ? ' · inclusief alternatieven' : '');
-        if (!cards.length) resultsContainer.innerHTML = '<div class="kh-empty"><h3>De foto’s laden niet</h3><p>Probeer het later opnieuw of pas je keuzes aan.</p></div>';
+        const shown=resultsContainer.children.length;
+        matchText.textContent=number===1?'1 passende accommodatie gevonden'
+            :number>1?number+' passende accommodaties gevonden'
+            :'Geen bevestigde matches voor deze combinatie';
+        previewNote.hidden=!shown||!!number&&number===shown;
+        if(!previewNote.hidden){
+            previewNote.textContent=number
+                ? 'Hieronder zie je '+shown+' van de '+number+'.'+(size>shown&&size>=3?' Bekijk je Top '+size+' voor meer aanraders.':'')
+                : 'Hieronder zie je '+shown+(shown===1?' alternatief':' alternatieven')+' om te bekijken.';
+        }
+        if(!shown)resultsContainer.innerHTML='<div class="kh-empty"><h3>De foto’s laden niet</h3><p>Probeer het later opnieuw of pas je keuzes aan.</p></div>';
     }
     function addCard() {
         const acc = shortlist[next++];
@@ -1339,8 +1355,9 @@ function renderAllMatches(){
         const id=++viewId;
         const max=Math.max(1,Math.ceil(matches.length/perPage));
         const first=(page-1)*perPage,last=Math.min(page*perPage,matches.length);
-        const summary=matches.length>perPage?(first+1)+'–'+last+' van '+matches.length+' accommodaties'
-            : matches.length===1?'1 passende accommodatie':matches.length+' passende accommodaties';
+        const count=matches.length>perPage?(first+1)+'–'+last+' van '+matches.length+' in je selectie'
+            : matches.length===1?'1 passende accommodatie':matches.length+' in je selectie';
+        const summary=count+(matches.length<exactIds.size?' · '+exactIds.size+' passende accommodaties gevonden':'');
         grid.replaceChildren();
         status.textContent=matches.length?summary:'Geen passende accommodaties met deze keuzes. Pas je zoekopdracht aan.';
         const pageMatches=matches.slice(first,last);

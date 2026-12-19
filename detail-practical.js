@@ -3,11 +3,19 @@ window.USDetailPractical=(()=>{
     "use strict";
     const esc=window.USCatalog.esc;
     const cfg=window.USDetailInfoData||{};
-    const label='Europe/Amsterdam';
-    const nice=new Intl.DateTimeFormat('nl-NL',{weekday:'short',timeZone:label});
-    const clock=new Intl.DateTimeFormat('nl-NL',{hour:'2-digit',minute:'2-digit',timeZone:label});
-    const dayFmt=new Intl.DateTimeFormat('en-CA',{year:'numeric',month:'2-digit',day:'2-digit',timeZone:label});
-    const daykey=date=>dayFmt.formatToParts(date).filter(x=>x.type!=='literal').map(x=>x.value).join('-');
+    const timeZones={
+        nederland:'Europe/Amsterdam',belgie:'Europe/Brussels',duitsland:'Europe/Berlin',
+        frankrijk:'Europe/Paris',luxemburg:'Europe/Luxembourg',oostenrijk:'Europe/Vienna',
+        zwitserland:'Europe/Zurich',italie:'Europe/Rome',kroatie:'Europe/Zagreb',slovenie:'Europe/Ljubljana',
+        griekenland:'Europe/Athens',ierland:'Europe/Dublin',denemarken:'Europe/Copenhagen',
+        tsjechie:'Europe/Prague',polen:'Europe/Warsaw',egypte:'Africa/Cairo',netherlands:'Europe/Amsterdam'
+    };
+    function localZone(country,geo){
+        const k=String(country||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim();
+        if(k==='spanje')return geo[1]<-12?'Atlantic/Canary':'Europe/Madrid';
+        if(k==='portugal')return geo[1]<-25?'Atlantic/Azores':geo[1]<-12?'Atlantic/Madeira':'Europe/Lisbon';
+        return Object.hasOwn(timeZones,k)?timeZones[k]:'UTC';
+    }
     const mem=new Map();
     const cacheFor=3*60*60*1000; // Locationforecast global minimum repeat interval.
     const cachePrefix='urlaubspotter-met-v1:';
@@ -59,6 +67,11 @@ window.USDetailPractical=(()=>{
         const spots=(info.nearby||[]).map(([name,place,category,summary,url])=>'<article class="detail-spot"><span class="detail-spot-type">'+esc(category)+' · '+esc(place)+'</span><h4>'+esc(name)+'</h4><p>'+esc(summary)+'</p>'+link(url,category==='Omgevingstip van Landal'?'Bekijk de tip bij Landal':'Bezoekinformatie')+'</article>').join('');
         const nearbyLinks=['Bezienswaardigheden','Restaurants','Supermarkten'].map(what=>link(maps(what+' in de buurt van '+mapSearch),what+' op de kaart')).join('');
         mount.innerHTML=`
+          <section class="detail-practical__panel" aria-labelledby="detail-location-title">
+            <h3 id="detail-location-title">Locatie &amp; aankomst</h3>
+            <dl class="detail-info-grid">${fields.filter(([,v])=>Boolean(v)).map(([k,v])=>'<div><dt>'+esc(k)+'</dt><dd>'+esc(v)+'</dd></div>').join('')}</dl>
+            <div class="detail-links">${link(maps(mapSearch),'Bekijk op de kaart')}${sources}</div>
+          </section>
           <section class="detail-practical__panel" aria-labelledby="detail-fac-title">
             <h3 id="detail-fac-title">Faciliteiten</h3>
             ${leads.length?list(leads,'detail-facs-lead'):'<p class="detail-micro">Bekijk het actuele overzicht bij de aanbieder.</p>'}
@@ -66,17 +79,12 @@ window.USDetailPractical=(()=>{
             ${leads.length?'<p class="detail-micro">Check bij je boeking wat open is, wat erbij zit en waarvoor je moet reserveren.</p>':''}
             ${facilityLink?'<div class="detail-links">'+facilityLink+'</div>':''}
           </section>
-          <section class="detail-practical__panel" aria-labelledby="detail-location-title">
-            <h3 id="detail-location-title">Locatie &amp; aankomst</h3>
-            <dl class="detail-info-grid">${fields.filter(([,v])=>Boolean(v)).map(([k,v])=>'<div><dt>'+esc(k)+'</dt><dd>'+esc(v)+'</dd></div>').join('')}</dl>
-            <div class="detail-links">${link(maps(mapSearch),'Bekijk op de kaart')}${sources}</div>
-          </section>
           <section class="detail-practical__panel detail-weather" aria-labelledby="detail-weather-title">
-            <h3 id="detail-weather-title">Weer bij ${esc(locale)}</h3>
-            ${geo?'<button class="btn btn-ghost detail-weather-action" type="button" aria-controls="detail-weather-result">Toon lokaal weer</button>':''}
+            <h3 id="detail-weather-title">Weekverwachting bij ${esc(locale)}</h3>
+            ${geo?'<button class="btn btn-ghost detail-weather-action" type="button" aria-controls="detail-weather-result">Toon de komende 7 dagen</button>':''}
             <div id="detail-weather-result" class="detail-weather-results" role="status" aria-live="polite"></div>
-            <p class="detail-micro">${geo?'Modelverwachting voor de omgeving. Als je deze ophaalt ontvangt MET Norway je IP-adres en de locatie van de accommodatie. ':'Voor actueel weer, kijk bij Yr. '}${geo?`Weerdata, samengevat uit <a href="https://www.met.no/en" target="_blank" rel="noopener noreferrer">MET Norway</a> (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>). Plaatsdata: ${geo[3]==='PDOK'?'<a href="https://www.pdok.nl/pdok-locatieserver" target="_blank" rel="noopener noreferrer">PDOK</a>':'<a href="https://www.geonames.org/" target="_blank" rel="noopener noreferrer">GeoNames</a>'}.`:''}</p>
-            <div class="detail-links">${link(weatherHref,'Meer weerinformatie bij Yr')}</div>
+            <p class="detail-micro">${geo?'Verwachting voor de omgeving. Na je klik ontvangt MET Norway je IP-adres en de coördinaten van de accommodatie. ':'Voor dit verblijf is hier geen lokale weekverwachting beschikbaar. Zoek de plaats op bij Yr. '}${geo?`Weerdata, samengevat uit <a href="https://www.met.no/en" target="_blank" rel="noopener noreferrer">MET Norway</a> (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>). Plaatsdata: ${geo[3]==='PDOK'?'<a href="https://www.pdok.nl/pdok-locatieserver" target="_blank" rel="noopener noreferrer">PDOK</a>':geo[3]==='Aanbieder'?'de aanbieder':'<a href="https://www.geonames.org/" target="_blank" rel="noopener noreferrer">GeoNames</a>'}.`:''}</p>
+            <div class="detail-links">${link(weatherHref,'Bekijk de weersverwachting bij Yr')}</div>
           </section>
           <section class="detail-practical__panel" aria-labelledby="detail-near-title">
             <h3 id="detail-near-title">Wat is er in de buurt?</h3>
@@ -84,7 +92,7 @@ window.USDetailPractical=(()=>{
             <div class="detail-links">${nearbyLinks}</div>
           </section>`;
         const button=mount.querySelector('.detail-weather-action');
-        if(button)button.addEventListener('click',()=>showWeather(mount,button,geo));
+        if(button)button.addEventListener('click',()=>showWeather(mount,button,geo,localZone(info.country||acc.country,geo)));
     }
     const kind={
       clearsky:'Helder',fair:'Vrij helder',partlycloudy:'Halfbewolkt',cloudy:'Bewolkt',fog:'Mist',
@@ -99,34 +107,44 @@ window.USDetailPractical=(()=>{
         const bare=raw.split('_')[0];
         return kind[bare]||(bare.includes('thunder')?'Kans op onweer':bare.includes('snow')?'Kans op sneeuw':bare.includes('rain')?'Kans op regen':'');
     }
-    function weatherHtml(timeseries){
+    function weatherHtml(timeseries,timeZone,now=Date.now()){
         if(!Array.isArray(timeseries)||!timeseries.length)throw new Error('Empty forecast');
-        const available=timeseries.filter(x=>Number.isFinite(Date.parse(x.time))&&Number.isFinite(x.data?.instant?.details?.air_temperature));
-        if(!available.length)throw new Error('No values');
-        const current=available.find(x=>Date.parse(x.time)>=Date.now()-3.6e6)||available[0];
-        if(Math.abs(Date.parse(current.time)-Date.now())>9*36e5)throw new Error('Outdated');
-        const group=new Map(), firstKey=daykey(new Date(current.time));
-        for(const x of available.slice(0,100)){
-            const key=daykey(new Date(x.time));
-            if(key<=firstKey)continue;
-            if(!group.has(key)) group.set(key,[]);
-            group.get(key).push(x);
+        const available=timeseries.map(entry=>({entry,stamp:Date.parse(entry?.time),temp:entry?.data?.instant?.details?.air_temperature}))
+            .filter(x=>Number.isFinite(x.stamp)&&Number.isFinite(x.temp)).sort((a,b)=>a.stamp-b.stamp);
+        if(!available.some(x=>Math.abs(x.stamp-now)<=9*36e5))throw new Error('Outdated');
+        const keyFmt=new Intl.DateTimeFormat('en-CA',{year:'numeric',month:'2-digit',day:'2-digit',timeZone});
+        const dateFmt=new Intl.DateTimeFormat('nl-NL',{weekday:'short',day:'numeric',month:'short',timeZone});
+        const hourFmt=new Intl.DateTimeFormat('en-GB',{hour:'2-digit',minute:'2-digit',hourCycle:'h23',timeZone});
+        const keyOf=stamp=>keyFmt.formatToParts(stamp).filter(x=>x.type!=='literal').map(x=>x.value).join('-');
+        const timeOf=stamp=>{const [hour,minute]=hourFmt.format(stamp).split(':').map(Number);return hour+minute/60;};
+        const today=keyOf(now);
+        const firstMidnight=Date.parse(today+'T00:00:00Z');
+        const targetDates=Array.from({length:7},(_,i)=>new Date(firstMidnight+(i+1)*864e5).toISOString().slice(0,10));
+        const grouped=new Map(targetDates.map(key=>[key,[]]));
+        for(const x of available)grouped.get(keyOf(x.stamp))?.push(x);
+        const days=[];
+        for(const [key,xs] of grouped){
+            if(xs.length<3||xs.at(-1).stamp-xs[0].stamp<12*36e5)continue;
+            const labelled=xs.filter(x=>timeOf(x.stamp)>=6&&timeOf(x.stamp)<=18&&statusAt(x.entry));
+            const midday=[...labelled].sort((a,b)=>Math.abs(timeOf(a.stamp)-12)-Math.abs(timeOf(b.stamp)-12))[0];
+            const state=midday?statusAt(midday.entry):'';
+            const low=Math.round(Math.min(...xs.map(x=>x.temp))),high=Math.round(Math.max(...xs.map(x=>x.temp)));
+            days.push('<li><time datetime="'+key+'">'+esc(dateFmt.format(xs[0].stamp).replace(/\./g,''))+'</time>'+
+              '<span class="detail-weather-temps" aria-label="Ongeveer '+low+' tot '+high+' graden">'+low+'° / '+high+'°</span>'+
+              (state?'<span class="detail-weather-description">'+esc(state)+'</span>':'')+'</li>');
         }
-        const days=[...group.values()].slice(0,3).map(xs=>{
-            const mid=xs.reduce((best,x)=>Math.abs(+clock.format(new Date(x.time)).slice(0,2)-13)<Math.abs(+clock.format(new Date(best.time)).slice(0,2)-13)?x:best,xs[0]);
-            const temps=xs.map(x=>x.data.instant.details.air_temperature);
-            return '<li><strong>'+esc(nice.format(new Date(mid.time)).replace('.', ''))+'</strong>'+Math.round(Math.min(...temps))+' / '+Math.round(Math.max(...temps))+' °C'+(statusAt(mid)?'<br>'+esc(statusAt(mid)):'')+'</li>';
-        }).join('');
-        const state=statusAt(current);
-        const temp=Math.round(current.data.instant.details.air_temperature);
-        return '<div class="detail-weather-current"><strong>'+temp+' °C</strong>'+(state?esc(state)+' · ':'')+'Verwachting voor '+esc(clock.format(new Date(current.time)))+'</div>'+(days?'<ul class="detail-weather-days" aria-label="Volgende drie dagen">'+days+'</ul>':'');
+        if(!days.length)throw new Error('No forecast days');
+        return '<ul class="detail-weather-days detail-weather-days--week" aria-label="Verwachting vanaf morgen">'+days.join('')+'</ul>'+
+          '<p class="detail-micro detail-weather-caption">Vanaf morgen. Temperaturen zijn schattingen uit het weermodel; het weerbeeld is voor overdag.'+
+          (days.length<7?' Voor '+days.length+' dagen is genoeg informatie beschikbaar.':'')+
+          (timeZone==='UTC'?' Dagen weergegeven in UTC.':'')+'</p>';
     }
-    async function showWeather(mount,button,geo){
+    async function showWeather(mount,button,geo,timeZone){
         const result=mount.querySelector('#detail-weather-result');
         const key=geo[0]+','+geo[1];
         const cached=getCached(key);
         button.disabled=true;
-        result.textContent='Even het weer ophalen…';
+        result.textContent='Even de weekverwachting ophalen…';
         try{
             let payload=cached?.until>Date.now()?cached.payload:null;
             let retrieved=cached?.retrieved;
@@ -140,7 +158,7 @@ window.USDetailPractical=(()=>{
                 retrieved=Date.now();
                 putCached(key,{payload,retrieved,until:Math.max(Number.isFinite(expires)?expires:0,retrieved+cacheFor)});
             }
-            result.innerHTML=weatherHtml(payload)+(retrieved?'<p class="detail-micro">Opgehaald om '+esc(clock.format(new Date(retrieved)))+' lokale tijd.</p>':'');
+            result.innerHTML=weatherHtml(payload,timeZone);
             button.hidden=true;
         }catch{
             result.textContent='Het weer kan nu niet worden opgehaald. Gebruik de weerlink hieronder.';
