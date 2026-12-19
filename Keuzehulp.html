@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Urlaubspotter — Keuzehulp</title>
     <link rel="stylesheet" href="site.css?v=20261218-menu1">
-    <link rel="stylesheet" href="keuzehulp.css?v=20261219-groep1">
+    <link rel="stylesheet" href="keuzehulp.css?v=20261219-teller1">
 <style>.option-card[hidden]{display:none!important}</style>
 </head>
 <body data-no-searchnav>
@@ -54,23 +54,39 @@
             <!-- STEP 2: Groepsgrootte -->
             <div id="step-2" class="step">
                 <h2 tabindex="-1">Met hoeveel personen gaan jullie?</h2>
-                <p class="subtitle" id="kh-party-help">Tel jezelf mee. Huisdieren tellen niet mee als persoon.</p>
+                <p class="subtitle" id="kh-party-help">Gebruik + en − om het aantal aan te passen. Tel jezelf mee, maar je huisdier niet.</p>
                 <div class="kh-party-fields" aria-describedby="kh-party-help">
                     <div class="kh-party-row">
-                        <label for="kh-party-adults">Volwassenen</label>
-                        <input id="kh-party-adults" type="number" inputmode="numeric" min="0" max="99" step="1" autocomplete="off" placeholder="0">
+                        <label id="kh-party-label-adults" for="kh-party-adults">Volwassenen</label>
+                        <div class="kh-party-stepper" role="group" aria-labelledby="kh-party-label-adults">
+                            <button type="button" class="kh-party-button" data-party-key="adults" data-party-delta="-1" aria-label="Eén volwassene minder" aria-disabled="true">−</button>
+                            <input id="kh-party-adults" type="number" inputmode="numeric" min="0" max="99" step="1" autocomplete="off" placeholder="0" readonly tabindex="-1">
+                            <button type="button" class="kh-party-button" data-party-key="adults" data-party-delta="1" aria-label="Eén volwassene erbij">+</button>
+                        </div>
                     </div>
                     <div class="kh-party-row" data-party-field="babies" hidden>
-                        <label for="kh-party-babies">Baby’s</label>
-                        <input id="kh-party-babies" type="number" inputmode="numeric" min="0" max="99" step="1" autocomplete="off" placeholder="0">
+                        <label id="kh-party-label-babies" for="kh-party-babies">Baby’s</label>
+                        <div class="kh-party-stepper" role="group" aria-labelledby="kh-party-label-babies">
+                            <button type="button" class="kh-party-button" data-party-key="babies" data-party-delta="-1" aria-label="Eén baby minder" aria-disabled="true">−</button>
+                            <input id="kh-party-babies" type="number" inputmode="numeric" min="0" max="99" step="1" autocomplete="off" placeholder="0" readonly tabindex="-1">
+                            <button type="button" class="kh-party-button" data-party-key="babies" data-party-delta="1" aria-label="Eén baby erbij">+</button>
+                        </div>
                     </div>
                     <div class="kh-party-row" data-party-field="children" hidden>
-                        <label for="kh-party-children">Kinderen</label>
-                        <input id="kh-party-children" type="number" inputmode="numeric" min="0" max="99" step="1" autocomplete="off" placeholder="0">
+                        <label id="kh-party-label-children" for="kh-party-children">Kinderen</label>
+                        <div class="kh-party-stepper" role="group" aria-labelledby="kh-party-label-children">
+                            <button type="button" class="kh-party-button" data-party-key="children" data-party-delta="-1" aria-label="Eén kind minder" aria-disabled="true">−</button>
+                            <input id="kh-party-children" type="number" inputmode="numeric" min="0" max="99" step="1" autocomplete="off" placeholder="0" readonly tabindex="-1">
+                            <button type="button" class="kh-party-button" data-party-key="children" data-party-delta="1" aria-label="Eén kind erbij">+</button>
+                        </div>
                     </div>
                     <div class="kh-party-row" data-party-field="teens" hidden>
-                        <label for="kh-party-teens">Tieners</label>
-                        <input id="kh-party-teens" type="number" inputmode="numeric" min="0" max="99" step="1" autocomplete="off" placeholder="0">
+                        <label id="kh-party-label-teens" for="kh-party-teens">Tieners</label>
+                        <div class="kh-party-stepper" role="group" aria-labelledby="kh-party-label-teens">
+                            <button type="button" class="kh-party-button" data-party-key="teens" data-party-delta="-1" aria-label="Eén tiener minder" aria-disabled="true">−</button>
+                            <input id="kh-party-teens" type="number" inputmode="numeric" min="0" max="99" step="1" autocomplete="off" placeholder="0" readonly tabindex="-1">
+                            <button type="button" class="kh-party-button" data-party-key="teens" data-party-delta="1" aria-label="Eén tiener erbij">+</button>
+                        </div>
                     </div>
                     <p class="kh-party-total" id="kh-party-total" aria-live="polite">Vul je groepsgrootte in.</p>
                 </div>
@@ -201,7 +217,7 @@
     <script src="discover.js?v=20261218-menu1"></script>
     <script src="keuzehulp-data.js?v=20261217-fotos3"></script>
     <script src="detail-stays.js?v=20261218-details3"></script>
-    <script src="keuzehulp.js?v=20261219-groep1"></script>
+    <script src="keuzehulp.js?v=20261219-teller1"></script>
     <script>renderHeader('keuzehulp');</script>
 </body>
 </html>

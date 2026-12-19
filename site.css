@@ -1622,22 +1622,13 @@ body.nav-open .site-header {
     .news-form button { width: 100%; padding: 13px 20px; }
 }
 
-/* ============ FOOTER — clean, calm, editorial =================
-   Off-white surface (matches the platform's clean register) with
-   subtle top divider. Charcoal type, muted secondary links,
-   disciplined spacing, mobile-stacking columns. */
-/* ============ FOOTER — wit / editorial / premium ============
-   Witte achtergrond + donkere tekst voor maximale contrast en
-   leesbaarheid. Subtiele top-divider markeert de overgang van
-   pagina-content naar footer-chrome. Eerdere iteratie had dubbele
-   regelsets (één licht, één donker) die op elkaar interfereerden —
-   die zijn samengetrokken tot één coherente light-mode footer. */
+/* ============ FOOTER — kleuren van het contactblok ============ */
 .site-footer {
-    background: #ffffff;
-    color: #1a1f2c;
+    background: #f3f7fa;
+    color: var(--ink);
     padding: 80px 24px 36px;
     margin-top: 0;
-    border-top: 1px solid rgba(0, 0, 0, 0.08);
+    border-top: 1px solid #dfe6ea;
 }
 .footer-inner {
     max-width: 1280px;
@@ -1648,7 +1639,7 @@ body.nav-open .site-header {
 }
 .site-footer .footer-col h4,
 .footer-col h4 {
-    color: #1a1f2c;
+    color: var(--ink);
     letter-spacing: 0;
     font-weight: 700;
     font-size: 0.78rem;
@@ -1666,7 +1657,7 @@ body.nav-open .site-header {
 }
 .site-footer a,
 .footer-col a {
-    color: #4d5466;
+    color: #42586c;
     font-size: 0.92rem;
     text-decoration: none;
     transition: color 0.15s ease;
@@ -1674,7 +1665,7 @@ body.nav-open .site-header {
 .site-footer a:hover,
 .footer-col a:hover { color: var(--brand, #1e6fff); }
 .site-footer .footer-col > p {
-    color: #4d5466;
+    color: #42586c;
     font-size: 0.92rem;
     line-height: 1.6;
 }
@@ -1682,9 +1673,9 @@ body.nav-open .site-header {
     max-width: 1280px;
     margin: 36px auto 0;
     padding-top: 24px;
-    border-top: 1px solid rgba(0, 0, 0, 0.08);
+    border-top: 1px solid #dfe6ea;
     font-size: 0.82rem;
-    color: #6a7280;
+    color: #42586c;
     display: flex;
     justify-content: space-between;
     flex-wrap: wrap;

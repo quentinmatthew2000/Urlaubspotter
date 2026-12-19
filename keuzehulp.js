@@ -582,9 +582,17 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     updateUI();
     attachEventListeners();
-    document.querySelectorAll('.kh-party-fields input').forEach(input=>{
-        input.addEventListener('input',()=>{document.getElementById('kh-step-error').hidden=true;readParty(false);});
-        input.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();nextStep();}});
+    document.querySelectorAll('.kh-party-button').forEach(button=>{
+        button.addEventListener('click',()=>{
+            if(button.getAttribute('aria-disabled')==='true')return;
+            const key=button.dataset.partyKey;
+            if(!partyActive(key))return;
+            const input=partyInput(key);
+            const delta=Number(button.dataset.partyDelta);
+            input.value=String(Math.max(0,(input.valueAsNumber||0)+delta));
+            document.getElementById('kh-step-error').hidden=true;
+            readParty(false);
+        });
     });
 });
 
@@ -636,6 +644,14 @@ function readParty(validate) {
         values[key]=Number.isInteger(n)&&n>=0&&n<=99?n:0;
     }
     const total=Object.values(values).reduce((a,b)=>a+b,0);
+    for(const key of Object.keys(partyFields)){
+        const control=partyInput(key);
+        const row=control.closest('.kh-party-row');
+        const minus=row.querySelector('[data-party-delta="-1"]');
+        const plus=row.querySelector('[data-party-delta="1"]');
+        minus.setAttribute('aria-disabled',String(!partyActive(key)||values[key]===0));
+        plus.setAttribute('aria-disabled',String(!partyActive(key)||total>=99));
+    }
     const line=document.getElementById('kh-party-total');
     line.textContent=total?total+(total===1?' persoon':' personen')+' in totaal':'Vul je groepsgrootte in.';
     if(!validate)return;
@@ -644,7 +660,7 @@ function readParty(validate) {
         chosen.setAttribute('aria-invalid','true');
         notice.textContent=invalid?'Vul per gekozen leeftijdsgroep een heel aantal in. Pas je reisgezelschap aan als die groep toch niet meegaat.':'Vul in hoeveel personen meegaan (1 t/m 99).';
         notice.hidden=false;
-        chosen.focus();
+        chosen.closest('.kh-party-row').querySelector('[data-party-delta="1"]').focus();
         return false;
     }
     state.party={...values,total};
