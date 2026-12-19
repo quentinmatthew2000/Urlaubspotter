@@ -10,6 +10,8 @@
     <link rel="stylesheet" href="discover.css?v=20261217-ontdek10">
     <link rel="stylesheet" href="home-contact.css?v=20261217-contact1">
     <link rel="stylesheet" href="home-choice.css?v=20261218-voorbeeld1">
+    <link rel="stylesheet" href="keuzehulp-video.css?v=1">
+    <script src="keuzehulp-video.js?v=1" defer></script>
 </head>
 <body class="hp-home">
 
@@ -24,13 +26,15 @@
 <div id="keuzehulp-block" class="home-choice-wrap">
     <section class="home-choice" aria-labelledby="finder-title">
         <img class="home-choice-photo" src="keuzehulp-meerzicht.webp" width="1024" height="1024" alt="" fetchpriority="high">
+        <video class="home-choice-film" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"
+            data-wide="keuzehulp-video-breed.mp4?v=4" data-mobile="keuzehulp-video-mobiel.mp4?v=4"></video>
         <div class="home-choice-copy">
             <span class="home-choice-kicker">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19.5 4.5c-1.6 9.1-5.8 13.7-15 15 1.4-9.2 6-13.4 15-15Z"/><path d="m19.5 4.5-2.7-1.4M8 16l6-6"/></svg>
                 Keuzehulp
             </span>
             <h1 id="finder-title">Welke vakantie past bij jou?</h1>
-            <p>Ontdek het in 8 korte vragen en krijg passende suggesties.</p>
+            <p>Vind passende verblijven in 8 vragen.</p>
             <a class="home-choice-start" href="Keuzehulp.html">Start de keuzehulp <span aria-hidden="true">→</span></a>
         </div>
     </section>
@@ -80,6 +84,10 @@
     </div>
   </div>
 </section>
+
+<div class="home-choice-motion-setting" hidden>
+    <button type="button" class="home-choice-motion-toggle" aria-pressed="false">Stilstaand headerbeeld</button>
+</div>
 
 <footer class="site-footer">
     <div class="footer-inner"></div>

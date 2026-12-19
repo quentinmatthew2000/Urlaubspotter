@@ -1,0 +1,22 @@
+Urlaubspotter · keuzehulpvideo
+==============================
+Vijf echte reisopnamen uit Pexels, ingekort, bijgesneden en gemonteerd tot
+een stille loop. Het zijn sfeerbeelden die aansluiten bij vakantietypes op
+de site, geen beelden die als specifieke accommodaties worden gepresenteerd.
+
+Kamperen in de natuur: tent en hangmat aan het water — With. Me
+https://www.pexels.com/video/mountain-bikers-camping-by-the-lakeside-4411615/
+Waterpret: luchtbeeld van kronkelende glijbanen en buitenbaden — Tom Fisk
+https://www.pexels.com/video/drone-footage-of-a-water-park-7691635/
+Wintersport: skiërs op een besneeuwde piste — Vitaliy Bratkov
+https://www.pexels.com/video/skiers-descending-snowy-mountain-slope-33065444/
+Strand: de golven bij Glyfada, Griekenland — Efrem Efre
+https://www.pexels.com/video/aerial-view-of-glyfada-beach-waves-in-greece-33958748/
+Wellness: professionele massage in een spa — Tima Miroshnichenko
+https://www.pexels.com/video/professional-massage-on-spa-6187307/
+Licentie: https://www.pexels.com/license/
+
+Upload: pak de ZIP uit en zet de zes bestanden samen naast elkaar in de map
+waar index.html al staat op de branch urlaubspotter-2.0. Deze ZIP vervangt het
+vorige videoheaderpakket volledig. Laat de andere bestanden staan.
+keuzehulp-meerzicht.webp blijft de terugvalfoto.
