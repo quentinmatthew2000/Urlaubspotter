@@ -162,11 +162,23 @@ function holidayFit(p, option) {
     return intersection(intents, p.themes).length / Math.max(1, intents.length);
 }
 
-function facilityFits(p, option) {
+function facilityFits(p, option, party = null) {
+    if(option==='vrouwen-slaapzaal') {
+        if(!p.rawFacilities?.includes('dames-slaapzaal'))return false;
+        const max=Math.max(0,...(window.USDetailStays?.[p.cmsId]||[]).filter(s=>/^Slaapzaal voor vrouwen/i.test(s.name))
+            .map(s=>Number(s.name.match(/met (?:zes|6) bedden/i)?6:s.name.match(/met (?:acht|8) bedden/i)?8:0)));
+        return !party?.total || party.total<=max;
+    }
+    if(option==='prive-groepsverblijf')return !!p.rawFacilities?.includes('privé-groepskamer')&&(!party?.total||groupFit(p,party,party.pets>0).status==='fit');
+    if(option==='losse-bedden')return !!p.rawFacilities?.includes('losse-bedden');
     return p.facilities.includes(option) || (option === 'relax' &&
         p.rawFacilities?.some(v => ['spa','sauna'].includes(v)));
 }
 
+function confirmedTier(p){
+    return p.tier || (p.rawFacilities?.includes('luxe')?'luxe':
+        p.rawFacilities?.some(v=>['comfort','middenklasse'].includes(v))?'comfort':null);
+}
 function hardConflict(answers, acc) {
     // Meerdere antwoorden zijn alternatieven binnen een vraag.
     // Kinderen/huisdieren blijven praktische randvoorwaarden.
@@ -454,10 +466,11 @@ function evaluateMatch(acc, answers) {
     categoryScore('budget', clean.budget, (vals, x) => {
         const tierOrder = { budget: 0, comfort: 1, luxe: 2 };
         let best = 0;
+        const tier=confirmedTier(x);
         vals.forEach(v => {
-            if (v === x.tier) { best = Math.max(best, 1); return; }
-            if (tierOrder[v] !== undefined && tierOrder[x.tier] !== undefined) {
-                const dist = Math.abs(tierOrder[v] - tierOrder[x.tier]);
+            if (v === tier) { best = Math.max(best, 1); return; }
+            if (tierOrder[v] !== undefined && tierOrder[tier] !== undefined) {
+                const dist = Math.abs(tierOrder[v] - tierOrder[tier]);
                 best = Math.max(best, dist === 1 ? 0.5 : 0.1);
             }
         });
@@ -584,7 +597,7 @@ document.addEventListener('DOMContentLoaded', () => {
     attachEventListeners();
     document.querySelectorAll('.kh-party-button').forEach(button=>{
         button.addEventListener('click',()=>{
-            if(button.getAttribute('aria-disabled')==='true')return;
+            if(button.getAttribute('aria-disabled')==='true'||button.closest('.kh-party-row').hidden)return;
             const key=button.dataset.partyKey;
             const input=partyInput(key);
             const delta=Number(button.dataset.partyDelta);
@@ -608,6 +621,14 @@ function getStepKey(step) {
 
 const partyFields = {adults:null,babies:'families-babies',children:'families-kids',teens:'families-teens',seniors:'seniors',pets:'pets'};
 const partyInput = key => document.getElementById('kh-party-'+key);
+function visiblePartyKeys(groups){
+    const visible=new Set(Object.entries(partyFields).filter(([,tag])=>tag&&groups.includes(tag)).map(([k])=>k));
+    const adultIntent=['volwassenen','friends','couples','solo'].some(v=>groups.includes(v));
+    // Volwassenen begeleiden kinderen tenzij er alleen begeleiders in 'Senioren' zijn gekozen.
+    if(adultIntent||!visible.has('seniors'))visible.add('adults');
+    return visible;
+}
+function soloFixed(groups){return groups.includes('solo')&&groups.every(v=>v==='solo'||v==='pets');}
 
 function effectivePartyGroups(groups, party) {
     if(!party?.total)return groups;
@@ -631,32 +652,46 @@ function partyBreakdown(p) {
 function readParty(validate) {
     const values={};
     const notice=document.getElementById('kh-step-error');
-    let invalid=null;
+    const groups=state.answers.reisgezelschap, visible=visiblePartyKeys(groups), fixed=soloFixed(groups);
+    let invalid=null, missing=null;
     for(const key of Object.keys(partyFields)){
-        const control=partyInput(key);
+        const control=partyInput(key), row=control.closest('.kh-party-row');
+        row.hidden=!visible.has(key);
         control.removeAttribute('aria-invalid');
+        if(row.hidden){control.value='0';values[key]=0;continue;}
+        if(fixed&&key==='adults')control.value='1';
         const n=control.valueAsNumber;
-        if(!Number.isInteger(n) || n<0 || n>99){
-            if(!invalid)invalid=control;
-        }
+        if(!Number.isInteger(n) || n<0 || n>99){if(!invalid)invalid=control;}
+        if(n===0&&!missing&&(groups.includes(partyFields[key])||(key==='adults'&&groups.includes('volwassenen'))))missing=control;
         values[key]=Number.isInteger(n)&&n>=0&&n<=99?n:0;
     }
+    document.getElementById('kh-party-help').textContent=fixed
+        ? (visible.has('pets')?'Je reist alleen. Geef je huisdieren apart op.':'Je reist alleen, dus we tellen één persoon.')
+        : visible.has('pets')?'Tel iedereen één keer mee. Huisdieren geef je apart op.'
+        : visible.size===1&&visible.has('adults')?'Tel jezelf mee bij het aantal volwassenen.':
+          'Tel iedereen één keer mee. Ga terug als je iemand wilt toevoegen of weghalen.';
     const {adults,babies,children,teens,seniors,pets}=values;
     const total=adults+babies+children+teens+seniors;
     for(const key of Object.keys(partyFields)){
         const row=partyInput(key).closest('.kh-party-row');
         const minus=row.querySelector('[data-party-delta="-1"]');
         const plus=row.querySelector('[data-party-delta="1"]');
-        minus.setAttribute('aria-disabled',String(values[key]===0));
-        plus.setAttribute('aria-disabled',String((key==='pets'?pets:total)>=99));
+        const locked=fixed&&key==='adults';
+        minus.setAttribute('aria-disabled',String(locked||values[key]===0));
+        plus.setAttribute('aria-disabled',String(locked||(key==='pets'?pets:total)>=99));
+        minus.tabIndex=locked?-1:0;
+        plus.tabIndex=locked?-1:0;
     }
     const line=document.getElementById('kh-party-total');
     line.textContent=(total?personCount(total)+' in totaal':'Voeg minstens één persoon toe.')+(pets?' · '+petCount(pets):'');
     if(!validate)return;
-    if(invalid || !total || total>99){
-        const chosen=invalid||partyInput('adults');
+    if(invalid || missing || !total || total>99){
+        const firstPerson=Object.keys(partyFields).find(k=>visible.has(k)&&k!=='pets');
+        const chosen=invalid||missing||partyInput(firstPerson);
         chosen.setAttribute('aria-invalid','true');
-        notice.textContent='Geef aan hoeveel personen meegaan (1 t/m 99). Huisdieren tellen apart.';
+        notice.textContent=missing&&!invalid&&total<=99
+          ? 'Vul het aantal in bij elke gekozen groep, of ga terug om de keuze weg te halen.'
+          : 'Geef aan hoeveel personen meegaan (1 t/m 99). Huisdieren tellen apart.';
         notice.hidden=false;
         chosen.closest('.kh-party-row').querySelector('[data-party-delta="1"]').focus();
         return false;
@@ -670,13 +705,18 @@ function handleCardClick(card) {
     const stepKey = getStepKey(state.currentStep);
     let current = state.answers[stepKey];
     if (value === 'geen-voorkeur') {
-        current = card.classList.contains('selected') ? [] : ['geen-voorkeur'];
+        current = card.classList.contains('selected')&&card.closest('.options-grid').querySelectorAll('.option-card:not([hidden])').length>1 ? [] : ['geen-voorkeur'];
     } else {
         if (current.includes('geen-voorkeur')) current = current.filter(v => v !== 'geen-voorkeur');
         const idx = current.indexOf(value);
         if (idx > -1) current.splice(idx, 1); else current.push(value);
     }
     state.answers[stepKey] = current;
+    if(stepKey==='reisgezelschap'){
+        state.party=null;
+        const allowed=visiblePartyKeys(current);
+        for(const key of Object.keys(partyFields)){if(!allowed.has(key))partyInput(key).value='0';}
+    }
     document.getElementById('kh-step-error').hidden = true;
     renderStepOptions(state.currentStep);
 }
@@ -733,24 +773,64 @@ function updateUI() {
     document.getElementById('kh-step-error').hidden=true;
 }
 
-function choiceHasSupply(key,value) {
-    if(value==='geen-voorkeur')return true;
-    const illustrated = accommodations.filter(p => p.photo);
-    if(key==='faciliteiten'&&['uitgaan','cultuur','woestijnexcursies'].includes(value))return illustrated.some(p=>facilityFits(p,value));
-    if(key==='bestemming')return illustrated.some(p=>p.country===value||CONTINENT_OF[p.country]===value);
-    if(key==='vakantietype'&&[...PRIMARY_TYPES,'adult-only-trip'].includes(value))return illustrated.some(p=>holidayFit(p,value)>0);
-    return true;
+const bedroomPreferences = ['prive-groepsverblijf','vrouwen-slaapzaal','losse-bedden'];
+const realChoices = values => (values||[]).filter(v=>v!=='geen-voorkeur');
+function matchesAudience(p, groups){
+    if(groups.includes('pets')&&!p.audience.petFriendly)return false;
+    const ages=groups.filter(v=>v.startsWith('families-'));
+    if(ages.length&&!ages.some(v=>p.who.includes(v)))return false;
+    const intentions=groups.filter(v=>['friends','couples','seniors','solo'].includes(v));
+    return !intentions.length||ages.length>0||intentions.some(v=>p.who.includes(v));
+}
+function matchesSetting(p,value){
+    return p.settings.includes(value)||(value==='natuur'&&p.rawFacilities?.includes('natuur'));
+}
+function matchesDimension(p,key,value,party){
+    if(key==='reisgezelschap')return value==='volwassenen'||matchesAudience(p,[value]);
+    if(key==='vakantietype')return holidayFit(p,value)>0;
+    if(key==='budget')return confirmedTier(p)===value;
+    if(key==='bestemming')return p.country===value||CONTINENT_OF[p.country]===value;
+    if(key==='ligging')return matchesSetting(p,value);
+    if(key==='faciliteiten')return facilityFits(p,value,party);
+    return false;
+}
+function contextOffers(step, answers=state.answers, party=state.party){
+    const groups=realChoices(effectivePartyGroups(answers.reisgezelschap,party));
+    const dimensions=[[3,'vakantietype'],[4,'budget'],[5,'bestemming'],[6,'ligging']]
+        .filter(([n])=>n<step)
+        .map(([,key])=>[key,realChoices(answers[key])]).filter(([,values])=>values.length);
+    return accommodations.filter(p=>p.photo&&(step===1||matchesAudience(p,groups))
+        &&!(step>1&&p.audience.adultOnly&&groups.some(v=>v.startsWith('families-')))
+        &&dimensions.every(([key,values])=>values.some(v=>matchesDimension(p,key,v,party))));
+}
+// URL presets are checked globally; visible choices then use the specific earlier answers.
+function choiceHasSupply(key,value){
+    return value==='geen-voorkeur'||accommodations.some(p=>p.photo&&matchesDimension(p,key,value,null));
 }
 function renderStepOptions(stepNumber) {
-    const stepEl = document.getElementById(`step-${stepNumber}`);
+    const stepEl = document.getElementById('step-'+stepNumber);
     if (!stepEl) return;
-    const selected = state.answers[getStepKey(stepNumber)];
-    stepEl.querySelectorAll('.option-card').forEach(card => {
-        const v=card.getAttribute('data-value');
-        card.hidden=!choiceHasSupply(getStepKey(stepNumber),v) && !selected.includes(v);
-        card.classList.toggle('selected', selected.includes(v));
+    const key=getStepKey(stepNumber), opts=[...stepEl.querySelectorAll('.option-card')];
+    const pool=contextOffers(stepNumber);
+    const groups=state.answers.reisgezelschap;
+    const visible=new Set(opts.map(card=>card.dataset.value).filter(v=>
+        v==='geen-voorkeur'||(!bedroomPreferences.includes(v)||groups.some(g=>g==='friends'||g==='solo'))
+            &&pool.some(p=>matchesDimension(p,key,v,state.party))));
+    const previous=state.answers[key];
+    let selected=previous.filter(v=>visible.has(v));
+    if(visible.size===1) selected=['geen-voorkeur'];
+    state.answers[key]=selected;
+    for(const card of opts){
+        const v=card.dataset.value;
+        card.hidden=!visible.has(v);
+        card.classList.toggle('selected',selected.includes(v));
         card.setAttribute('aria-pressed',String(selected.includes(v)));
-    });
+    }
+    const empty=stepEl.querySelector('.kh-context-note');
+    if(empty){
+        empty.hidden=visible.size>1;
+        if(!empty.hidden)empty.textContent='Geen extra opties met bevestigd aanbod. Kies ‘Geen voorkeur’ of ga terug om je keuzes aan te passen.';
+    }
 }
 
 // Display label-lookup voor summary-chips (keuzes die door de
@@ -782,6 +862,7 @@ const valueLabels = {
     'looproutes': 'Looproutes', 'pet-friendly': 'Huisdieren welkom', 'facility-luxe': 'Luxe',
     'entertainment': 'Entertainment', 'open-bar': 'Open bar', 'live-muziek': 'Livemuziek',
     'aan-strand': 'Aan het strand',
+    'prive-groepsverblijf':'Eigen verblijf voor jullie groep','vrouwen-slaapzaal':'Slaapzaal alleen voor vrouwen','losse-bedden':'Losse bedden beschikbaar',
     'geen-voorkeur': 'Geen voorkeur'
 };
 
@@ -883,13 +964,14 @@ function chooseResults(answers, party=state.party) {
             ...p,
             evalResult: evaluateMatch(p, answers),
             groupMatch: groupFit(p,party,withPet),
-            facilityHits: desired.filter(v => facilityFits(p, v))
+            facilityHits: desired.filter(v => facilityFits(p, v, party))
         }))
         .filter(p => !p.evalResult.excluded && p.evalResult.score > 0)
         .sort((a,b) => groupRank(b.groupMatch)-groupRank(a.groupMatch) || b.evalResult.score - a.evalResult.score || b.facilityHits.length - a.facilityHits.length);
 
     // Een adres zonder bevestigde groepscapaciteit blijft een alternatief.
-    const exact = ranked.filter(p => (!party?.total || p.groupMatch.status==='fit') && p.evalResult.score >= 40 && (!desired.length || p.facilityHits.length));
+    const contextualIds=new Set(contextOffers(8,answers,party).map(p=>p.id));
+    const exact = ranked.filter(p => contextualIds.has(p.id) && (!party?.total || p.groupMatch.status==='fit') && p.evalResult.score >= 40 && (!desired.length || p.facilityHits.length));
     const exactIds = new Set(exact.map(p => p.id));
     // Laat bij echte alternatieven ook verschil zien in de eerste zes,
     // in plaats van zes vrijwel gelijke resultaten met dezelfde score.
@@ -947,8 +1029,10 @@ function showResults() {
 
     const renderCard = acc => {
         const alternative = !exactIds.has(acc.id);
+        const roomNote=acc.facilityHits.includes('vrouwen-slaapzaal')?' <span>Je boekt meestal per bed; vraag of de hele groep samen kan slapen.</span>':
+            acc.facilityHits.some(v=>v==='prive-groepsverblijf'||v==='losse-bedden')?' <span>Controleer het exacte verblijftype en de bedindeling bij de aanbieder.</span>':'';
         const facilityNote = acc.facilityHits.length
-            ? '<p class="kh-facility-note"><strong>Past bij je wensen:</strong> '+acc.facilityHits.map(v => USCatalog.esc(valueLabels[v] || v)).join(', ')+'</p>'
+            ? '<p class="kh-facility-note"><strong>Past bij je wensen:</strong> '+acc.facilityHits.map(v => USCatalog.esc(valueLabels[v] || v)).join(', ')+roomNote+'</p>'
             : hasFacilities ? '<p class="kh-facility-note"><strong>Geen van je gekozen voorzieningen bevestigd.</strong></p>' : '';
         const { score, tier, positives, cautions } = acc.evalResult;
         const tierClass = score >= 90 ? 'tier-perfect' : score >= 75 ? 'tier-strong' : score >= 60 ? 'tier-good' : 'tier-okay';
@@ -1037,7 +1121,7 @@ function restartFlow() {
     updateUI();
 }
 
-const KH_GLYPHS={camping:'camping',tent:'camping','safari-tent':'camping',hotel:'hotel','hotel-kamer':'hotel','city-trip':'hotel',relax:'water',binnenzwembad:'water',glijbanen:'water','aan-zee':'water','aan-meer':'water','holiday-park':'park',bungalow:'park',chalet:'park',villa:'park',seniors:'people',couples:'heart',pets:'pet',solo:'person',luxe:'spark','geen-voorkeur':'check'};
+const KH_GLYPHS={camping:'camping',tent:'camping','safari-tent':'camping',hotel:'hotel','hotel-kamer':'hotel','city-trip':'hotel',relax:'water',binnenzwembad:'water',glijbanen:'water','aan-zee':'water','aan-meer':'water','holiday-park':'park',bungalow:'park',chalet:'park',villa:'park',seniors:'people',couples:'heart',pets:'pet',solo:'person','prive-groepsverblijf':'hotel','vrouwen-slaapzaal':'people','losse-bedden':'hotel',luxe:'spark','geen-voorkeur':'check'};
 document.querySelectorAll('.option-card').forEach(button=>{
  const b=button.querySelector('.card-icon');
  if(b)b.innerHTML=window.USIcon?.(KH_GLYPHS[button.dataset.value]||button.dataset.value)||'';

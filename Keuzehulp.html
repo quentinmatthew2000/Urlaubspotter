@@ -6,7 +6,7 @@
     <title>Urlaubspotter — Keuzehulp</title>
     <link rel="stylesheet" href="site.css?v=20261218-menu1">
     <link rel="stylesheet" href="keuzehulp.css?v=20261219-teller1">
-<style>.option-card[hidden]{display:none!important}</style>
+<style>.option-card[hidden],.kh-context-note[hidden]{display:none!important}</style>
 </head>
 <body data-no-searchnav>
     <!-- Unified site header — gedeeld via renderHeader() uit site.js -->
@@ -36,7 +36,7 @@
             <!-- STEP 1: Reisgezelschap -->
             <div id="step-1" class="step active">
                 <h2 tabindex="-1">Wie gaan er mee op vakantie?</h2>
-                <p class="subtitle">Vink aan wie er meegaan.</p>
+                <p class="subtitle">Vink aan wie er meegaan. Kies bijvoorbeeld ‘Vrienden’ én ‘Huisdieren’ als je hond ook meegaat.</p>
                 <div class="options-grid">
                     <button type="button" class="option-card" data-value="families-babies" aria-pressed="false"><span class="card-icon" aria-hidden="true"></span><span class="kh-option-title">Baby’s</span></button>
                     <button type="button" class="option-card" data-value="families-kids" aria-pressed="false"><span class="card-icon" aria-hidden="true"></span><span class="kh-option-title">Kinderen</span></button>
@@ -112,6 +112,7 @@
             <div id="step-3" class="step">
                 <h2 tabindex="-1">Wat voor vakantie spreekt je aan?</h2>
                 <p class="subtitle">Kies de opties die je aanspreken.</p>
+                <p class="subtitle kh-context-note" hidden aria-live="polite"></p>
                 <div class="options-grid">
                     <button type="button" class="option-card" data-value="hotel" aria-pressed="false"><span class="card-icon" aria-hidden="true"></span><span class="kh-option-title">Hotels</span></button>
                     <button type="button" class="option-card" data-value="camping" aria-pressed="false"><span class="card-icon" aria-hidden="true"></span><span class="kh-option-title">Campings</span></button>
@@ -129,7 +130,8 @@
             <!-- STEP 4: Budget -->
             <div id="step-4" class="step">
                 <h2 tabindex="-1">Welke prijsklasse past bij je?</h2>
-                <p class="subtitle">Meerdere prijsklassen zijn mogelijk.</p>
+                <p class="subtitle">Kies uit bekende prijsklassen. Dit zijn geen actuele prijzen.</p>
+                <p class="subtitle kh-context-note" hidden aria-live="polite"></p>
                 <div class="options-grid">
                     <button type="button" class="option-card" data-value="budget" aria-pressed="false"><span class="card-icon" aria-hidden="true"></span><span class="kh-option-title">Voordelig</span><span class="card-description">€ – €€</span></button>
                     <button type="button" class="option-card" data-value="comfort" aria-pressed="false"><span class="card-icon" aria-hidden="true"></span><span class="kh-option-title">Middenklasse</span><span class="card-description">€€ – €€€</span></button>
@@ -142,6 +144,7 @@
             <div id="step-5" class="step">
                 <h2 tabindex="-1">Naar welke landen of regio’s wil je?</h2>
                 <p class="subtitle">Kies alle bestemmingen die je aanspreken.</p>
+                <p class="subtitle kh-context-note" hidden aria-live="polite"></p>
                 <div class="options-grid">
                     <button type="button" class="option-card" data-value="duitsland" aria-pressed="false"><span class="card-icon" aria-hidden="true"></span><span class="kh-option-title">Duitsland</span></button>
                     <button type="button" class="option-card" data-value="netherlands" aria-pressed="false"><span class="card-icon" aria-hidden="true"></span><span class="kh-option-title">Nederland</span></button>
@@ -173,6 +176,7 @@
             <div id="step-6" class="step">
                 <h2 tabindex="-1">In wat voor omgeving wil je verblijven?</h2>
                 <p class="subtitle">Kies de omgevingen die je aanspreken.</p>
+                <p class="subtitle kh-context-note" hidden aria-live="polite"></p>
                 <div class="options-grid">
                     <button type="button" class="option-card" data-value="aan-zee" aria-pressed="false"><span class="card-icon" aria-hidden="true"></span><span class="kh-option-title">Aan zee</span></button>
                     <button type="button" class="option-card" data-value="in-bergen" aria-pressed="false"><span class="card-icon" aria-hidden="true"></span><span class="kh-option-title">In de bergen</span></button>
@@ -188,6 +192,7 @@
             <div id="step-7" class="step">
                 <h2 tabindex="-1">Wat vind je fijn op of rond je verblijf?</h2>
                 <p class="subtitle">Kies wat je leuk vindt. Een verblijf hoeft niet alles te hebben.</p>
+                <p class="subtitle kh-context-note" hidden aria-live="polite"></p>
                 <div class="options-grid">
                     <button type="button" class="option-card" data-value="binnenzwembad" aria-pressed="false"><span class="card-icon" aria-hidden="true"></span><span class="kh-option-title">Binnenzwembad</span></button>
                     <button type="button" class="option-card" data-value="glijbanen" aria-pressed="false"><span class="card-icon" aria-hidden="true"></span><span class="kh-option-title">Glijbanen</span></button>
@@ -208,6 +213,9 @@
                     <button type="button" class="option-card" data-value="uitgaan" aria-pressed="false"><span class="card-icon" aria-hidden="true"></span><span class="kh-option-title">Uitgaan in de buurt</span></button>
                     <button type="button" class="option-card" data-value="cultuur" aria-pressed="false"><span class="card-icon" aria-hidden="true"></span><span class="kh-option-title">Musea en cultuur</span></button>
                     <button type="button" class="option-card" data-value="woestijnexcursies" aria-pressed="false"><span class="card-icon" aria-hidden="true"></span><span class="kh-option-title">Woestijnexcursies in de regio</span></button>
+                    <button type="button" class="option-card" data-value="prive-groepsverblijf" aria-pressed="false" hidden><span class="card-icon" aria-hidden="true"></span><span class="kh-option-title">Eigen verblijf voor jullie groep</span></button>
+                    <button type="button" class="option-card" data-value="vrouwen-slaapzaal" aria-pressed="false" hidden><span class="card-icon" aria-hidden="true"></span><span class="kh-option-title">Slaapzaal alleen voor vrouwen</span></button>
+                    <button type="button" class="option-card" data-value="losse-bedden" aria-pressed="false" hidden><span class="card-icon" aria-hidden="true"></span><span class="kh-option-title">Losse bedden beschikbaar</span></button>
                     <button type="button" class="option-card no-preference" data-value="geen-voorkeur" aria-pressed="false"><span class="card-icon" aria-hidden="true"></span><span class="kh-option-title">Geen voorkeur</span></button>
                 </div>
             </div>
@@ -241,7 +249,7 @@
     <script src="discover.js?v=20261219-vrienden1"></script>
     <script src="keuzehulp-data.js?v=20261217-fotos3"></script>
     <script src="detail-stays.js?v=20261219-vrienden1"></script>
-    <script src="keuzehulp.js?v=20261219-vrienden1"></script>
+    <script src="keuzehulp.js?v=20261219-reisgenoten1"></script>
     <script>renderHeader('keuzehulp');</script>
 </body>
 </html>
