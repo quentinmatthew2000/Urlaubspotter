@@ -86,11 +86,39 @@ window.USDiscover = (() => {
          intro:'Logeer bij de Liffey of aan de noordkant van het centrum. Overdag zijn er musea, sportgeschiedenis en stadswandelingen.',
          fit:a=>a.country==='ierland'&&a.destinationArea==='dublin'&&a.rawFacilities.includes('cultuur-nabij')&&!!a.photo,
          guide:'dublin-met-vrienden-zonder-kroegentocht',tips:['Kijk naar het verschil tussen een privékamer en losse bedden in een gedeelde slaapzaal.','Plan een dag rond Trinity en een dag voor musea of een uitstap buiten de binnenstad.']},
-        {key:'vriendinnen-weg',friendFocus:true,icon:'heart',types:['hotel','city-trip','wellness'],audiences:['friends'],href:'thema.html?thema=vriendinnen-weg',
-         title:'Een paar dagen weg met vriendinnen',category:'Kies jullie eigen tempo',cover:'park-camelina-suites-ibiza',
-         intro:'Een stedentrip, strand of samen uit. Vergelijk hier concrete dingen: losse bedden, gedeelde of privékamers en wat er in de buurt te doen is.',
-         fit:a=>a.who.includes('friends')&&a.rawFacilities.some(k=>['dames-slaapzaal','losse-bedden','privé-groepskamer'].includes(k))&&['ibiza','kreta','dublin'].includes(a.destinationArea)&&!!a.photo,
-         guide:'vriendinnen-weg-prive-of-gedeeld',tips:['Een slaapzaal alleen voor vrouwen is niet automatisch privé voor jullie groep. Controleer of je bedden of de hele kamer boekt.','Spreek af of iedereen hetzelfde programma wil. Een centrale uitvalsbasis maakt het makkelijker om een middag apart op pad te gaan.']},
+        {key:'vriendinnen-weg',friendFocus:true,icon:'heart',types:['hotel','city-trip','wellness','holiday-park','winter','sun'],audiences:['friends'],href:'thema.html?thema=vriendinnen-weg',
+         title:'Een paar dagen weg met vriendinnen',category:'Kies wat je samen wilt doen',cover:'park-pine-cliffs-village',
+         intro:'Een eigen huis, een hotel aan zee, samen naar de spa of de bergen in. Kies waar jullie zin in hebben. Gedeelde slaapzalen zijn hier niet de standaard.',
+         fit:a=>a.who.includes('friends')&&!!a.photo&&!a.rawFacilities.includes('hostel')&&(
+             a.rawFacilities.some(k=>['uitgaan-nabij','strand-nabij','aan-zee','ski-nabij','privé-groepskamer','losse-bedden'].includes(k))
+             ||a.what.includes('wellness')&&a.rawFacilities.includes('spa')),
+         offshoots:['vriendinnen-strand','vriendinnen-strand-wellness','vriendinnen-uitgaan','vriendinnen-ski','vriendinnen-eigen-huis'],
+         guide:'vriendinnen-kies-je-vakantie',tips:['Bepaal eerst of je één verblijf wilt delen of juist aparte hotelkamers zoekt. Kijk daarna naar losse bedden en hoeveel badkamers je echt hebt.','Met verschillende plannen kan iedereen op dezelfde plek slapen: kies bijvoorbeeld een hotel bij het strand met een spa én een makkelijke terugweg na een avond uit.']},
+        {key:'vriendinnen-strand',icon:'water',types:['hotel','holiday-park','wellness','sun'],audiences:['friends'],href:'thema.html?thema=vriendinnen-strand',navLabel:'Strand',
+         title:'Met vriendinnen naar het strand',category:'Hotel of eigen verblijf aan zee',cover:'park-praia-del-rey-beachfront',
+         intro:'Voor stranddagen met ruimte voor jullie eigen plannen. Vergelijk een privéappartement met een hotelkamer.',
+         fit:a=>a.who.includes('friends')&&!!a.photo&&!a.rawFacilities.includes('hostel')&&a.rawFacilities.some(k=>['aan-zee','strand-nabij'].includes(k)),
+         guide:'vriendinnen-kies-je-vakantie',tips:['Check de route naar het strand vanaf het exacte gebouw. Kliffen, trappen en verschil tussen openbare en private toegang maken uit.','Wie een keuken wil kan een appartement boeken zonder telkens samen uit eten te hoeven.']},
+        {key:'vriendinnen-strand-wellness',icon:'water',types:['hotel','holiday-park','wellness','sun'],audiences:['friends'],href:'thema.html?thema=vriendinnen-strand-wellness',navLabel:'Strand & wellness',
+         title:'Strand en wellness met vriendinnen',category:'Twee plannen op één plek',cover:'park-cascais-miragem-health-spa',
+         intro:'Hier zit een echte spa én ligt een strand op korte afstand. Kleine waarschuwing: spatoegang en behandelingen kunnen los geprijsd zijn.',
+         fit:a=>a.who.includes('friends')&&!!a.photo&&a.rawFacilities.includes('spa')&&a.rawFacilities.some(k=>['aan-zee','strand-nabij'].includes(k)),
+         guide:'vriendinnen-kies-je-vakantie',tips:['Vergelijk een twin, suite of appartement en controleer of iedereen een eigen bed heeft als jullie dat willen.','Vraag of de spa in de prijs zit, of je vooraf moet reserveren en welke leeftijdsregels gelden.']},
+        {key:'vriendinnen-uitgaan',icon:'spark',types:['hotel','holiday-park','sun','city-trip'],audiences:['friends'],href:'thema.html?thema=vriendinnen-uitgaan',navLabel:'Uitgaan',
+         title:'Een strandweekend met een avond uit',category:'Kies zelf hoe dicht je bij het uitgaan zit',cover:'park-muthu-clube-praia-da-oura',
+         intro:'Een hotel of eigen appartement bij plekken om uit te gaan. Vergelijk een verblijf bij een podium met een adres van waaruit je zelf naar de uitgaansbuurt gaat.',
+         fit:a=>a.who.includes('friends')&&!!a.photo&&a.rawFacilities.includes('uitgaan-nabij')&&!a.rawFacilities.includes('hostel'),
+         guide:'vriendinnen-kies-je-vakantie',tips:['Bekijk de actuele agenda en of toegang los is. Vraag vooraf naar het geluidsniveau van het exacte kamertype.','Plan jullie terugweg apart van het avondprogramma.']},
+        {key:'vriendinnen-ski',icon:'compass',types:['hotel','holiday-park','winter'],audiences:['friends'],href:'thema.html?thema=vriendinnen-ski',navLabel:'Skiën & wintersport',
+         title:'Samen skiën, slapen in een eigen kamer of appartement',category:'In de bergen, op jullie tempo',
+         intro:'Vergelijk een appartement met eigen keuken en een hotel vlak bij een lift. Ook wie een skidag overslaat heeft iets om te doen.',
+         fit:a=>a.who.includes('friends')&&!!a.photo&&a.what.includes('winter')&&a.rawFacilities.includes('ski-nabij'),
+         guide:'vriendinnen-ski-zonder-slaapzaal',tips:['Bekijk of je vanaf het exacte gebouw te voet of per skibus bij de lift komt.','Laat losse bedden, skiberging en eventuele wellness vooraf bevestigen.']},
+        {key:'vriendinnen-eigen-huis',icon:'park',types:['holiday-park','hotel','wellness','winter','sun'],audiences:['friends'],href:'thema.html?thema=vriendinnen-eigen-huis',navLabel:'Eigen huis of appartement',
+         title:'Een eigen huis of appartement met vriendinnen',category:'Samen onder één dak',cover:'park-pine-cliffs-village',
+         intro:'Eén privéverblijf met ruimte om samen te ontbijten. Kijk welk type jullie als complete unit boeken.',
+         fit:a=>a.who.includes('friends')&&!!a.photo&&!a.rawFacilities.includes('hostel')&&a.rawFacilities.includes('privé-groepskamer')&&a.accommodationTypes.some(v=>['chalet','vakantiehuis','appartement','bungalow','villa'].includes(v)),
+         guide:'vriendinnen-kies-je-vakantie',tips:['Bekijk vaste bedden en slaapbanken apart. Vier slaapplaatsen zijn niet altijd vier losse bedden.','Bij een groot resort kunnen gebouwen of appartementen verschillende faciliteiten en strandroutes hebben.']},
         {key:'vrienden-actief',friendFocus:true,icon:'compass',types:['hotel','adventure-trip','holiday-park'],audiences:['friends'],href:'thema.html?thema=vrienden-actief',
          title:'Woestijn en Rode Zee met vrienden',category:'Actief op pad in Egypte',
          intro:'Verblijven in El Gouna met excursies in de regio. De activiteit boek je apart; check de voorwaarden en het actuele reisadvies voor de exacte route.',
@@ -201,6 +229,14 @@ window.USDiscover = (() => {
         }
         const ctx=viewContext(Object.fromEntries(q));
         const total=fitsContext(t,ctx)?matches(ctx).filter(t.fit):[];
+        const themeOffshoots=(t.offshoots||[]).map(key=>themes.find(x=>x.key===key))
+            .filter(x=>x&&fitsContext(x,ctx)&&matches(ctx).some(x.fit));
+        if(themeOffshoots.length){
+            const guideNav=document.createElement('nav'); guideNav.className='discover-links';
+            guideNav.setAttribute('aria-label','Wat willen jullie doen?');
+            guideNav.innerHTML=themeOffshoots.map(x=>'<a class="btn btn-secondary" href="'+esc(themeHref(x,ctx))+'">'+esc(x.navLabel)+'</a>').join('');
+            document.getElementById('dynamic-theme-intro').after(guideNav);
+        }
         const lead=total.find(a=>a.cmsId===t.cover&&a.photo)||total.find(a=>a.photo);
         const labels=[ctx.who&&DATA.label('who',ctx.who), ctx.what&&DATA.label('what',ctx.what),
             ctx.sub&&ctx.what&&DATA.subLabel(ctx.what,ctx.sub),ctx.where&&DATA.label('where',ctx.where),

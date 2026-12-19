@@ -153,13 +153,50 @@ const hasType = (p, type) => p.what?.includes(type) || p.type === type ||
     (type === 'camping' && (p.what?.includes('glamping') || p.type === 'glamping')) ||
     (type === 'holiday-park' && p.type === 'bungalow-park');
 
+const DIRECT_HOLIDAY_STYLES=['feestvakantie','strand-wellness','winter'];
 function holidayFit(p, option) {
+    if(option==='feestvakantie')return p.rawFacilities?.includes('uitgaan-nabij')?1:0;
+    if(option==='strand-wellness')return p.rawFacilities?.includes('spa')&&p.rawFacilities?.some(v=>['aan-zee','strand-nabij'].includes(v))?1:0;
+    if(option==='winter')return p.what?.includes('winter')&&p.rawFacilities?.includes('ski-nabij')?1:0;
     if (PRIMARY_TYPES.includes(option)) return hasType(p, option) ? 1 : 0;
     if (option === 'adult-only-trip') return p.audience.adultOnly ? 1 : 0;
     if (p.what?.includes(option) || (option === 'ontspanning-vakantie' &&
         (p.what?.includes('wellness') || p.rawFacilities?.some(v => ['spa','sauna'].includes(v))))) return 1;
     const intents = TAG_INTENTS[option] || [];
     return intersection(intents, p.themes).length / Math.max(1, intents.length);
+}
+
+const practicalMatchers={
+    binnenzwembad:/\bbinnen(?:zwem)?bad(?:en)?\b|\boverdekt(?:e)? (?:zwem)?bad(?:en)?\b|\boverdekt(?:e)? zwembad\b/,
+    buitenzwembad:/\bbuiten(?:zwem)?bad(?:en)?\b|\bopenlucht(?:zwem)?bad\b|\bzwembad in de openlucht\b|\binfinitypool\b|\binfinitybad\b/,
+    glijbanen:/\bwaterglijbaan\b|\bwaterglijbanen\b|\bglijbanen in (?:het )?(?:zwem)?bad\b/,
+    'kids-fun':/\bpeuterbad\b|\bkids ?club\b|\bkinderclub\b|\bbinnenspeeltuin\b|\bbuitenspeeltuin\b|\bspeeltuinen?\b/,
+    relax:/\bwellness(?:ruimte|centrum|gedeelte|behandelingen|complex|faciliteiten|wereld)?\b|\bspa(?:ruimte|behandelingen|zone)?\b|\bsauna\b|\bthalassotherapie\b/,
+    sauna:/\b(?:bio|finse |panorama|infrarood)?sauna(?:s|’s)?\b|\bhammam\b|\bstoombad\b/,
+    ontbijt:/\bontbijt(?:buffet|optie|service|mand|restaurant)?\b|\bbreakfast\b/,
+    restaurant:/\b(?:restaurant(?:s)?|brasserie|pizzeria|bistro|terrasrestaurant|buffetrestaurant|à-la-carterestaurant)\b/,
+    'bar-verblijf':/\b(?:bar|bars|poolbar|lobbybar|strandbar|rooftopbar|wijnbar|snackbar)\b/,
+    'keuken-verblijf':/\b(?:kitchenette|keukentje|keuken)\b/,
+    'fitness-verblijf':/\b(?:fitness(?:ruimte|centrum|zaal)?|gym|fitnessapparatuur)\b/,
+    'parkeren-verblijf':/\b(?:parkeren|parkeergarage|parkeerplaats(?:en)?|parkeergelegenheid|parkeerterrein|parkeerruimte|valetparking)\b/,
+    'wifi-verblijf':/\bwi[ -]?fi\b/,
+    'fietsverhuur':/\bfiets(?:en)?verhuur\b|\be-bikeverhuur\b|\bfiets- en (?:e-bike|mountainbike|skelter)verhuur\b/,
+    'laadpunt-auto':/laad(?:punt|paal|station|mogelijkheid|palen|punten).*(?:elektrische auto|auto’s|auto's|voertuig)|\bev[ -]laadpunt\b/,
+    airco:/\bairco\b|\bairconditioning\b|\bklimaatregeling\b/,
+    'aangepaste-kamer':/\baangepaste? (?:eenpersoonskamer|tweepersoonskamer|kamer|appartement|woning|huisje|cottages?|bungalows?)\b|\brolstoel(?:vriendelijke|toegankelijke|aangepaste) (?:kamers?|cottages?|woning|bungalows?)\b/,
+    'skiberging':/\bski(?:berging|-opslag|opslag|locker|ruimte|verhuur)\b/,
+    faciliteiten_sport:/\btennis\b|\bpadel\b|\bvolleybal\b|\bsportvelden?\b|\bminigolf\b|\bbowling\b/
+};
+function practicalFacilityFits(p, option){
+    const re=practicalMatchers[option==='sports-games'?'faciliteiten_sport':option];
+    if(!re)return false;
+    const known=window.USDetailInfoData?.[p.route];
+    if(!known?.facilitySource&&!known?.practical)return false;
+    return (known.facilities||[]).some(value=>{
+        if(typeof value!=='string')return false;
+        const line=value.toLowerCase().replace(/\u00a0/g,' ');
+        return !/\b(?:geen|zonder|gesloten voor hotelgasten|niet aanwezig|buiten gebruik|permanent gesloten)\b/.test(line)&&re.test(line);
+    });
 }
 
 function facilityFits(p, option, party = null) {
@@ -171,7 +208,7 @@ function facilityFits(p, option, party = null) {
     }
     if(option==='prive-groepsverblijf')return !!p.rawFacilities?.includes('privé-groepskamer')&&(!party?.total||groupFit(p,party,party.pets>0).status==='fit');
     if(option==='losse-bedden')return !!p.rawFacilities?.includes('losse-bedden');
-    return p.facilities.includes(option) || (option === 'relax' &&
+    return practicalFacilityFits(p,option)||p.facilities.includes(option) || (option === 'relax' &&
         p.rawFacilities?.some(v => ['spa','sauna'].includes(v)));
 }
 
@@ -196,7 +233,7 @@ function hardConflict(answers, acc) {
         return { conflict: true, reason: 'Huisdieren niet toegestaan' };
     }
     const holidays = answers.vakantietype;
-    const chosenProductTypes = holidays.filter(v => PRIMARY_TYPES.includes(v) || v === 'adult-only-trip');
+    const chosenProductTypes = holidays.filter(v => PRIMARY_TYPES.includes(v) || v === 'adult-only-trip' || DIRECT_HOLIDAY_STYLES.includes(v));
     if (chosenProductTypes.length && !holidays.some(v => holidayFit(acc, v) > 0)) {
         return { conflict: true, reason: 'Geen van de gekozen vakantietypes' };
     }
@@ -813,9 +850,12 @@ function renderStepOptions(stepNumber) {
     const key=getStepKey(stepNumber), opts=[...stepEl.querySelectorAll('.option-card')];
     const pool=contextOffers(stepNumber);
     const groups=state.answers.reisgezelschap;
+    const partyRelevant=v=>v==='pet-friendly'?groups.includes('pets'):
+        v==='kids-fun'?groups.some(g=>g.startsWith('families-')):true;
     const visible=new Set(opts.map(card=>card.dataset.value).filter(v=>
+        partyRelevant(v)&&(
         v==='geen-voorkeur'||(!bedroomPreferences.includes(v)||groups.some(g=>g==='friends'||g==='solo'))
-            &&pool.some(p=>matchesDimension(p,key,v,state.party))));
+            &&pool.some(p=>matchesDimension(p,key,v,state.party)))));
     const previous=state.answers[key];
     let selected=previous.filter(v=>visible.has(v));
     if(visible.size===1) selected=['geen-voorkeur'];
@@ -841,7 +881,7 @@ const valueLabels = {
     'seniors': 'Senioren', 'couples': 'Mijn partner', 'friends': 'Vrienden',
     'solo': 'Alleen ik', 'pets': 'Huisdieren',
     'hotel': 'Hotels', 'camping': 'Campings', 'holiday-park': 'Vakantieparken',
-    'city-trip': 'Weekendjes weg', 'sun': 'Zonvakanties', 'winter': 'Wintervakanties',
+    'city-trip': 'Weekendjes weg', 'sun': 'Zonvakanties', 'winter': 'Skiën & wintersport', 'feestvakantie':'Feestvakantie', 'strand-wellness':'Strand & wellness',
     'adult-only-trip': 'Alleen voor volwassenen', 'ontspanning-vakantie': 'Een ontspannen vakantie',
     'actief-vakantie': 'Een actieve vakantie',
     'budget': 'Voordelig', 'comfort': 'Middenklasse', 'luxe': 'Luxe',
@@ -857,12 +897,13 @@ const valueLabels = {
     'uitgaan':'Uitgaan in de buurt', 'cultuur':'Musea en cultuur', 'woestijnexcursies':'Woestijnexcursies in de regio',
     'binnenzwembad': 'Binnenzwembad', 'glijbanen': 'Glijbanen', 'kids-fun': 'Kinderpret',
     'all-inclusive': 'All-inclusive', 'sports-games': 'Sport en spel',
-    'outdoor': 'Buitenactiviteiten', 'relax': 'Ontspanning',
+    'outdoor': 'Buitenactiviteiten', 'relax': 'Wellness of spa',
     'bezienswaardigheden': 'Bezienswaardigheden', 'fietsroutes': 'Fietsroutes',
     'looproutes': 'Looproutes', 'pet-friendly': 'Huisdieren welkom', 'facility-luxe': 'Luxe',
     'entertainment': 'Entertainment', 'open-bar': 'Open bar', 'live-muziek': 'Livemuziek',
     'aan-strand': 'Aan het strand',
     'prive-groepsverblijf':'Eigen verblijf voor jullie groep','vrouwen-slaapzaal':'Slaapzaal alleen voor vrouwen','losse-bedden':'Losse bedden beschikbaar',
+    'buitenzwembad':'Buitenzwembad', 'sauna':'Sauna of stoombad', 'ontbijt':'Ontbijt mogelijk', 'restaurant':'Restaurant bij het verblijf', 'bar-verblijf':'Bar bij het verblijf', 'keuken-verblijf':'Zelf koken', 'fitness-verblijf':'Fitness', 'parkeren-verblijf':'Parkeren', 'wifi-verblijf':'Wifi', 'fietsverhuur':'Fietsverhuur', 'laadpunt-auto':'Laadpunt voor elektrische auto', 'airco':'Airconditioning', 'aangepaste-kamer':'Aangepast verblijf of kamer', 'skiberging':'Skiberging of -verhuur',
     'geen-voorkeur': 'Geen voorkeur'
 };
 
@@ -1121,7 +1162,7 @@ function restartFlow() {
     updateUI();
 }
 
-const KH_GLYPHS={camping:'camping',tent:'camping','safari-tent':'camping',hotel:'hotel','hotel-kamer':'hotel','city-trip':'hotel',relax:'water',binnenzwembad:'water',glijbanen:'water','aan-zee':'water','aan-meer':'water','holiday-park':'park',bungalow:'park',chalet:'park',villa:'park',seniors:'people',couples:'heart',pets:'pet',solo:'person','prive-groepsverblijf':'hotel','vrouwen-slaapzaal':'people','losse-bedden':'hotel',luxe:'spark','geen-voorkeur':'check'};
+const KH_GLYPHS={camping:'camping',tent:'camping','safari-tent':'camping',hotel:'hotel','hotel-kamer':'hotel','city-trip':'hotel',relax:'water',binnenzwembad:'water',glijbanen:'water','aan-zee':'water','aan-meer':'water','holiday-park':'park',bungalow:'park',chalet:'park',villa:'park',seniors:'people',couples:'heart',pets:'pet',solo:'person',feestvakantie:'spark','strand-wellness':'water',buitenzwembad:'water',sauna:'water',restaurant:'hotel',ontbijt:'spark',winter:'compass','prive-groepsverblijf':'hotel','vrouwen-slaapzaal':'people','losse-bedden':'hotel',luxe:'spark','geen-voorkeur':'check'};
 document.querySelectorAll('.option-card').forEach(button=>{
  const b=button.querySelector('.card-icon');
  if(b)b.innerHTML=window.USIcon?.(KH_GLYPHS[button.dataset.value]||button.dataset.value)||'';
