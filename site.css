@@ -2501,7 +2501,7 @@ body.nav-open {touch-action:auto}
   .site-header .site-logo{font-size:1.18rem}
   .site-nav .nav-content{grid-template-columns:1fr;gap:9px}
   .site-nav .nav-group{border-radius:11px;padding:8px 9px}
-  .site-nav .nav-line-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 3px}
+  .site-nav .nav-line-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:2px}
   .nav-group .nav-item{gap:4px;grid-template-columns:17px minmax(0,1fr) 8px;padding:6px 5px;font-size:.82rem}
   .nav-group-primary .nav-item{font-size:.92rem;padding:8px;gap:7px}
   .nav-item svg{width:15px;height:15px}

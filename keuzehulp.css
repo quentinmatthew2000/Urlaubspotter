@@ -861,3 +861,32 @@ body {
 
 .kh-party-note--split {background:#eaf1f8;color:#284866}
 .kh-compact-info .kh-party-note--split {padding:.4rem .5rem}
+
+/* Stap 5 — eerst een richting, detail alleen op verzoek. */
+.kh-main .kh-dest-modes {grid-template-columns:repeat(3,minmax(0,1fr))}
+.kh-dest-help {display:block;color:#50657a;font-size:.81rem;line-height:1.35;margin-top:.18rem}
+.kh-dest-details {margin-top:12px;padding:12px;border:1px solid #d5e0e9;border-radius:12px;background:#f7fafc}
+.kh-dest-details summary {cursor:pointer;color:#203e5b;font-weight:700}
+.kh-dest-details summary span {font-size:.77rem;font-weight:500;color:#536777;margin-left:.35em}
+.kh-dest-details .options-grid {margin-top:8px}
+.kh-dest-details .kh-dest-label {margin:12px 0 0;color:#36516b;font-size:.86rem;font-weight:700}
+@media (max-width:520px) {
+  .kh-main .kh-dest-modes {grid-template-columns:minmax(0,1fr)}
+  .kh-dest-modes .option-card {min-height:44px}
+}
+
+/* Persoonlijke landentips blijven snel scanbaar, ook op mobiel. */
+.kh-dest-picks {margin:14px 0;padding:13px;border:1px solid #d5e0e9;border-radius:12px;background:#f4f8fc}
+.kh-dest-picks[hidden] {display:none!important}
+.kh-dest-picks h3 {margin:0;color:#203e5b;font-size:1rem}
+.kh-dest-picks p {margin:4px 0 9px;color:#51667a;font-size:.81rem;line-height:1.45}
+.kh-dest-pick-list {display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:7px}
+.kh-dest-pick {padding:8px 10px;min-height:44px;background:white;border:1px solid #ccdce8;border-radius:8px;text-align:left;color:#1c3e5a;cursor:pointer;font:inherit;line-height:1.2}
+.kh-dest-pick strong,.kh-dest-pick small {display:block}
+.kh-dest-pick strong {font-size:.87rem}
+.kh-dest-pick small {margin-top:3px;color:#4b6176;font-size:.74rem}
+.kh-dest-pick:hover,.kh-dest-pick[aria-pressed=true] {border-color:#326285;background:#e8f2f9}
+.kh-dest-pick:focus-visible {outline:2px solid #1e5173;outline-offset:2px}
+@media (max-width:520px) {
+  .kh-dest-pick-list {grid-template-columns:repeat(2,minmax(0,1fr))}
+}
