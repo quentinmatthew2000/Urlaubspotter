@@ -638,6 +638,7 @@ function evaluateMatch(acc, answers) {
 // ============================================================
 document.addEventListener('DOMContentLoaded', () => {
     if(document.body?.dataset.khView==='all'){ renderAllMatches(); return; }
+    populateFlexibleDates();
     const saved=readSearchState();
     if(saved){
         state.answers=saved.answers;
@@ -645,7 +646,10 @@ document.addEventListener('DOMContentLoaded', () => {
         state.party=saved.party;
         unknownPartyInput().checked=!!saved.party.unknown;
         state.dates=saved.dates;
-        if(saved.dates){
+        if(saved.dates?.period){
+            dateInput('period').value=saved.dates.period;
+            setTravelDateMode(true);
+        }else if(saved.dates){
             dateInput('arrival').value=saved.dates.arrival;
             dateInput('departure').value=saved.dates.departure;
         }
@@ -669,6 +673,12 @@ document.addEventListener('DOMContentLoaded', () => {
     for(const key of ['arrival','departure']){
         dateInput(key).addEventListener('input',()=>{
             syncDateInputs();
+            document.getElementById('kh-step-error').hidden=true;
+        });
+    }
+    for(const mode of ['exact','flex']){
+        dateInput('mode-'+mode).addEventListener('change',()=>{
+            setTravelDateMode(mode==='flex');
             document.getElementById('kh-step-error').hidden=true;
         });
     }
@@ -842,6 +852,27 @@ function handleCardClick(card) {
 }
 
 const dateInput=key=>document.getElementById('kh-date-'+key);
+const flexibleMode=()=>dateInput('mode-flex')?.checked===true;
+function populateFlexibleDates(){
+    const select=dateInput('period');
+    const attachOptions=(title,rows)=>{
+        const group=document.createElement('optgroup');group.label=title;
+        rows.forEach(([value,text])=>{
+            const option=document.createElement('option');
+            option.value=value;option.textContent=text;group.append(option);
+        });
+        select.append(group);
+    };
+    attachOptions('Maanden',window.USFlexibleDates.months());
+    attachOptions('Seizoenen',Object.entries(window.USFlexibleDates.seasons));
+}
+function setTravelDateMode(flex){
+    dateInput('mode-flex').checked=flex;
+    dateInput('mode-exact').checked=!flex;
+    dateInput('flex-panel').hidden=dateInput('flex-panel').disabled=!flex;
+    dateInput('exact-panel').hidden=dateInput('exact-panel').disabled=flex;
+    syncDateInputs();
+}
 function localDateKey(date=new Date()){
     return [String(date.getFullYear()).padStart(4,'0'),String(date.getMonth()+1).padStart(2,'0'),String(date.getDate()).padStart(2,'0')].join('-');
 }
@@ -854,6 +885,7 @@ function travelDates(arrival,departure,today=localDateKey()){
     return civilDate(arrival)&&civilDate(departure)&&arrival>=today&&departure>arrival?{arrival,departure}:null;
 }
 function travelDatesLabel(dates){
+    if(dates?.period)return window.USFlexibleDates.label(dates.period);
     const formatter=new Intl.DateTimeFormat('nl-NL',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'});
     const start=civilDate(dates.arrival),end=civilDate(dates.departure);
     return formatter.formatRange?formatter.formatRange(start,end):formatter.format(start)+' – '+formatter.format(end);
@@ -872,7 +904,7 @@ function syncDateInputs(){
     a.removeAttribute('aria-invalid');d.removeAttribute('aria-invalid');
     const hasDate=!!(a.value||d.value||a.validity.badInput||d.validity.badInput);
     document.getElementById('kh-date-clear').hidden=!hasDate;
-    document.getElementById('btnNext').textContent=hasDate?'Volgende →':'Overslaan →';
+    document.getElementById('btnNext').textContent=(hasDate||flexibleMode())?'Volgende →':'Overslaan →';
 }
 function clearTravelDates(){
     dateInput('arrival').value='';
@@ -882,6 +914,10 @@ function clearTravelDates(){
     syncDateInputs();
 }
 function readTravelDates(){
+    if(flexibleMode()){
+        state.dates=window.USFlexibleDates.parse(dateInput('period').value)||window.USFlexibleDates.parse('geen-voorkeur');
+        return true;
+    }
     const a=dateInput('arrival'),d=dateInput('departure');
     if(!a.value&&!d.value&&!a.validity.badInput&&!d.validity.badInput){state.dates=null;return true;}
     const valid=travelDates(a.value,d.value);
@@ -900,7 +936,7 @@ function readTravelDates(){
 function showTravelDatesNote(el,dates){
     if(!el)return;
     el.hidden=!dates;
-    el.textContent=dates?'Jouw reisdata: '+travelDatesLabel(dates)+'. Controleer beschikbaarheid en prijzen voor deze data bij de aanbieder.':'';
+    el.textContent=dates?(dates.period?'Jouw reisperiode: ':'Jouw reisdata: ')+travelDatesLabel(dates)+'. Check beschikbaarheid en prijzen bij de aanbieder.':'';
 }
 function nextStep() {
     const stepKey = getStepKey(state.currentStep);
@@ -1557,7 +1593,8 @@ function resultCard(acc,{exactIds,reviewIds,hasFacilities,party,budget}) {
 
 const SEARCH_KEYS=['reisgezelschap','vakantietype','budget','bestemming','ligging','faciliteiten'];
 function addTravelDates(params,dates){
-    if(dates){params.set('aankomst',dates.arrival);params.set('vertrek',dates.departure);}
+    if(dates?.period){params.set('periode',dates.period);}
+    else if(dates){params.set('aankomst',dates.arrival);params.set('vertrek',dates.departure);}
 }
 function detailForDates(acc,dates){
     const base=USCatalog.detail(acc);
@@ -1597,7 +1634,7 @@ function readSearchState(hash=location.hash){
     if(unknown)party.unknown=true;
     if((!unknown&&!party.total)||party.total>99||!SEARCH_KEYS.every(key=>search.has(key)))return null;
     return {answers,party:partyWithRooms(answers.reisgezelschap,party),
-        dates:travelDates(search.get('aankomst'),search.get('vertrek')),edit:search.get('bewerken')==='1'};
+        dates:travelDates(search.get('aankomst'),search.get('vertrek'))||window.USFlexibleDates.parse(search.get('periode')),edit:search.get('bewerken')==='1'};
 }
 const MATCH_STAY_LABELS={hotel:'Hotel of resort',camping:'Camping','holiday-park':'Vakantiepark',hostel:'Hostel'};
 function compactMatchCard(acc,party,rank,featured=false,dates=null){
@@ -1724,6 +1761,8 @@ function restartFlow() {
     if(readSearchState())history.replaceState(null,'',location.pathname+location.search);
     state.party=null;
     clearTravelDates();
+    dateInput('period').value='geen-voorkeur';
+    setTravelDateMode(false);
     unknownPartyInput().checked=false;
     Object.keys(partyFields).forEach(key=>{partyInput(key).value='0';partyInput(key).removeAttribute('aria-invalid');});
     Object.keys(state.answers).forEach(k => state.answers[k] = []);

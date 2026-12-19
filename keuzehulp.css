@@ -931,3 +931,16 @@ body {
 }
 .kh-date-result-note[hidden],.kh-date-clear[hidden] { display:none!important; }
 @media (max-width:375px) { .kh-date-fields { grid-template-columns:1fr; gap:12px; } }
+
+/* Exacte data en een brede reisperiode gebruiken hetzelfde formulier. */
+.kh-date-modes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;min-inline-size:0;margin:13px 0 0;padding:0;border:0}
+.kh-date-modes legend{font-size:.87rem;font-weight:690;color:#263c52;margin:0 0 7px;padding:0}
+.kh-date-mode{display:flex;align-items:center;gap:7px;min-width:0;min-height:44px;margin:0;padding:7px 10px;border:1px solid #d5e0e9;border-radius:9px;background:#fff;color:#284760;font-size:.86rem;font-weight:685;cursor:pointer}
+.kh-date-mode:has(input:checked){background:#eaf4fb;border-color:#376588}
+.kh-date-mode input{flex:none;accent-color:#24597f;margin:0;inline-size:1rem;block-size:1rem}
+.kh-date-mode:focus-within{outline:2px solid #1e5173;outline-offset:2px}
+.kh-date-modes + .kh-date-box,.kh-date-modes + .kh-date-box + .kh-date-box{margin-top:13px}
+.kh-date-box[hidden]{display:none!important}
+.kh-date-flex-label{display:block;color:#203650;font-size:.88rem;font-weight:650;margin-bottom:7px}
+#kh-date-period{box-sizing:border-box;display:block;width:100%;min-height:46px;padding:8px 11px;border:1px solid #aebfd1;border-radius:10px;background:#fff;font:inherit;color:#203650}
+#kh-date-period:focus-visible{outline:2px solid #1e4574;outline-offset:2px}

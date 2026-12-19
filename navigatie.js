@@ -925,10 +925,17 @@ const app = {
         const arrival = params.get('aankomst'), departure = params.get('vertrek');
         const from = parseDate(arrival), to = parseDate(departure), now = new Date();
         const today = [now.getFullYear(), String(now.getMonth()+1).padStart(2,'0'), String(now.getDate()).padStart(2,'0')].join('-');
-        node.hidden = !(from && to && arrival >= today && to > from);
+        const exact = Boolean(from && to && arrival >= today && to > from);
+        const flex = exact ? '' : window.USFlexibleDates?.label(params.get('periode'));
+        node.hidden = !exact && !flex;
         if (node.hidden) { node.textContent = ''; return; }
+        if (flex) {
+            node.textContent = 'Je reisperiode: ' + flex + '. Controleer actuele data, prijzen en beschikbaarheid bij de aanbieder.';
+            return;
+        }
         const fmt = new Intl.DateTimeFormat('nl-NL', {day:'numeric', month:'long', year:'numeric', timeZone:'UTC'});
-        node.textContent = 'Je reisdata: ' + fmt.formatRange(from, to) + '. Controleer deze data bij de aanbieder.';
+        const label = fmt.formatRange ? fmt.formatRange(from,to) : fmt.format(from)+' – '+fmt.format(to);
+        node.textContent = 'Je reisdata: ' + label + '. Controleer deze data bij de aanbieder.';
     },
 
     renderRecent(acc) {
