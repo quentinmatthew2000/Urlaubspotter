@@ -586,7 +586,6 @@ document.addEventListener('DOMContentLoaded', () => {
         button.addEventListener('click',()=>{
             if(button.getAttribute('aria-disabled')==='true')return;
             const key=button.dataset.partyKey;
-            if(!partyActive(key))return;
             const input=partyInput(key);
             const delta=Number(button.dataset.partyDelta);
             input.value=String(Math.max(0,(input.valueAsNumber||0)+delta));
@@ -607,25 +606,26 @@ function getStepKey(step) {
              6:'ligging', 7:'faciliteiten'})[step];
 }
 
-const partyFields = {adults:null,babies:'families-babies',children:'families-kids',teens:'families-teens'};
+const partyFields = {adults:null,babies:'families-babies',children:'families-kids',teens:'families-teens',seniors:'seniors',pets:'pets'};
 const partyInput = key => document.getElementById('kh-party-'+key);
-function partyActive(key) {
-    return key==='adults' || state.answers.reisgezelschap.includes(partyFields[key]);
+
+function effectivePartyGroups(groups, party) {
+    if(!party?.total)return groups;
+    const counted=Object.entries(partyFields).filter(([,tag])=>tag);
+    const countTags=new Set(counted.map(([,tag])=>tag));
+    const selected=groups.filter(tag=>!countTags.has(tag));
+    for(const [key,tag] of counted){
+        if(party[key]>0)selected.push(tag);
+    }
+    return selected.length>1 ? selected.filter(tag=>tag!=='geen-voorkeur') : selected;
 }
-function syncPartyFields() {
-    Object.keys(partyFields).forEach(key=>{
-        if(key==='adults')return;
-        const row=document.querySelector('[data-party-field="'+key+'"]');
-        const active=partyActive(key);
-        row.hidden=!active;
-        partyInput(key).disabled=!active;
-        if(!active)partyInput(key).value='';
-    });
-    readParty(false);
-}
+
+function personCount(n){return n+(n===1?' persoon':' personen');}
+function petCount(n){return n+(n===1?' huisdier':' huisdieren');}
+
 function partyBreakdown(p) {
     if(!p?.total)return '';
-    const words={adults:['volwassene','volwassenen'],babies:['baby','baby’s'],children:['kind','kinderen'],teens:['tiener','tieners']};
+    const words={adults:['volwassene','volwassenen'],babies:['baby','baby’s'],children:['kind','kinderen'],teens:['tiener','tieners'],seniors:['senior','senioren']};
     return Object.entries(words).filter(([k])=>p[k]).map(([k,labels])=>p[k]+' '+labels[p[k]===1?0:1]).join(', ');
 }
 function readParty(validate) {
@@ -634,31 +634,29 @@ function readParty(validate) {
     let invalid=null;
     for(const key of Object.keys(partyFields)){
         const control=partyInput(key);
-        const active=partyActive(key);
         control.removeAttribute('aria-invalid');
-        const raw=control.value;
-        const n=active&&raw!==''?control.valueAsNumber:0;
-        if(active && (control.validity.badInput || !Number.isInteger(n) || n<0 || n>99 || (validate && key!=='adults' && n===0))){
+        const n=control.valueAsNumber;
+        if(!Number.isInteger(n) || n<0 || n>99){
             if(!invalid)invalid=control;
         }
         values[key]=Number.isInteger(n)&&n>=0&&n<=99?n:0;
     }
-    const total=Object.values(values).reduce((a,b)=>a+b,0);
+    const {adults,babies,children,teens,seniors,pets}=values;
+    const total=adults+babies+children+teens+seniors;
     for(const key of Object.keys(partyFields)){
-        const control=partyInput(key);
-        const row=control.closest('.kh-party-row');
+        const row=partyInput(key).closest('.kh-party-row');
         const minus=row.querySelector('[data-party-delta="-1"]');
         const plus=row.querySelector('[data-party-delta="1"]');
-        minus.setAttribute('aria-disabled',String(!partyActive(key)||values[key]===0));
-        plus.setAttribute('aria-disabled',String(!partyActive(key)||total>=99));
+        minus.setAttribute('aria-disabled',String(values[key]===0));
+        plus.setAttribute('aria-disabled',String((key==='pets'?pets:total)>=99));
     }
     const line=document.getElementById('kh-party-total');
-    line.textContent=total?total+(total===1?' persoon':' personen')+' in totaal':'Vul je groepsgrootte in.';
+    line.textContent=(total?personCount(total)+' in totaal':'Voeg minstens één persoon toe.')+(pets?' · '+petCount(pets):'');
     if(!validate)return;
     if(invalid || !total || total>99){
         const chosen=invalid||partyInput('adults');
         chosen.setAttribute('aria-invalid','true');
-        notice.textContent=invalid?'Vul per gekozen leeftijdsgroep een heel aantal in. Pas je reisgezelschap aan als die groep toch niet meegaat.':'Vul in hoeveel personen meegaan (1 t/m 99).';
+        notice.textContent='Geef aan hoeveel personen meegaan (1 t/m 99). Huisdieren tellen apart.';
         notice.hidden=false;
         chosen.closest('.kh-party-row').querySelector('[data-party-delta="1"]').focus();
         return false;
@@ -725,7 +723,7 @@ function updateUI() {
         navEl.style.display = 'flex';
         btnPrev.textContent = '← Terug';
         btnNext.textContent = state.currentStep === 7 ? 'Zie resultaten →' : 'Volgende →';
-        if(state.currentStep===2)syncPartyFields();
+        if(state.currentStep===2)readParty(false);
         else renderStepOptions(state.currentStep);
         renderSelectionSummary();
     }
@@ -794,10 +792,11 @@ function renderSelectionSummary() {
     const chips = [];
     for (let s = 1; s < state.currentStep; s++) {
         if(s===2 && state.party?.total){
-            chips.push(state.party.total+(state.party.total===1?' persoon':' personen'));
+            chips.push(personCount(state.party.total));
+            if(state.party.pets)chips.push(petCount(state.party.pets));
             continue;
         }
-        const values = state.answers[getStepKey(s)] || [];
+        const values = s===1&&state.currentStep>2 ? effectivePartyGroups(state.answers.reisgezelschap,state.party) : state.answers[getStepKey(s)] || [];
         values.forEach(v => {
             if (v !== 'geen-voorkeur') chips.push(valueLabels[v] || v);
         });
@@ -848,12 +847,12 @@ function groupFit(acc, party, withPet) {
         const limit=publishedCapacity(stay);
         return limit?[{...limit,name:stay.name,context:stay.name+' '+(stay.meta||'')+' '+(stay.note||'')}]:[];
     });
-    const fitting=verified.filter(s=>party.total<=s.total&&(s.adults===null||party.adults<=s.adults)&&(s.minors===null||minors<=s.minors))
+    const fitting=verified.filter(s=>party.total<=s.total&&(s.adults===null||(party.adults+(party.seniors||0))<=s.adults)&&(s.minors===null||minors<=s.minors))
         .sort((a,b)=>a.total-b.total);
     if(withPet){
-        const dogFit=fitting.find(s=>!/(?:honden?|huisdieren?)\s+(?:zijn\s+)?niet|geen (?:honden?|huisdieren?)/i.test(s.context)
+        const dogFit=(party.pets||1)===1 && fitting.find(s=>!/(?:honden?|huisdieren?)\s+(?:zijn\s+)?niet|geen (?:honden?|huisdieren?)/i.test(s.context)
             && (/hondencottage|honden cottage|hondenbungalow|hondvriendelijk|huisdiervriendelijk|honden? (?:is |zijn )?(?:toegestaan|welkom)|huisdieren? (?:is |zijn )?(?:toegestaan|welkom)/i.test(s.context)));
-        if(dogFit)return {status:'fit',capacity:dogFit};
+        if(dogFit)return {status:'fit',capacity:dogFit,checkPetType:true};
         if(fitting.length)return {status:'pet-unknown',capacity:fitting[0]};
     }else if(fitting.length)return {status:'fit',capacity:fitting[0]};
     if(verified.length && verified.every(s=>s.total<party.total))
@@ -866,14 +865,15 @@ function groupCardNote(f,party) {
     if(!party?.total)return '';
     const esc=USCatalog.esc;
     if(f.status==='fit'||f.status==='pet-unknown'){
-        const qualifier=f.status==='fit'?'Ruimte voor jullie groep':'Ruimte voor jullie groep; vraag of je huisdier mee mag';
-        return '<p class="kh-party-note'+(f.status==='fit'?' kh-party-note--fit':'')+'"><strong>'+qualifier+'</strong><br>'+esc(f.capacity.name)+' · tot '+f.capacity.total+' '+(f.capacity.total===1?'persoon':'personen')+'</p>';
+        const qualifier=f.status==='fit'?'Ruimte voor jullie groep':'Ruimte voor jullie groep; vraag of '+(party.pets>1?'alle '+petCount(party.pets)+' mee mogen':'je huisdier mee mag');
+        return '<p class="kh-party-note'+(f.status==='fit'?' kh-party-note--fit':'')+'"><strong>'+qualifier+'</strong><br>'+esc(f.capacity.name)+' · tot '+f.capacity.total+' '+(f.capacity.total===1?'persoon':'personen')+(f.checkPetType?'<br>Check welke huisdieren welkom zijn.':'')+'</p>';
     }
     if(f.status==='smaller')return '<p class="kh-party-note"><strong>Meerdere verblijven navragen</strong><br>Bekende verblijven gaan tot '+f.max+' '+(f.max===1?'persoon':'personen')+'.</p>';
     return '<p class="kh-party-note"><strong>Groepsgrootte nog niet bevestigd</strong><br>Vraag de aanbieder of jullie samen in één verblijf passen.</p>';
 }
 
 function chooseResults(answers, party=state.party) {
+    answers={...answers,reisgezelschap:effectivePartyGroups(answers.reisgezelschap,party)};
     const withPet=answers.reisgezelschap.includes('pets');
     const desired = answers.faciliteiten.filter(v => v && v !== 'geen-voorkeur');
     const ranked = accommodations.filter(p => p.photo)
@@ -920,8 +920,8 @@ function showResults() {
     const party=state.party;
     groupSummary.hidden=!party?.total;
     if(party?.total){
-        groupSummary.textContent=party.total+(party.total===1?' persoon':' personen')+' · '+partyBreakdown(party)
-            +(state.answers.reisgezelschap.includes('pets')?' · met huisdier':'')
+        groupSummary.textContent=personCount(party.total)+' · '+partyBreakdown(party)
+            +(party.pets?' · '+petCount(party.pets):'')
             +'. De genoemde capaciteit is geen bevestiging van beschikbaarheid.';
     }
     // Aantal totaal gekozen criteria voor de subtitle
@@ -1028,7 +1028,7 @@ function goToDetail(id) {
 function restartFlow() {
     state.currentStep = 1;
     state.party=null;
-    Object.keys(partyFields).forEach(key=>{partyInput(key).value='';partyInput(key).removeAttribute('aria-invalid');});
+    Object.keys(partyFields).forEach(key=>{partyInput(key).value='0';partyInput(key).removeAttribute('aria-invalid');});
     Object.keys(state.answers).forEach(k => state.answers[k] = []);
     document.querySelectorAll('.option-card').forEach(c => c.classList.remove('selected'));
     document.getElementById('navButtons').style.display = 'flex';
