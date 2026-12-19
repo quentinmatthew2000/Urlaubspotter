@@ -778,19 +778,12 @@ const app = {
         const clean = list => [...new Map(list.filter(Boolean).map(x=>[x.trim().toLowerCase(),x.trim()])).values()];
         const audience=clean((acc.whoKeys||[]).map(k=>this.labels.who[k]));
         const summary=(term,content,cls='')=>content?'<div class="detail-fit-item '+cls+'"><dt>'+(cls==='detail-fit-note'?'<span class="detail-tip-icon" aria-hidden="true">i</span>':'')+term+'</dt><dd>'+content+'</dd></div>':'';
-        const primary=acc.editorial||'';
+        const tailoredVerdict=window.USDetailInfoData?.[acc.route]?.verdict;
+        const primary=tailoredVerdict?escape(tailoredVerdict):(acc.editorial||'');
         document.getElementById('ihk-list').innerHTML='<dl class="detail-fit-grid">'+summary('Waarom deze plek past',primary,'detail-fit-main')+summary('Voor wie',escape(audience.join(' · ')))+summary('Goed om vooraf te weten',acc.goodToKnow||'','detail-fit-note')+'</dl>';
 
         document.getElementById('detail-location').innerHTML='<span aria-hidden="true">'+(window.USIcon?.('pin')||'')+'</span> '+escape(acc.location);
         document.getElementById('detail-description').innerHTML = acc.description;
-        const verdict=document.getElementById('detail-review-text');
-        const tailoredVerdict=window.USDetailInfoData?.[acc.route]?.verdict;
-        verdict.innerHTML=tailoredVerdict?USCatalog.esc(tailoredVerdict):(acc.editorial||'');
-        verdict.hidden=!verdict.textContent;
-        const editorialTip=document.getElementById('detail-review-tip');
-        editorialTip.hidden=!acc.goodToKnow;
-        editorialTip.innerHTML=acc.goodToKnow?'<strong>Onze tip</strong> '+acc.goodToKnow:'';
-        document.getElementById('detail-review-basis').textContent=verified?'Gebaseerd op een bezoek van de redactie.':'Redactioneel geselecteerd op beschikbare informatie; niet zelf bezocht.';
 
         // Favoriet-knop: schone SVG-hartje i.p.v. emoji. Active-state vult
         // de SVG (fill) via .is-fav klasse; toggleFavorite() uit site.js
