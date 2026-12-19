@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Urlaubspotter — Keuzehulp</title>
     <link rel="stylesheet" href="site.css?v=20261219-azie1">
-    <link rel="stylesheet" href="keuzehulp.css?v=20261219-flex1">
+    <link rel="stylesheet" href="keuzehulp.css?v=20261219-dest6">
 <style>.option-card[hidden],.kh-context-note[hidden]{display:none!important}</style>
 </head>
 <body data-no-searchnav>
@@ -15,7 +15,7 @@
     <main class="kh-main">
 <div class="kh-shell">
 <section class="kh-intro" aria-labelledby="kh-intro-title">
- <div><span class="home-finder-kicker">De Urlaubspotter-keuzehulp</span><h1 id="kh-intro-title">Welke vakantie past bij jou?</h1><p>Je kunt per vraag meerdere opties kiezen. Kies je camping én hotel? Dan zoeken we naar campings óf hotels.</p></div>
+ <div><span class="home-finder-kicker">De Urlaubspotter-keuzehulp</span><h1 id="kh-intro-title">Welke vakantie past bij jou?</h1><p>Vaak kun je meerdere opties kiezen. Kies je camping én hotel? Dan zoeken we naar campings óf hotels.</p></div>
 </section>
     <div id="app" class="app">
         <!-- Progress bar (oude topbar vervangen door unified header) -->
@@ -183,56 +183,30 @@
             <!-- STEP 6: Bestemming -->
             <div id="step-6" class="step">
                 <h2 tabindex="-1">Waar wil je op vakantie?</h2>
-                <p class="subtitle">Kies één of meer landen of regio’s. Weet je het nog niet? Kies dan een brede richting of ‘Geen voorkeur’.</p>
+                <p class="subtitle">Kies Nederland, buitenland of geen voorkeur. Daarna kun je je keuze verfijnen.</p>
                 <div class="options-grid kh-dest-modes" role="group" aria-label="Nederland, buitenland of geen voorkeur">
-                    <button type="button" class="option-card" data-value="netherlands" aria-pressed="false"><span class="card-icon" aria-hidden="true"></span><span><span class="kh-option-title">Nederland</span><small class="kh-dest-help">Binnenland</small></span></button>
-                    <button type="button" class="option-card" data-value="buitenland" aria-pressed="false"><span class="card-icon" aria-hidden="true"></span><span><span class="kh-option-title">Buitenland</span><small class="kh-dest-help">Elk ander land</small></span></button>
-                    <button type="button" class="option-card no-preference" data-value="geen-voorkeur" aria-pressed="false"><span class="card-icon" aria-hidden="true"></span><span><span class="kh-option-title">Geen voorkeur</span><small class="kh-dest-help">Alle bestemmingen</small></span></button>
+                    <button type="button" class="option-card" data-value="netherlands" aria-pressed="false" aria-expanded="false" aria-controls="kh-dest-domestic"><span class="card-icon" aria-hidden="true"></span><span class="kh-option-title">Nederland</span></button>
+                    <button type="button" class="option-card" data-value="buitenland" aria-pressed="false" aria-expanded="false" aria-controls="kh-dest-foreign"><span class="card-icon" aria-hidden="true"></span><span class="kh-option-title">Buitenland</span></button>
+                    <button type="button" class="option-card no-preference" data-value="geen-voorkeur" aria-pressed="false"><span class="card-icon" aria-hidden="true"></span><span class="kh-option-title">Geen voorkeur</span></button>
                 </div>
-                <section id="kh-dest-picks" class="kh-dest-picks" aria-labelledby="kh-dest-picks-title" hidden>
-                    <h3 id="kh-dest-picks-title">Bestemmingen die bij je passen</h3>
-                    <p id="kh-dest-picks-hint">Op basis van je antwoorden en ons aanbod. Je mag er meerdere kiezen.</p>
-                    <div class="kh-dest-pick-list" id="kh-dest-pick-list" role="group" aria-labelledby="kh-dest-picks-title"></div>
+                <section id="kh-dest-domestic" class="kh-dest-details" aria-labelledby="kh-dest-provinces" hidden>
+                    <div class="kh-dest-heading">
+                        <h3 id="kh-dest-provinces" class="kh-dest-label">Kies provincies</h3>
+                        <button type="button" class="kh-dest-reset" data-dest-reset="netherlands" hidden>Heel Nederland</button>
+                    </div>
+                    <p class="kh-dest-caption">Optioneel. Je mag er meerdere kiezen.</p>
+                    <div id="kh-dest-province-list" class="options-grid kh-dest-places" role="group" aria-labelledby="kh-dest-provinces"></div>
                 </section>
-                <section id="kh-dest-details" class="kh-dest-details" aria-label="Specifieke bestemmingen">
-                    <h3 id="kh-dest-countries" class="kh-dest-label">Kies landen</h3>
-                    <div class="options-grid kh-dest-places" role="group" aria-labelledby="kh-dest-countries">
-                        <button type="button" class="option-card" data-value="duitsland" aria-pressed="false"><span class="card-icon" aria-hidden="true"></span><span><span class="kh-option-title">Duitsland</span></span></button>
-                        <button type="button" class="option-card" data-value="frankrijk" aria-pressed="false"><span class="card-icon" aria-hidden="true"></span><span><span class="kh-option-title">Frankrijk</span></span></button>
-                        <button type="button" class="option-card" data-value="italie" aria-pressed="false"><span class="card-icon" aria-hidden="true"></span><span><span class="kh-option-title">Italië</span></span></button>
-                        <button type="button" class="option-card" data-value="spanje" aria-pressed="false"><span class="card-icon" aria-hidden="true"></span><span><span class="kh-option-title">Spanje</span></span></button>
-                        <button type="button" class="option-card" data-value="belgie" aria-pressed="false"><span class="card-icon" aria-hidden="true"></span><span><span class="kh-option-title">België</span></span></button>
-                        <button type="button" class="option-card" data-value="oostenrijk" aria-pressed="false"><span class="card-icon" aria-hidden="true"></span><span><span class="kh-option-title">Oostenrijk</span></span></button>
-                        <button type="button" class="option-card" data-value="portugal" aria-pressed="false"><span class="card-icon" aria-hidden="true"></span><span><span class="kh-option-title">Portugal</span></span></button>
-                        <button type="button" class="option-card" data-value="kroatie" aria-pressed="false"><span class="card-icon" aria-hidden="true"></span><span><span class="kh-option-title">Kroatië</span></span></button>
-                        <button type="button" class="option-card" data-value="luxemburg" aria-pressed="false"><span class="card-icon" aria-hidden="true"></span><span><span class="kh-option-title">Luxemburg</span></span></button>
-                        <button type="button" class="option-card" data-value="denemarken" aria-pressed="false"><span class="card-icon" aria-hidden="true"></span><span><span class="kh-option-title">Denemarken</span></span></button>
-                        <button type="button" class="option-card" data-value="tsjechie" aria-pressed="false"><span class="card-icon" aria-hidden="true"></span><span><span class="kh-option-title">Tsjechië</span></span></button>
-                        <button type="button" class="option-card" data-value="polen" aria-pressed="false"><span class="card-icon" aria-hidden="true"></span><span><span class="kh-option-title">Polen</span></span></button>
-                        <button type="button" class="option-card" data-value="zwitserland" aria-pressed="false"><span class="card-icon" aria-hidden="true"></span><span><span class="kh-option-title">Zwitserland</span></span></button>
-                        <button type="button" class="option-card" data-value="slovenie" aria-pressed="false"><span class="card-icon" aria-hidden="true"></span><span><span class="kh-option-title">Slovenië</span></span></button>
-                        <button type="button" class="option-card" data-value="ierland" aria-pressed="false"><span class="card-icon" aria-hidden="true"></span><span><span class="kh-option-title">Ierland</span></span></button>
-                        <button type="button" class="option-card" data-value="griekenland" aria-pressed="false"><span class="card-icon" aria-hidden="true"></span><span><span class="kh-option-title">Griekenland</span></span></button>
-                        <button type="button" class="option-card" data-value="egypte" aria-pressed="false"><span class="card-icon" aria-hidden="true"></span><span><span class="kh-option-title">Egypte</span></span></button>
-                        <button type="button" class="option-card" data-value="indonesie" aria-pressed="false"><span class="card-icon" aria-hidden="true"></span><span><span class="kh-option-title">Indonesië</span></span></button>
-                        <button type="button" class="option-card" data-value="thailand" aria-pressed="false"><span class="card-icon" aria-hidden="true"></span><span><span class="kh-option-title">Thailand</span></span></button>
-                        <button type="button" class="option-card" data-value="vietnam" aria-pressed="false"><span class="card-icon" aria-hidden="true"></span><span><span class="kh-option-title">Vietnam</span></span></button>
-                        <button type="button" class="option-card" data-value="japan" aria-pressed="false"><span class="card-icon" aria-hidden="true"></span><span><span class="kh-option-title">Japan</span></span></button>
-                        <button type="button" class="option-card" data-value="singapore" aria-pressed="false"><span class="card-icon" aria-hidden="true"></span><span><span class="kh-option-title">Singapore</span></span></button>
-                        <button type="button" class="option-card" data-value="malaisie" aria-pressed="false"><span class="card-icon" aria-hidden="true"></span><span><span class="kh-option-title">Maleisië</span></span></button>
-                        <button type="button" class="option-card" data-value="hongkong" aria-pressed="false"><span class="card-icon" aria-hidden="true"></span><span><span class="kh-option-title">Hongkong</span></span></button>
-                        <button type="button" class="option-card" data-value="zuid-korea" aria-pressed="false"><span class="card-icon" aria-hidden="true"></span><span><span class="kh-option-title">Zuid-Korea</span></span></button>
-                        <button type="button" class="option-card" data-value="taiwan" aria-pressed="false"><span class="card-icon" aria-hidden="true"></span><span><span class="kh-option-title">Taiwan</span></span></button>
-                        <button type="button" class="option-card" data-value="maldiven" aria-pressed="false"><span class="card-icon" aria-hidden="true"></span><span><span class="kh-option-title">Maldiven</span></span></button>
-                        <button type="button" class="option-card" data-value="sri-lanka" aria-pressed="false"><span class="card-icon" aria-hidden="true"></span><span><span class="kh-option-title">Sri Lanka</span></span></button>
+                <section id="kh-dest-foreign" class="kh-dest-details" aria-label="Landen in het buitenland" hidden>
+                    <div class="kh-dest-heading">
+                        <h3 id="kh-dest-europe" class="kh-dest-label">Kies landen in Europa</h3>
+                        <button type="button" class="kh-dest-reset" data-dest-reset="buitenland" hidden>Alle landen</button>
                     </div>
-                    <h3 id="kh-dest-regions" class="kh-dest-label">Of kies een hele regio</h3>
-                    <div class="options-grid kh-dest-places" role="group" aria-labelledby="kh-dest-regions">
-                        <button type="button" class="option-card" data-value="europa-buitenland" aria-pressed="false"><span class="card-icon" aria-hidden="true"></span><span><span class="kh-option-title">Europa</span></span></button>
-                        <button type="button" class="option-card" data-value="azie" aria-pressed="false"><span class="card-icon" aria-hidden="true"></span><span><span class="kh-option-title">Azië</span></span></button>
-                        <button type="button" class="option-card" data-value="afrika" aria-pressed="false"><span class="card-icon" aria-hidden="true"></span><span><span class="kh-option-title">Afrika</span></span></button>
-                        <button type="button" class="option-card" data-value="amerika" aria-pressed="false"><span class="card-icon" aria-hidden="true"></span><span><span class="kh-option-title">Amerika</span></span></button>
-                    </div>
+                    <p class="kh-dest-caption">Optioneel. Je mag landen uit beide lijsten kiezen.</p>
+                    <div id="kh-dest-europe-list" class="options-grid kh-dest-places" role="group" aria-labelledby="kh-dest-europe"></div>
+                    <h3 id="kh-dest-outside" class="kh-dest-label">Kies landen buiten Europa</h3>
+                    <div id="kh-dest-outside-list" class="options-grid kh-dest-places" role="group" aria-labelledby="kh-dest-outside"></div>
+                    <p class="kh-dest-caption" id="kh-dest-legacy" hidden></p>
                 </section>
                 <p class="subtitle kh-context-note" hidden aria-live="polite"></p>
             </div>
@@ -335,7 +309,7 @@
     <script src="detail-stays.js?v=20261219-azie1"></script>
     <script src="detail-info-data.js?v=20261219-azie1"></script>
     <script src="reisdata.js?v=20261219-flex1"></script>
-    <script src="keuzehulp.js?v=20261219-flex1"></script>
+    <script src="keuzehulp.js?v=20261219-dest6"></script>
     <script>renderHeader('keuzehulp');</script>
 </body>
 </html>
