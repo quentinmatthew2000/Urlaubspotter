@@ -349,13 +349,13 @@ function intersection(a, b) {
 }
 
 // Lijst met landen die onder "Europa" vallen (voor continentaal match)
-const EUROPEAN_COUNTRIES = ['netherlands', 'duitsland', 'frankrijk', 'italie', 'spanje', 'oostenrijk', 'belgie', 'portugal', 'kroatie','luxemburg','denemarken','tsjechie','polen'];
+const EUROPEAN_COUNTRIES = ['netherlands', 'duitsland', 'frankrijk', 'italie', 'spanje', 'oostenrijk', 'belgie', 'portugal', 'kroatie','luxemburg','denemarken','tsjechie','polen','zwitserland','slovenie'];
 
 // Land → continent (gebruikt door bestemming-scoring om azie/afrika/
 // amerika-keuzes te matchen op landen buiten Europa).
 const CONTINENT_OF = {
     'netherlands':'europa','duitsland':'europa','frankrijk':'europa','italie':'europa',
-    'spanje':'europa','oostenrijk':'europa','belgie':'europa','portugal':'europa','kroatie':'europa','luxemburg':'europa','denemarken':'europa','tsjechie':'europa','polen':'europa',
+    'spanje':'europa','oostenrijk':'europa','belgie':'europa','portugal':'europa','kroatie':'europa','luxemburg':'europa','denemarken':'europa','tsjechie':'europa','polen':'europa','zwitserland':'europa','slovenie':'europa',
     'indonesie':'azie','thailand':'azie','japan':'azie','vietnam':'azie',
     'marokko':'afrika','tanzania':'afrika','zuid-afrika':'afrika','egypte':'afrika',
     'usa':'amerika','canada':'amerika','costa-rica':'amerika','mexico':'amerika','brazilie':'amerika'
@@ -364,7 +364,7 @@ const CONTINENT_OF = {
 const COUNTRY_LABELS = {
     netherlands: 'Nederland', duitsland: 'Duitsland', frankrijk: 'Frankrijk',
     italie: 'Italië', spanje: 'Spanje', oostenrijk: 'Oostenrijk',
-    belgie: 'België', portugal: 'Portugal', kroatie: 'Kroatië', luxemburg:'Luxemburg', 'denemarken':'Denemarken', 'tsjechie':'Tsjechië', 'polen':'Polen',
+    belgie: 'België', portugal: 'Portugal', kroatie: 'Kroatië', luxemburg:'Luxemburg', 'denemarken':'Denemarken', 'tsjechie':'Tsjechië', 'polen':'Polen', 'zwitserland':'Zwitserland', 'slovenie':'Slovenië',
     indonesie: 'Bali', thailand: 'Thailand', japan: 'Japan', vietnam: 'Vietnam',
     marokko: 'Marokko', tanzania: 'Tanzania', 'zuid-afrika': 'Zuid-Afrika', egypte: 'Egypte',
     usa: 'de VS', canada: 'Canada', 'costa-rica': 'Costa Rica', mexico: 'Mexico', brazilie: 'Brazilië'
@@ -765,7 +765,7 @@ const valueLabels = {
     'actief-vakantie': 'Een actieve vakantie',
     'budget': 'Voordelig', 'comfort': 'Middenklasse', 'luxe': 'Luxe',
     'duitsland': 'Duitsland', 'netherlands': 'Nederland', 'frankrijk': 'Frankrijk',
-    'italie': 'Italië', 'spanje': 'Spanje', 'belgie': 'België', 'oostenrijk': 'Oostenrijk', 'portugal': 'Portugal', 'kroatie': 'Kroatië', 'luxemburg':'Luxemburg', 'denemarken':'Denemarken', 'tsjechie':'Tsjechië', 'polen':'Polen',
+    'italie': 'Italië', 'spanje': 'Spanje', 'belgie': 'België', 'oostenrijk': 'Oostenrijk', 'portugal': 'Portugal', 'kroatie': 'Kroatië', 'luxemburg':'Luxemburg', 'denemarken':'Denemarken', 'tsjechie':'Tsjechië', 'polen':'Polen', 'zwitserland':'Zwitserland', 'slovenie':'Slovenië',
     'europa': 'Heel Europa', 'azie': 'Azië', 'afrika': 'Afrika', 'amerika': 'Amerika',
     'aan-zee': 'Aan zee', 'in-bergen': 'In de bergen', 'aan-meer': 'Aan een meer',
     'natuur': 'Dicht bij de natuur', 'centrum': 'Dicht bij het centrum',

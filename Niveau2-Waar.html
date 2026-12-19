@@ -79,7 +79,7 @@
     <div class="footer-bottom"></div>
 </footer>
 
-<script src="site-data.js?v=20261218-details3"></script>
+<script src="site-data.js?v=20261219-landen1"></script>
 <script src="sub-context.js?v=1"></script>
 <script src="context-copy.js?v=1"></script>
 <script src="site.js?v=20261218-menu1"></script>
@@ -157,7 +157,11 @@
     const destinationCarry = regionPre ? `region=${regionPre}` : (wherePre ? `where=${wherePre}` : '');
     // Legacy nl-tiles / eu-tiles renderers verwijderd — de bijbehorende
     // <section> blokken zijn uit de HTML weggehaald.
-    renderCategoryTiles('what-tiles', DATA.what(), {
+    const typesWithSupply = (wherePre || regionPre)
+        ? DATA.what().filter(([what]) => DATA.filter({where: wherePre || null, region: regionPre || null, what}).some(a => a.photo))
+        : DATA.what();
+    document.getElementById('what-section').hidden = !typesWithSupply.length;
+    renderCategoryTiles('what-tiles', typesWithSupply, {
         linkBuilder: (v) => destinationCarry
             ? `Niveau3-WaarWat.html?${destinationCarry}&what=${v}`
             : `Niveau3-WaarWat.html?what=${v}`,

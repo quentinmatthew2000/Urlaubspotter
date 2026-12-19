@@ -52,7 +52,7 @@ const app = {
             'austria': 'Oostenrijk',
             'portugal': 'Portugal',
             'croatia': 'Kroatië',
-            'switzerland': 'Zwitserland'
+            'zwitserland': 'Zwitserland', 'slovenie': 'Slovenië'
         },
         accommodation: {
             'bungalow': 'Bungalow',
@@ -134,7 +134,7 @@ const app = {
             'italie':'italy','oostenrijk':'austria','portugal':'portugal','kroatie':'croatia',
             'netherlands':'netherlands','belgium':'belgium','germany':'germany','france':'france',
             'spain':'spain','italy':'italy','austria':'austria','croatia':'croatia',
-            'denmark':'denemarken','czechia':'tsjechie','czech-republic':'tsjechie','poland':'polen'
+            'denmark':'denemarken','czechia':'tsjechie','czech-republic':'tsjechie','poland':'polen','switzerland':'zwitserland','slovenia':'slovenie'
         };
         const whatMap = { 'adventure-trip':'adventure','adventure':'adventure' };
 
