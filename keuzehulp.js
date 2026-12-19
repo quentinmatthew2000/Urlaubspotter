@@ -171,8 +171,8 @@ const practicalMatchers={
     buitenzwembad:/\bbuiten(?:zwem)?bad(?:en)?\b|\bopenlucht(?:zwem)?bad\b|\bzwembad in de openlucht\b|\binfinitypool\b|\binfinitybad\b/,
     glijbanen:/\bwaterglijbaan\b|\bwaterglijbanen\b|\bglijbanen in (?:het )?(?:zwem)?bad\b/,
     'kids-fun':/\bpeuterbad\b|\bkids ?club\b|\bkinderclub\b|\bbinnenspeeltuin\b|\bbuitenspeeltuin\b|\bspeeltuinen?\b/,
-    relax:/\bwellness(?:ruimte|centrum|gedeelte|behandelingen|complex|faciliteiten|wereld)?\b|\bspa(?:ruimte|behandelingen|zone)?\b|\bsauna\b|\bthalassotherapie\b/,
-    sauna:/\b(?:bio|finse |panorama|infrarood)?sauna(?:s|’s)?\b|\bhammam\b|\bstoombad\b/,
+    relax:/\bwellness(?:ruimte|centrum|gedeelte|bad(?:en)?|behandeling(?:en)?|complex|voorzieningen|faciliteiten|zone|wereld|resort|toegang|eiland)?\b|\bspa(?:ruimte|behandeling(?:en)?|complex|centrum|faciliteiten|zone)?\b|\bthalassotherapie\b|\bthermaal(?:\s+(?:binnen|buiten))?\s*(?:zwem)?bad(?:en)?\b/,
+    sauna:/\b(?:bio|finse |panorama|infrarood)?sauna(?:s|['’]s)?\b|\bha(?:m|mm)am\b|\bstoombad(?:en)?\b/,
     ontbijt:/\bontbijt(?:buffet|optie|service|mand|restaurant)?\b|\bbreakfast\b/,
     restaurant:/\b(?:restaurant(?:s)?|brasserie|pizzeria|bistro|terrasrestaurant|buffetrestaurant|à-la-carterestaurant)\b/,
     'bar-verblijf':/\b(?:bar|bars|poolbar|lobbybar|strandbar|rooftopbar|wijnbar|snackbar)\b/,
@@ -195,6 +195,7 @@ function practicalFacilityFits(p, option){
     return (known.facilities||[]).some(value=>{
         if(typeof value!=='string')return false;
         const line=value.toLowerCase().replace(/\u00a0/g,' ');
+        if(option==='relax'&&(/^(?:baby\s*spa|spa[- ]?bar)\b/.test(line)||/\b(?:via lokale partners|bij lokale partners|in de omgeving|in de buurt|alleen voor leden)\b/.test(line)))return false;
         return !/\b(?:geen|zonder|gesloten voor hotelgasten|niet aanwezig|buiten gebruik|permanent gesloten)\b/.test(line)&&re.test(line);
     });
 }
@@ -217,8 +218,11 @@ function facilityFits(p, option, party = null) {
     }
     if(option==='prive-groepsverblijf')return !!p.rawFacilities?.includes('privé-groepskamer')&&(!party?.total||groupFit(p,party,party.pets>0).status==='fit');
     if(option==='losse-bedden')return !!p.rawFacilities?.includes('losse-bedden');
-    return practicalFacilityFits(p,option)||p.facilities.includes(option) || (option === 'relax' &&
-        p.rawFacilities?.some(v => ['spa','sauna'].includes(v)));
+    if(option==='relax')return !!p.rawFacilities?.some(v=>['spa','wellness','wellnesscentrum','wellnesscomplex','thermaalbad','thalassotherapie'].includes(v))
+        ||practicalFacilityFits(p,'relax');
+    if(option==='sauna')return !!p.rawFacilities?.some(v=>['sauna','stoombad','hammam','hamam'].includes(v))
+        ||practicalFacilityFits(p,'sauna');
+    return practicalFacilityFits(p,option)||p.facilities.includes(option);
 }
 
 function confirmedTier(p){
@@ -360,7 +364,7 @@ const HUMAN_POSITIVES = [
       say: "Fietsroutes vanaf de deur" },
     { when: (a, x) => a.faciliteiten.includes('looproutes') && x.facilities.includes('looproutes'),
       say: "Mooie wandelmogelijkheden" },
-    { when: (a, x) => a.faciliteiten.includes('relax') && (x.facilities.includes('relax') || hasTheme(x, ['wellness','spa'])),
+    { when: (a, x) => a.faciliteiten.includes('relax') && facilityFits(x,'relax'),
       say: "Ruime ontspanningsfaciliteiten" },
     { when: (a, x) => a.faciliteiten.includes('outdoor') && x.facilities.includes('outdoor'),
       say: "Veel buitenactiviteiten" },
@@ -1231,20 +1235,27 @@ function readSearchState(hash=location.hash){
     return {answers,party,edit:search.get('bewerken')==='1'};
 }
 const MATCH_STAY_LABELS={hotel:'Hotel of resort',camping:'Camping','holiday-park':'Vakantiepark',hostel:'Hostel'};
-function compactMatchCard(acc){
+function compactMatchCard(acc,party){
     const type=acc.rawFacilities?.includes('hostel')?'Hostel':MATCH_STAY_LABELS[acc.type];
     const location=[acc.town||acc.location,COUNTRY_LABELS[acc.country]].filter(Boolean).join(', ');
     const tier=valueLabels[confirmedTier(acc)];
     const image=USCatalog.photo(acc);
+    const {score,tier:matchLabel}=acc.evalResult;
+    const strength=score>=75?'strong':score>=60?'good':'soft';
+    const wishes=acc.facilityHits.slice(0,2).map(v=>USCatalog.esc(valueLabels[v]||v));
+    const highlight=wishes.length?'<p class="kh-compact-wishes"><strong>Past bij je wensen:</strong> '+wishes.join(' · ')+'</p>':'';
     const card=document.createElement('article');
     card.className='kh-compact-card';
     card.dataset.id=String(acc.id);
-    card.innerHTML='<a href="'+USCatalog.detail(acc)+'" class="kh-compact-link" aria-labelledby="kh-name-'+acc.id+'">'
-        +'<div class="kh-compact-photo">'+image+'</div>'
+    card.innerHTML='<div class="kh-compact-body"><div class="kh-compact-photo">'+image+'</div>'
         +'<div class="kh-compact-info"><div class="kh-compact-meta">'+(type?'<span>'+type+'</span>':'')
         +(tier?'<span>'+tier+'</span>':'')+'</div>'
-        +'<h2 id="kh-name-'+acc.id+'">'+acc.title+'</h2><p>'+location+'</p>'
-        +'<span class="kh-compact-more" aria-hidden="true">Bekijk verblijf <span>→</span></span></div></a>';
+        +'<h2 id="kh-name-'+acc.id+'">'+acc.title+'</h2><p class="kh-compact-location">'+location+'</p>'
+        +'<div class="kh-compact-matches">'+USCatalog.badge(acc)
+        +'<span title="Inschatting op basis van je keuzes" class="kh-compact-score is-'+strength+'"><strong>'+score+'%</strong> '+matchLabel.toLowerCase()+'</span></div>'
+        +groupCardNote(acc.groupMatch,party)
+        +highlight+USCatalog.comparison(acc)
+        +'<a href="'+USCatalog.detail(acc)+'" class="kh-compact-more" aria-label="Bekijk verblijf: '+acc.title+'">Bekijk verblijf <span aria-hidden="true">→</span></a></div></div>';
     return card;
 }
 function renderAllMatches(){
@@ -1284,7 +1295,7 @@ function renderAllMatches(){
         grid.replaceChildren();
         status.textContent=matches.length?summary:'Geen passende accommodaties met deze keuzes. Pas je zoekopdracht aan.';
         for(const acc of matches.slice(first,last)){
-            const card=compactMatchCard(acc);
+            const card=compactMatchCard(acc,party);
             card.querySelector('img')?.addEventListener('error',()=>{
                 if(viewId!==id||!card.isConnected)return;
                 card.remove();

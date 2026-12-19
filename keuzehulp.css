@@ -762,8 +762,8 @@ body {
 .kh-compact-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
 .kh-compact-card { display:flex; min-width:0; background:#fff; border:1px solid var(--match-line); border-radius:14px; box-shadow:0 2px 6px rgba(27,53,79,.045); }
 .kh-compact-card:hover { border-color:#93aec5; box-shadow:0 4px 14px rgba(27,53,79,.1); }
-.kh-compact-link { display:flex; flex-direction:column; width:100%; min-width:0; overflow:hidden; border-radius:inherit; text-decoration:none; color:var(--match-ink); }
-.kh-compact-link:hover { color:var(--match-ink); text-decoration:none; }
+.kh-compact-body { display:flex; flex-direction:column; width:100%; min-width:0; overflow:hidden; border-radius:inherit; text-decoration:none; color:var(--match-ink); }
+
 .kh-match-page a:focus-visible,.kh-match-page button:focus-visible,.kh-match-page summary:focus-visible,.kh-match-status:focus-visible { outline:2px solid #24527d; outline-offset:3px; }
 .kh-compact-photo { aspect-ratio:4/3; background:#e9f1f7; overflow:hidden; }
 .kh-compact-photo img { display:block; width:100%; height:100%; object-fit:cover; }
@@ -774,7 +774,7 @@ body {
 .kh-compact-info p { color:#526579; font-size:.75rem; line-height:1.35; margin:0 0 .55rem; }
 .kh-compact-more { display:block; color:var(--match-accent); font-size:.77rem; font-weight:750; margin-top:auto; padding:.25rem 0 0; }
 .kh-compact-more span { margin-left:.2em; }
-.kh-compact-link:hover .kh-compact-more { text-decoration:underline; }
+.kh-compact-card:hover .kh-compact-more { text-decoration:underline; }
 .kh-match-pages { display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:12px; margin:18px 0 12px; font-size:.88rem; }
 .kh-match-pages button:disabled { opacity:.45; cursor:not-allowed; }
 .kh-match-back { text-align:center; margin:19px 0 6px; font-size:.89rem; }
@@ -790,3 +790,24 @@ body {
  .kh-edit-search { padding:.28rem .1rem; }
  .kh-match-pages .btn { font-size:.85rem; padding:8px 10px; }
 }
+
+/* Matchinfo blijft zichtbaar, ook naast elkaar op smalle schermen. */
+.kh-compact-matches {display:flex;align-items:flex-start;flex-wrap:wrap;gap:4px;margin:0 0 .45rem}
+.kh-compact-matches .cms-editorial-label,.kh-compact-score {display:inline-flex;align-items:center;gap:.22em;padding:3px 6px;font-size:.67rem;font-weight:650;border-radius:20px;line-height:1.28}
+.kh-compact-score {background:#edf1f5;color:#354b64}
+.kh-compact-score.is-strong {background:#e5f4ec;color:#175637}
+.kh-compact-score.is-good {background:#eef1f7;color:#364f70}
+.kh-compact-info .kh-party-note {margin:0 0 .44rem;padding:.32rem .42rem;font-size:.72rem;line-height:1.32;overflow-wrap:anywhere}
+.kh-compact-info .kh-compact-wishes {margin:0 0 .38rem;font-size:.72rem}
+.kh-compact-info .stay-compare {gap:5px;margin:0 0 .44rem;font-size:.72rem;line-height:1.36;overflow-wrap:anywhere}
+.kh-compact-info .stay-compare > div:last-child {padding:0;background:none}
+.kh-compact-info .stay-compare > div:has(dd):last-child dt {color:#364e66}
+.kh-compact-info .stay-compare > div:has(dd):last-child {padding-top:.27rem;border-top:1px solid var(--match-line)}
+@media(min-width:730px){
+ .kh-compact-matches .cms-editorial-label,.kh-compact-score{font-size:.77rem}
+ .kh-compact-info .kh-party-note,.kh-compact-info .kh-compact-wishes,.kh-compact-info .stay-compare{font-size:.83rem}
+}
+
+.kh-compact-card{position:relative}
+.kh-compact-card:focus-within{outline:2px solid #24527d;outline-offset:3px}
+.kh-compact-more::after{content:"";position:absolute;inset:0;border-radius:inherit}
