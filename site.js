@@ -1504,7 +1504,7 @@ function renderKeuzehulpHero(containerId) {
            <p>Met wie ga je, waar word je blij van en wat wil je juist vermijden? Ontdek welke vakanties bij jullie passen en lees waarom.</p>
            <div class="home-finder-actions"><a class="btn" href="Keuzehulp.html">Start de keuzehulp <span aria-hidden="true">→</span></a>
            <a class="home-finder-browse" href="accommodaties.html">Liever zelf rondkijken</a></div>
-           <p class="home-finder-note">7 korte vragen · Je hoeft geen account te maken</p>
+           <p class="home-finder-note">8 korte vragen · Je hoeft geen account te maken</p>
          </div>
        </section>`;
 }

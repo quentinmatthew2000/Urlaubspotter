@@ -74,41 +74,61 @@ window.USDetailPractical=(()=>{
         if(exact)params.set('marker',lat+','+lon);
         return 'https://www.openstreetmap.org/export/embed.html?'+params;
     }
+    const nearbyGroups={
+        nature:['Strand & natuur','walk'], culture:['Cultuur & bezienswaardigheden','spark'],
+        activities:['Uitjes & activiteiten','route'], other:['Ook leuk in de omgeving','pin'],
+        food:['Eten, drinken & uitgaan','eats'], groceries:['Boodschappen & winkels','basket'],
+        transport:['Openbaar vervoer','train'], parking:['Parkeren','parking'],
+    };
+    const nearbyOrder={outings:['nature','culture','activities','other'],practical:['food','groceries','transport','parking']};
     const groupOf=cat=>{
         const c=String(cat||'').toLocaleLowerCase('nl-NL');
-        if(/museum|musea|cultuur|erfgoed|kasteel|histor|kunst|architectuur|stadsplein|wetenschap|stadswandeling|rondleiding|film/.test(c))return 'Kunst, cultuur & bezienswaardigheden';
-        if(/vervoer|bushalte|trein|tram|parkeren/.test(c))return 'Vervoer & bereikbaarheid';
-        if(/eten|drinken|uitgaan|winkelen|markt/.test(c))return 'Eten, winkelen & uitgaan';
-        if(/natuur|wandel|strand|water|bos|berg|kust|kloof|grot|tuin|haven|meer|uitzicht|vogels|buiten/.test(c)&&!/(attractie|waterpark|speel)/.test(c))return 'Natuur & buiten';
-        if(/park|speel|dieren|aquarium|sport|actief|boot|vaart|fiet|recreatie|duik|zwem|wellness/.test(c))return 'Uitjes & activiteiten';
-        return 'Meer in de omgeving';
+        if(/parkeren|parkeerplaats|parkeerterrein/.test(c))return 'parking';
+        if(/vervoer|bushalte|trein|tram/.test(c))return 'transport';
+        if(/supermarkt|boodschappen|winkelen|markt/.test(c))return 'groceries';
+        if(/eten|drinken|uitgaan|restaurant|strandpaviljoen/.test(c))return 'food';
+        if(/museum|musea|cultuur|erfgoed|kasteel|histor|kunst|architectuur|stadsplein|wetenschap|stadswandeling|rondleiding|film/.test(c))return 'culture';
+        if(/natuur|wandel|strand|water|bos|berg|kust|kloof|grot|tuin|haven|meer|uitzicht|vogels|buiten/.test(c)&&!/(attractie|waterpark|speel)/.test(c))return 'nature';
+        if(/park|speel|dieren|aquarium|sport|actief|boot|vaart|fiet|recreatie|duik|zwem|wellness|pretpark|uitje/.test(c))return 'activities';
+        return 'other';
     };
-    function neighborhood(acc,info,locale,mapSearch,mapGeo){
-        const exact=mapGeo===info.propertyPin;
-        const country=info.country||textOf(acc.country);
-        const area=validGeo(mapGeo)?textOf(mapGeo[2])||locale:locale;
-        const locationLabel=[area,country].filter(Boolean).join(', ');
-        const source=areaSource(mapGeo);
+    function nearbyOverview(info,mapSearch,country){
         const grouped=new Map();
         for(const [name,place,category,summary,url] of info.nearby||[]){
             const fromProvider=category==='Omgevingstip van Landal';
             const group=groupOf(category);
-            const dest=[textOf(name),!fromProvider&&textOf(place)].filter(Boolean).join(', ');
-            const body='<article class="nbh-tip"><div class="nbh-tip__copy"><span class="nbh-tip__meta">'+esc([fromProvider?'Tip van de aanbieder':category,!fromProvider&&place].filter(Boolean).join(' · '))+'</span><h5>'+esc(name)+'</h5>'+ (summary?'<p>'+esc(summary)+'</p>':'')+'</div><div class="nbh-tip__links">'+link(url,fromProvider?'Tip bij Landal':'Bezoekinfo')+routeLink(directions(mapSearch,dest),textOf(name))+'</div></article>';
+            const practical=nearbyOrder.practical.includes(group);
+            const dest=[textOf(name),!fromProvider&&textOf(place),country].filter(Boolean).join(', ');
+            // Provider regional roundups may not identify a destination; never route to guesswork.
+            const route=fromProvider?'':routeLink(directions(mapSearch,dest),textOf(name));
+            const meta=(fromProvider?'Tip van de aanbieder':[category,place].filter(Boolean).join(' · '));
+            const body='<li class="nbh-tip"><span class="nbh-tip__meta">'+esc(meta)+'</span><h5>'+esc(name)+'</h5>'+ (summary?'<p>'+esc(summary)+'</p>':'')+'<div class="nbh-tip__links">'+link(url,fromProvider?'Bekijk de tip':practical?'Meer informatie':'Bezoekinfo')+route+'</div></li>';
             if(!grouped.has(group))grouped.set(group,[]);
             grouped.get(group).push(body);
         }
-        const groups=[...grouped].map(([title,tips])=>'<div class="nbh-group"><h4>'+esc(title)+'</h4>'+tips.join('')+'</div>').join('');
+        const groups=order=>order.filter(key=>grouped.has(key)).map(key=>{
+            const [label,glyph]=nearbyGroups[key];
+            return '<section class="nbh-group"><h4><span class="nbh-group-icon">'+icon(glyph,18)+'</span>'+esc(label)+'</h4><ul class="nbh-group-list">'+grouped.get(key).join('')+'</ul></section>';
+        }).join('');
+        const outings=groups(nearbyOrder.outings), practical=groups(nearbyOrder.practical);
+        return (outings?'<section class="detail-practical__panel nbh-panel" aria-labelledby="detail-near-title"><div class="nbh-heading"><h3 id="detail-near-title">Wat is er in de buurt?</h3><p>Uitjes en bezienswaardigheden rond je verblijf.</p></div><div class="nbh-groups">'+outings+'</div></section>':'')+
+          (practical?'<section class="detail-practical__panel nbh-panel nbh-panel--practical" aria-labelledby="detail-local-title"><div class="nbh-heading"><h3 id="detail-local-title">'+(outings?'Handig in de buurt':'Wat is er in de buurt?')+'</h3><p>Concrete adressen en praktische stops in de omgeving.</p></div><div class="nbh-groups">'+practical+'</div></section>':'');
+    }
+    function neighborhoodMap(acc,info,locale,mapSearch,mapGeo){
+        const exact=Boolean(info.propertyPin)&&mapGeo===info.propertyPin;
+        const country=info.country||textOf(acc.country);
+        const area=validGeo(mapGeo)?textOf(mapGeo[2])||locale:locale;
+        const locationLabel=[area,country].filter(Boolean).join(', ');
+        const source=areaSource(mapGeo);
         const categories=[['eats','Restaurants','restaurants'],['basket','Supermarkten','supermarkten'],['train','OV-haltes','openbaar vervoer haltes en stations'],['parking','Parkeren','openbare parkeerplaatsen'],['spark','Bezienswaardigheden','bezienswaardigheden'],['walk','Wandelen','wandelroutes']];
-        const searchLinks=categories.map(([glyph,label,term])=>'<a class="nbh-search" href="'+esc(maps(term+' nabij '+mapSearch))+'" target="_blank" rel="noopener noreferrer">'+icon(glyph)+'<span>'+label+'</span><span class="nbh-arrow" aria-hidden="true">↗</span></a>').join('');
-        return '<section class="detail-practical__panel nbh-panel" aria-labelledby="detail-near-title"><div class="nbh-heading"><h3 id="detail-near-title">Wat is er in de buurt?</h3><p>Bekijk de ligging en kies alvast wat je wilt doen.</p></div>'+
-          '<div class="nbh-split"><div class="nbh-map"><div class="nbh-map__scene">'+mapMark+'<div class="nbh-map__cover"><span class="nbh-map__icon">'+icon('pin',22)+'</span><strong>'+esc(locationLabel||textOf(acc.name))+'</strong>'+
+        const searchLinks=categories.map(([glyph,label,term])=>'<a class="nbh-search" href="'+esc(maps(term+' nabij '+mapSearch))+'" target="_blank" rel="noopener noreferrer" aria-label="'+esc(label)+' zoeken in Google Maps">'+icon(glyph,17)+'<span>'+label+'</span><span class="nbh-arrow" aria-hidden="true">↗</span></a>').join('');
+        return '<section class="detail-practical__panel nbh-panel nbh-panel--map" aria-labelledby="detail-map-title"><div class="nbh-heading"><h3 id="detail-map-title">Ligging op de kaart</h3><p>Handig voor routes en om zelf meer adressen te zoeken.</p></div>'+
+          '<div class="nbh-map-layout"><div class="nbh-map"><div class="nbh-map__scene">'+mapMark+'<div class="nbh-map__cover"><span class="nbh-map__icon">'+icon('pin',22)+'</span><strong>'+esc(locationLabel||textOf(acc.name))+'</strong>'+
           (validGeo(mapGeo)?'<button class="nbh-map__load" type="button" aria-controls="nbh-map-frame">Toon de kaart</button>':'<a class="nbh-map__load" href="'+esc(maps(mapSearch))+'" target="_blank" rel="noopener noreferrer">Open de kaart <span aria-hidden="true">↗</span></a>')+
           '</div><div id="nbh-map-frame" class="nbh-map__frame" hidden></div></div><div class="nbh-map__footer">'+
           (validGeo(mapGeo)?'<p>'+(exact?'De markering is het adres van het verblijf.':'De kaart toont de omgeving, niet het exacte adres.')+' OpenStreetMap laadt pas na je klik.</p><div class="nbh-map__meta">'+link('https://www.openstreetmap.org/copyright','© OpenStreetMap-bijdragers')+(source?'<span>Locatiegegevens: '+source+'</span>':'')+'</div>':'<p>Voor dit verblijf tonen we een kaartlink in plaats van een ongecontroleerde kaartpin.</p>')+
           '<div class="nbh-map__meta">'+link(maps(mapSearch),'Exacte ligging zoeken in Google Maps')+'</div></div></div>'+
-          '<div class="nbh-local"><h4>Handig in de buurt</h4><p>Open de kaart voor lokale adressen, routes en actuele openingstijden.</p><div class="nbh-searches">'+searchLinks+'</div></div></div>'+
-          (groups?'<div class="nbh-explore"><div class="nbh-explore__head"><h4>Tips voor de omgeving</h4><p>Gebruik ‘Route’ om te zien hoe ver het is vanaf je verblijf.</p></div>'+groups+'</div>':'<p class="detail-micro">Voor dit adres zijn nog geen specifieke uitstapjes toegevoegd.</p>')+'</section>';
+          '<div class="nbh-map-tools"><h4>Meer zoeken op de kaart</h4><p>Deze links openen Google Maps.</p><div class="nbh-searches">'+searchLinks+'</div></div></div></section>';
     }
     function bindNeighborhood(mount,mapGeo,exact){
         const button=mount.querySelector('button.nbh-map__load');
@@ -151,11 +171,11 @@ window.USDetailPractical=(()=>{
         const facilityLink=link(official,'Faciliteiten bij de aanbieder');
         const sources=link(info.practical||provider,'Praktische info bij de aanbieder');
         mount.innerHTML=`
-          ${neighborhood(acc,info,locale,mapSearch,mapGeo)}
+          ${nearbyOverview(info,mapSearch,info.country||textOf(acc.country))}
           <section class="detail-practical__panel" aria-labelledby="detail-location-title">
             <h3 id="detail-location-title">Locatie &amp; aankomst</h3>
             <dl class="detail-info-grid">${fields.filter(([,v])=>Boolean(v)).map(([k,v])=>'<div><dt>'+esc(k)+'</dt><dd>'+esc(v)+'</dd></div>').join('')}</dl>
-            <div class="detail-links">${link(maps(mapSearch),'Bekijk op de kaart')}${sources}</div>
+            <div class="detail-links">${sources}</div>
           </section>
           <section class="detail-practical__panel" aria-labelledby="detail-fac-title">
             <h3 id="detail-fac-title">Faciliteiten</h3>
@@ -164,6 +184,7 @@ window.USDetailPractical=(()=>{
             ${leads.length?'<p class="detail-micro">Check bij je boeking wat open is, wat erbij zit en waarvoor je moet reserveren.</p>':''}
             ${facilityLink?'<div class="detail-links">'+facilityLink+'</div>':''}
           </section>
+          ${neighborhoodMap(acc,info,locale,mapSearch,mapGeo)}
           <section class="detail-practical__panel detail-weather" aria-labelledby="detail-weather-title">
             <h3 id="detail-weather-title">Weekverwachting bij ${esc(locale)}</h3>
             ${geo?'<button class="btn btn-ghost detail-weather-action" type="button" aria-controls="detail-weather-result">Toon de komende 7 dagen</button>':''}

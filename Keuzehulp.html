@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Urlaubspotter — Keuzehulp</title>
     <link rel="stylesheet" href="site.css?v=20261219-azie1">
-    <link rel="stylesheet" href="keuzehulp.css?v=20261219-reisdata1">
+    <link rel="stylesheet" href="keuzehulp.css?v=20261219-achtvragen1">
 <style>.option-card[hidden],.kh-context-note[hidden]{display:none!important}</style>
 </head>
 <body data-no-searchnav>
@@ -112,8 +112,29 @@
                 </div>
             </div>
 
-            <!-- STEP 3: Vakantietype -->
+            <!-- STEP 3: Reisdata (optioneel) -->
             <div id="step-3" class="step">
+                <h2 tabindex="-1">Wanneer wil je op vakantie?</h2>
+                <p class="subtitle">Weet je je reisdata al? Vul ze in. Anders kun je deze stap overslaan.</p>
+                <fieldset class="kh-date-box" aria-describedby="kh-date-hint">
+                    <legend>Reisdata <span>optioneel</span></legend>
+                    <div class="kh-date-fields">
+                        <label for="kh-date-arrival">Aankomst
+                            <input type="date" id="kh-date-arrival" aria-describedby="kh-date-hint kh-step-error">
+                        </label>
+                        <label for="kh-date-departure">Vertrek
+                            <input type="date" id="kh-date-departure" aria-describedby="kh-date-hint kh-step-error">
+                        </label>
+                    </div>
+                    <div class="kh-date-footer">
+                        <p id="kh-date-hint">Je controleert beschikbaarheid en prijzen voor deze data bij de aanbieder.</p>
+                        <button class="kh-date-clear" id="kh-date-clear" type="button" hidden>Reisdata wissen</button>
+                    </div>
+                </fieldset>
+            </div>
+
+            <!-- STEP 4: Vakantietype -->
+            <div id="step-4" class="step">
                 <h2 tabindex="-1">Wat voor vakantie spreekt je aan?</h2>
                 <p class="subtitle">Kies de opties die je aanspreken.</p>
                 <p class="subtitle kh-context-note" hidden aria-live="polite"></p>
@@ -133,8 +154,8 @@
                 </div>
             </div>
 
-            <!-- STEP 4: Budget -->
-            <div id="step-4" class="step">
+            <!-- STEP 5: Budget -->
+            <div id="step-5" class="step">
                 <h2 tabindex="-1">Welke prijsklasse past bij je?</h2>
                 <p class="subtitle">Kies het prijsniveau dat je zoekt. Dit is een voorkeur, geen actuele prijs.</p>
                 <p class="subtitle kh-context-note" hidden aria-live="polite"></p>
@@ -146,31 +167,23 @@
                 </div>
             </div>
 
-            <!-- STEP 5: Bestemming -->
-            <div id="step-5" class="step">
-                <h2 tabindex="-1">Wil je in Nederland blijven of naar het buitenland?</h2>
-                <p class="subtitle">Een richting is genoeg. Je hoeft nog geen land te weten.</p>
-                <div class="options-grid kh-dest-modes" role="group" aria-label="Waar wil je zoeken?">
-                    <button type="button" class="option-card" data-value="netherlands" aria-pressed="false"><span class="card-icon" aria-hidden="true"></span><span><span class="kh-option-title">Binnenland</span><small class="kh-dest-help">Alleen Nederland</small></span></button>
-                    <button type="button" class="option-card" data-value="buitenland" aria-pressed="false"><span class="card-icon" aria-hidden="true"></span><span><span class="kh-option-title">Buitenland</span><small class="kh-dest-help">Alles buiten Nederland</small></span></button>
-                    <button type="button" class="option-card no-preference" data-value="geen-voorkeur" aria-pressed="false"><span class="card-icon" aria-hidden="true"></span><span><span class="kh-option-title">Geen voorkeur</span><small class="kh-dest-help">Nederland en buitenland</small></span></button>
+            <!-- STEP 6: Bestemming -->
+            <div id="step-6" class="step">
+                <h2 tabindex="-1">Waar wil je op vakantie?</h2>
+                <p class="subtitle">Kies één of meer landen of regio’s. Weet je het nog niet? Kies dan een brede richting of ‘Geen voorkeur’.</p>
+                <div class="options-grid kh-dest-modes" role="group" aria-label="Nederland, buitenland of geen voorkeur">
+                    <button type="button" class="option-card" data-value="netherlands" aria-pressed="false"><span class="card-icon" aria-hidden="true"></span><span><span class="kh-option-title">Nederland</span><small class="kh-dest-help">Binnenland</small></span></button>
+                    <button type="button" class="option-card" data-value="buitenland" aria-pressed="false"><span class="card-icon" aria-hidden="true"></span><span><span class="kh-option-title">Buitenland</span><small class="kh-dest-help">Elk ander land</small></span></button>
+                    <button type="button" class="option-card no-preference" data-value="geen-voorkeur" aria-pressed="false"><span class="card-icon" aria-hidden="true"></span><span><span class="kh-option-title">Geen voorkeur</span><small class="kh-dest-help">Alle bestemmingen</small></span></button>
                 </div>
                 <section id="kh-dest-picks" class="kh-dest-picks" aria-labelledby="kh-dest-picks-title" hidden>
                     <h3 id="kh-dest-picks-title">Bestemmingen die bij je passen</h3>
                     <p id="kh-dest-picks-hint">Op basis van je antwoorden en ons aanbod. Je mag er meerdere kiezen.</p>
                     <div class="kh-dest-pick-list" id="kh-dest-pick-list" role="group" aria-labelledby="kh-dest-picks-title"></div>
                 </section>
-                <details id="kh-dest-details" class="kh-dest-details" hidden>
-                    <summary>Specifieke regio’s of landen kiezen <span>optioneel</span></summary>
-                    <p class="kh-dest-help">Je kunt meerdere regio’s en landen kiezen. Geen keuze? Dan zoeken we in al het buitenlandse aanbod.</p>
-                    <div class="options-grid kh-dest-places" role="group" aria-label="Regio’s">
-                        <button type="button" class="option-card" data-value="europa-buitenland" aria-pressed="false"><span class="card-icon" aria-hidden="true"></span><span><span class="kh-option-title">Europa</span></span></button>
-                        <button type="button" class="option-card" data-value="azie" aria-pressed="false"><span class="card-icon" aria-hidden="true"></span><span><span class="kh-option-title">Azië</span></span></button>
-                        <button type="button" class="option-card" data-value="afrika" aria-pressed="false"><span class="card-icon" aria-hidden="true"></span><span><span class="kh-option-title">Afrika</span></span></button>
-                        <button type="button" class="option-card" data-value="amerika" aria-pressed="false"><span class="card-icon" aria-hidden="true"></span><span><span class="kh-option-title">Amerika</span></span></button>
-                    </div>
-                    <p class="kh-dest-label">Of kies landen</p>
-                    <div class="options-grid kh-dest-places" role="group" aria-label="Landen">
+                <section id="kh-dest-details" class="kh-dest-details" aria-label="Specifieke bestemmingen">
+                    <h3 id="kh-dest-countries" class="kh-dest-label">Kies landen</h3>
+                    <div class="options-grid kh-dest-places" role="group" aria-labelledby="kh-dest-countries">
                         <button type="button" class="option-card" data-value="duitsland" aria-pressed="false"><span class="card-icon" aria-hidden="true"></span><span><span class="kh-option-title">Duitsland</span></span></button>
                         <button type="button" class="option-card" data-value="frankrijk" aria-pressed="false"><span class="card-icon" aria-hidden="true"></span><span><span class="kh-option-title">Frankrijk</span></span></button>
                         <button type="button" class="option-card" data-value="italie" aria-pressed="false"><span class="card-icon" aria-hidden="true"></span><span><span class="kh-option-title">Italië</span></span></button>
@@ -200,29 +213,15 @@
                         <button type="button" class="option-card" data-value="maldiven" aria-pressed="false"><span class="card-icon" aria-hidden="true"></span><span><span class="kh-option-title">Maldiven</span></span></button>
                         <button type="button" class="option-card" data-value="sri-lanka" aria-pressed="false"><span class="card-icon" aria-hidden="true"></span><span><span class="kh-option-title">Sri Lanka</span></span></button>
                     </div>
-                </details>
+                    <h3 id="kh-dest-regions" class="kh-dest-label">Of kies een hele regio</h3>
+                    <div class="options-grid kh-dest-places" role="group" aria-labelledby="kh-dest-regions">
+                        <button type="button" class="option-card" data-value="europa-buitenland" aria-pressed="false"><span class="card-icon" aria-hidden="true"></span><span><span class="kh-option-title">Europa</span></span></button>
+                        <button type="button" class="option-card" data-value="azie" aria-pressed="false"><span class="card-icon" aria-hidden="true"></span><span><span class="kh-option-title">Azië</span></span></button>
+                        <button type="button" class="option-card" data-value="afrika" aria-pressed="false"><span class="card-icon" aria-hidden="true"></span><span><span class="kh-option-title">Afrika</span></span></button>
+                        <button type="button" class="option-card" data-value="amerika" aria-pressed="false"><span class="card-icon" aria-hidden="true"></span><span><span class="kh-option-title">Amerika</span></span></button>
+                    </div>
+                </section>
                 <p class="subtitle kh-context-note" hidden aria-live="polite"></p>
-            </div>
-
-            <!-- STEP 6: Reisdata (optioneel) -->
-            <div id="step-6" class="step">
-                <h2 tabindex="-1">Wanneer wil je op vakantie?</h2>
-                <p class="subtitle">Weet je je reisdata al? Vul ze in. Anders kun je deze stap overslaan.</p>
-                <fieldset class="kh-date-box" aria-describedby="kh-date-hint">
-                    <legend>Reisdata <span>optioneel</span></legend>
-                    <div class="kh-date-fields">
-                        <label for="kh-date-arrival">Aankomst
-                            <input type="date" id="kh-date-arrival" aria-describedby="kh-date-hint kh-step-error">
-                        </label>
-                        <label for="kh-date-departure">Vertrek
-                            <input type="date" id="kh-date-departure" aria-describedby="kh-date-hint kh-step-error">
-                        </label>
-                    </div>
-                    <div class="kh-date-footer">
-                        <p id="kh-date-hint">Je controleert beschikbaarheid en prijzen voor deze data bij de aanbieder.</p>
-                        <button class="kh-date-clear" id="kh-date-clear" type="button" hidden>Reisdata wissen</button>
-                    </div>
-                </fieldset>
             </div>
 
             <!-- STEP 7: Ligging -->
@@ -317,12 +316,12 @@
     </main>
 
     <script src="site-data.js?v=20261219-azie1"></script>
-    <script src="site.js?v=20261219-verblijfsinfo1"></script>
+    <script src="site.js?v=20261219-achtvragen1"></script>
     <script src="discover.js?v=20261219-breed1"></script>
     <script src="keuzehulp-data.js?v=20261217-fotos3"></script>
     <script src="detail-stays.js?v=20261219-azie1"></script>
     <script src="detail-info-data.js?v=20261219-azie1"></script>
-    <script src="keuzehulp.js?v=20261219-reisdata1"></script>
+    <script src="keuzehulp.js?v=20261219-achtvragen1"></script>
     <script>renderHeader('keuzehulp');</script>
 </body>
 </html>

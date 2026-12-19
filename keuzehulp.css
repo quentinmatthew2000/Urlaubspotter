@@ -862,17 +862,24 @@ body {
 .kh-party-note--split {background:#eaf1f8;color:#284866}
 .kh-compact-info .kh-party-note--split {padding:.4rem .5rem}
 
-/* Stap 5 — eerst een richting, detail alleen op verzoek. */
-.kh-main .kh-dest-modes {grid-template-columns:repeat(3,minmax(0,1fr))}
-.kh-dest-help {display:block;color:#50657a;font-size:.81rem;line-height:1.35;margin-top:.18rem}
-.kh-dest-details {margin-top:12px;padding:12px;border:1px solid #d5e0e9;border-radius:12px;background:#f7fafc}
-.kh-dest-details summary {cursor:pointer;color:#203e5b;font-weight:700}
-.kh-dest-details summary span {font-size:.77rem;font-weight:500;color:#536777;margin-left:.35em}
-.kh-dest-details .options-grid {margin-top:8px}
-.kh-dest-details .kh-dest-label {margin:12px 0 0;color:#36516b;font-size:.86rem;font-weight:700}
-@media (max-width:520px) {
-  .kh-main .kh-dest-modes {grid-template-columns:minmax(0,1fr)}
-  .kh-dest-modes .option-card {min-height:44px}
+/* Bestemmingen: brede richtingen én concrete landen direct zichtbaar. */
+.kh-main .kh-dest-modes {grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.kh-main .kh-dest-modes .option-card {min-height:55px;gap:7px}
+.kh-dest-help {display:block;color:#50657a;font-size:.73rem;line-height:1.28;margin-top:.18rem}
+.kh-dest-details {margin-top:15px}
+.kh-dest-details .options-grid {grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin:6px 0 0}
+.kh-dest-details .kh-dest-label {margin:14px 0 0;color:#253f5a;font-size:.91rem;font-weight:730}
+.kh-main .kh-dest-places .option-card {min-height:42px;padding:7px 10px;justify-content:flex-start;overflow-wrap:anywhere;line-height:1.2}
+.kh-main .kh-dest-places .option-card .card-icon {display:none}
+@media (max-width:695px) {
+  .kh-dest-details .options-grid {grid-template-columns:repeat(3,minmax(0,1fr))}
+  .kh-main .kh-dest-modes .option-card {padding:8px 7px;min-width:0}
+  .kh-main .kh-dest-modes .option-card .card-icon {display:none}
+}
+@media (max-width:470px) {
+  .kh-dest-details .options-grid {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .kh-main .kh-dest-places .option-card {min-height:44px}
+  .kh-dest-modes .kh-option-title {font-size:clamp(.72rem,2.5vw,.9rem)}
 }
 
 /* Persoonlijke landentips blijven snel scanbaar, ook op mobiel. */

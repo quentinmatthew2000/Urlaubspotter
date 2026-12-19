@@ -35,7 +35,9 @@
 //  bestand consumeert die exacte values.
 // ============================================================
 
-const DATE_STEP=6;
+const DATE_STEP=3;
+const DESTINATION_STEP=6;
+const stepKeys={1:'reisgezelschap',4:'vakantietype',5:'budget',[DESTINATION_STEP]:'bestemming',7:'ligging',8:'faciliteiten'};
 const LAST_QUESTION=8;
 const RESULTS_STEP=LAST_QUESTION+1;
 
@@ -656,7 +658,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const type=preset.get('what');
     const province=Object.hasOwn(SITE_DATA.labels.whereNL,orgWhere||'');
     const country=province||orgWhere==='nederland'?'netherlands':orgWhere||reg;
-    const pairs=[[1,preset.get('who')],[3,type],[5,country],[7,knownRange[reg]]];
+    const pairs=[[1,preset.get('who')],[4,type],[DESTINATION_STEP,country],[7,knownRange[reg]]];
     for(const [number,value] of saved?[]:pairs){
         const key=getStepKey(number);
         if(valid(number,value,key))state.answers[key]=[value];
@@ -703,8 +705,7 @@ function attachEventListeners() {
 }
 
 function getStepKey(step) {
-    return ({1:'reisgezelschap', 3:'vakantietype', 4:'budget', 5:'bestemming',
-             7:'ligging', 8:'faciliteiten'})[step];
+    return stepKeys[step];
 }
 
 const partyFields = {adults:null,babies:'families-babies',children:'families-kids',teens:'families-teens',seniors:'seniors',pets:'pets'};
@@ -979,8 +980,8 @@ function matchesDimension(p,key,value,party){
 }
 function contextOffers(step, answers=state.answers, party=state.party, includeUnknownBudget=true){
     const groups=realChoices(effectivePartyGroups(answers.reisgezelschap,party));
-    const dimensions=[[3,'vakantietype'],[4,'budget'],[5,'bestemming'],[7,'ligging']]
-        .filter(([n])=>n<step)
+    const dimensions=Object.entries(stepKeys)
+        .filter(([n,key])=>Number(n)<step && key!=='reisgezelschap' && key!=='faciliteiten')
         .map(([,key])=>[key,realChoices(answers[key])]).filter(([,values])=>values.length);
     return accommodations.filter(p=>p.photo&&(step===1||matchesAudience(p,groups))
         &&!(step>1&&p.audience.adultOnly&&groups.some(v=>v.startsWith('families-')))
@@ -993,16 +994,13 @@ function choiceHasSupply(key,value){
 }
 const destinationModes=['netherlands','buitenland','geen-voorkeur'];
 function toggleDestination(current,value){
-    if(destinationModes.includes(value))return [value];
+    if(value==='buitenland'||value==='geen-voorkeur')return [value];
     const visibleValue=v=>v==='europa'?'europa-buitenland':v;
-    const specifics=[...new Set(current.filter(v=>!destinationModes.includes(v)).map(visibleValue))];
-    const next=specifics.includes(value)?specifics.filter(v=>v!==value):[...specifics,value];
-    return next.length?next:['buitenland'];
+    const specifics=[...new Set(current.filter(v=>v!=='buitenland'&&v!=='geen-voorkeur').map(visibleValue))];
+    return specifics.includes(value)?specifics.filter(v=>v!==value):[...specifics,value];
 }
 function applyDestinationChoice(value){
-    const details=document.getElementById('kh-dest-details');
     state.answers.bestemming=toggleDestination(state.answers.bestemming,value);
-    if(details&&['netherlands','geen-voorkeur'].includes(value))details.open=false;
     renderDestinationOptions();
     document.getElementById('kh-step-error').hidden=true;
 }
@@ -1013,7 +1011,7 @@ function destinationRecommendations(answers=state.answers,party=state.party){
     const effective=effectivePartyGroups(answers.reisgezelschap,party);
     const sizedParty=partyWithRooms(effective,party);
     const withPet=effective.includes('pets');
-    const foreign=contextOffers(5,answers,sizedParty).filter(p=>
+    const foreign=contextOffers(DESTINATION_STEP,answers,sizedParty).filter(p=>
         p.country!=='netherlands'&&Object.hasOwn(COUNTRY_LABELS,p.country)
         &&(!sizedParty?.total||['fit','split'].includes(groupFit(p,sizedParty,withPet).status)));
     // A verified price class decides first. An unknown price is never shown as a budget match.
@@ -1075,8 +1073,7 @@ function renderDestinationPicks(step,selected){
     const section=step.querySelector('#kh-dest-picks');
     if(!section)return;
     const list=section.querySelector('#kh-dest-pick-list');
-    const show=!selected.includes('netherlands')&&!selected.includes('geen-voorkeur');
-    const {picks,unknownPrice}=show?destinationRecommendations():{picks:[],unknownPrice:false};
+    const {picks,unknownPrice}=destinationRecommendations();
     section.hidden=!picks.length;
     const signature=picks.map(x=>[x.value,x.detail]).join('|');
     if(list.dataset.signature!==signature){
@@ -1104,30 +1101,26 @@ function renderDestinationPicks(step,selected){
 }
 
 function renderDestinationOptions(){
-    const step=document.getElementById('step-5');
+    const step=document.getElementById('step-'+DESTINATION_STEP);
     if(!step)return;
     const selected=state.answers.bestemming||[];
-    const details=step.querySelector('#kh-dest-details');
-    const specifics=selected.filter(v=>!destinationModes.includes(v));
-    const foreign=selected.includes('buitenland')||specifics.length>0;
     for(const card of step.querySelectorAll('.option-card')){
         const value=card.dataset.value, main=destinationModes.includes(value);
-        const active=value==='buitenland'?foreign:selected.includes(value)||(value==='europa-buitenland'&&selected.includes('europa'));
+        const active=selected.includes(value)||(value==='europa-buitenland'&&selected.includes('europa'));
         card.hidden=!main&&!choiceHasSupply('bestemming',value);
         card.classList.toggle('selected',active);
         card.setAttribute('aria-pressed',String(active));
     }
-    if(details)details.hidden=!foreign;
     renderDestinationPicks(step,selected);
     const note=step.querySelector('.kh-context-note');
     const preferred=realChoices(selected);
     if(note){
-        note.hidden=!preferred.length||contextOffers(5).some(p=>preferred.some(v=>matchesDestination(p.country,v)));
+        note.hidden=!preferred.length||contextOffers(DESTINATION_STEP).some(p=>preferred.some(v=>matchesDestination(p.country,v)));
         if(!note.hidden)note.textContent='Bij je eerdere keuzes hebben we hier nog geen passend aanbod. Je kunt deze bestemming wel kiezen of teruggaan om je wensen te verruimen.';
     }
 }
 function renderStepOptions(stepNumber) {
-    if(stepNumber===5){renderDestinationOptions();return;}
+    if(stepNumber===DESTINATION_STEP){renderDestinationOptions();return;}
     const stepEl = document.getElementById('step-'+stepNumber);
     if (!stepEl) return;
     const key=getStepKey(stepNumber), opts=[...stepEl.querySelectorAll('.option-card')];
