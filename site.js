@@ -1325,8 +1325,10 @@ function renderFooter() {
         const start=new URLSearchParams([...q].filter(([k,v])=>['who','what','where','region'].includes(k)&&/^[a-z0-9-]+$/i.test(v)));
         const link='Keuzehulp.html'+(start.size?'?'+USCatalog.esc(start.toString()):'');
         footer.closest('.site-footer')?.insertAdjacentHTML('beforebegin',`<aside class="section choice-reminder" aria-labelledby="choice-reminder-heading"><div class="choice-reminder-card">
-           <span class="choice-reminder-icon">${USIcon('spark')}</span><div><h2 id="choice-reminder-heading">Nog niet gevonden wat je zoekt?</h2>
-           <p>De keuzehulp vergelijkt verblijven op wat jij belangrijk vindt.</p></div><a class="link" href="${link}">Naar de keuzehulp <span aria-hidden="true">→</span></a>
+           <span class="choice-reminder-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v3m0 5v4m0 4v2M5 6h12l3 2.5L17 11H5zM19 15H7l-3 2 3 2h12z"/></svg></span>
+           <div class="choice-reminder-copy"><h2 id="choice-reminder-heading">Nog niet gevonden wat je zoekt?</h2>
+           <p>Doe de keuzehulp en ontdek in een paar stappen welke vakanties het beste bij jouw wensen passen.</p></div>
+           <a class="choice-reminder-action" href="${link}">Start de keuzehulp <span aria-hidden="true">→</span></a>
            </div></aside>`);
     }
     footer.innerHTML = `
