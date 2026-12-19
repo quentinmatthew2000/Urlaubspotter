@@ -743,3 +743,27 @@ body {
 }
 .kh-results-party[hidden] { display:none!important }
 .kh-party-note--fit { color:#215143;background:#ebf6f1 }
+
+/* Geadviseerde shortlist en doorzoekbaar overzicht */
+.kh-result-actions { display:flex; justify-content:center; margin:4px 0 16px; }
+.kh-result-actions a { width:fit-content; white-space:normal; text-align:center; }
+.kh-result-actions [hidden],.kh-match-page [hidden] { display:none!important; }
+.kh-match-controls { display:flex; align-items:flex-start; justify-content:space-between; gap:18px; margin:18px 0; padding:18px 20px; border:1px solid var(--border,#e5e9f0); border-radius:14px; background:#fff; }
+.kh-match-controls h2 { font-size:1.04rem; margin:0 0 9px; }
+.kh-match-chips { display:flex; flex-wrap:wrap; gap:6px; }
+.kh-match-controls .btn { flex:0 0 auto; align-self:center; }
+.kh-match-toolbar,.kh-match-pages { display:flex; align-items:center; flex-wrap:wrap; gap:9px; margin:14px 0; }
+.kh-match-toolbar button[aria-pressed=true] { border-color:var(--brand,#1e4574); background:var(--brand,#1e4574); color:#fff; }
+.kh-match-toolbar button[aria-pressed=false]:hover { background:#edf2f8; color:var(--brand,#1e4574); }
+.kh-match-status { color:var(--secondary,#4b586d); font-size:.95rem; line-height:1.5; margin:12px 0 15px; scroll-margin-top:85px; }
+.kh-match-status:focus-visible { outline:2px solid currentColor; outline-offset:4px; border-radius:4px; }
+.kh-match-pages { justify-content:center; gap:14px; }
+.kh-match-pages button:disabled { opacity:.45; cursor:not-allowed; }
+.kh-match-back { text-align:center; margin:20px 0 6px; }
+.kh-match-page .accommodation-grid:empty { display:none; }
+@media(max-width:600px){
+  .kh-match-controls{flex-wrap:wrap; gap:12px; padding:14px;}
+  .kh-match-toolbar{gap:7px;}
+  .kh-match-toolbar .btn{font-size:.87rem; padding:9px 10px;}
+  .kh-match-pages .btn{font-size:.88rem; padding:9px 10px;}
+}

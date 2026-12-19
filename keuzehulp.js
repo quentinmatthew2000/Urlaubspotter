@@ -469,6 +469,7 @@ function evaluateMatch(acc, answers) {
         if (!values.length) return; // categorie overgeslagen → niet meetellen
         const w = WEIGHTS[catKey] || 1;
         const score = scorer(values, acc);
+        if(score===null)return;
         possible += w;
         earned += w * score;
     }
@@ -513,6 +514,7 @@ function evaluateMatch(acc, answers) {
         const tierOrder = { budget: 0, comfort: 1, luxe: 2 };
         let best = 0;
         const tier=confirmedTier(x);
+        if(!tier)return null; // onbekend is geen match, maar telt niet als strafpunt
         vals.forEach(v => {
             if (v === tier) { best = Math.max(best, 1); return; }
             if (tierOrder[v] !== undefined && tierOrder[tier] !== undefined) {
@@ -627,6 +629,14 @@ function evaluateMatch(acc, answers) {
 //  UI HANDLERS — ONGEWIJZIGD
 // ============================================================
 document.addEventListener('DOMContentLoaded', () => {
+    if(document.body?.dataset.khView==='all'){ renderAllMatches(); return; }
+    const saved=readSearchState();
+    if(saved){
+        state.answers=saved.answers;
+        for(const key of Object.keys(partyFields))partyInput(key).value=String(saved.party[key]);
+        state.party=saved.party;
+        state.currentStep=saved.edit?1:8;
+    }
     const preset=new URLSearchParams(location.search);
     const valid=(n,v,key)=>v&&[...document.querySelectorAll('#step-'+n+' [data-value]')].some(el=>el.dataset.value===v)&&choiceHasSupply(key,v);
     const orgWhere=preset.get('where'),reg=preset.get('region');
@@ -635,11 +645,12 @@ document.addEventListener('DOMContentLoaded', () => {
     const province=Object.hasOwn(SITE_DATA.labels.whereNL,orgWhere||'');
     const country=province||orgWhere==='nederland'?'netherlands':orgWhere||reg;
     const pairs=[[1,preset.get('who')],[3,type],[5,country],[6,knownRange[reg]]];
-    for(const [number,value] of pairs){
+    for(const [number,value] of saved?[]:pairs){
         const key=getStepKey(number);
         if(valid(number,value,key))state.answers[key]=[value];
     }
     updateUI();
+    if(state.currentStep===8)showResults();
     attachEventListeners();
     document.querySelectorAll('.kh-party-button').forEach(button=>{
         button.addEventListener('click',()=>{
@@ -840,14 +851,15 @@ function matchesDimension(p,key,value,party){
     if(key==='faciliteiten')return facilityFits(p,value,party);
     return false;
 }
-function contextOffers(step, answers=state.answers, party=state.party){
+function contextOffers(step, answers=state.answers, party=state.party, includeUnknownBudget=true){
     const groups=realChoices(effectivePartyGroups(answers.reisgezelschap,party));
     const dimensions=[[3,'vakantietype'],[4,'budget'],[5,'bestemming'],[6,'ligging']]
         .filter(([n])=>n<step)
         .map(([,key])=>[key,realChoices(answers[key])]).filter(([,values])=>values.length);
     return accommodations.filter(p=>p.photo&&(step===1||matchesAudience(p,groups))
         &&!(step>1&&p.audience.adultOnly&&groups.some(v=>v.startsWith('families-')))
-        &&dimensions.every(([key,values])=>values.some(v=>matchesDimension(p,key,v,party))));
+        &&dimensions.every(([key,values])=>(includeUnknownBudget&&key==='budget'&&!confirmedTier(p))
+            ||values.some(v=>matchesDimension(p,key,v,party))));
 }
 // URL presets are checked globally; visible choices then use the specific earlier answers.
 function choiceHasSupply(key,value){
@@ -863,7 +875,7 @@ function renderStepOptions(stepNumber) {
         v==='kids-fun'?groups.some(g=>g.startsWith('families-')):true;
     const visible=new Set(opts.map(card=>card.dataset.value).filter(v=>
         partyRelevant(v)&&(
-        v==='geen-voorkeur'||(!bedroomPreferences.includes(v)||groups.some(g=>g==='friends'||g==='solo'))
+        v==='geen-voorkeur'||key==='budget'||(!bedroomPreferences.includes(v)||groups.some(g=>g==='friends'||g==='solo'))
             &&pool.some(p=>matchesDimension(p,key,v,state.party)))));
     const previous=state.answers[key];
     let selected=previous.filter(v=>visible.has(v));
@@ -877,8 +889,18 @@ function renderStepOptions(stepNumber) {
     }
     const empty=stepEl.querySelector('.kh-context-note');
     if(empty){
-        empty.hidden=visible.size>1;
-        if(!empty.hidden)empty.textContent='Geen extra opties met bevestigd aanbod. Kies ‘Geen voorkeur’ of ga terug om je keuzes aan te passen.';
+        if(key==='budget'){
+            const hasKnown=pool.some(p=>confirmedTier(p));
+            const chosen=realChoices(selected);
+            const hasChosen=chosen.length===0||pool.some(p=>chosen.includes(confirmedTier(p)));
+            empty.hidden=hasKnown&&hasChosen;
+            if(!empty.hidden)empty.textContent=chosen.length
+                ? 'Voor deze prijsklasse kennen we nog geen passend verblijf bij je eerdere keuzes. Waar de prijsklasse onbekend is, geven we dat aan.'
+                : 'Voor je eerdere keuzes zijn de prijsklassen nog niet bekend. Je kunt wel je voorkeur doorgeven.';
+        }else{
+            empty.hidden=visible.size>1;
+            if(!empty.hidden)empty.textContent='Geen extra opties met bevestigd aanbod. Kies ‘Geen voorkeur’ of ga terug om je keuzes aan te passen.';
+        }
     }
 }
 
@@ -1020,9 +1042,13 @@ function chooseResults(answers, party=state.party) {
         .sort((a,b) => groupRank(b.groupMatch)-groupRank(a.groupMatch) || b.evalResult.score - a.evalResult.score || b.facilityHits.length - a.facilityHits.length);
 
     // Een adres zonder bevestigde groepscapaciteit blijft een alternatief.
-    const contextualIds=new Set(contextOffers(8,answers,party).map(p=>p.id));
-    const exact = ranked.filter(p => contextualIds.has(p.id) && (!party?.total || p.groupMatch.status==='fit') && p.evalResult.score >= 40 && (!desired.length || p.facilityHits.length));
+    const contextualIds=new Set(contextOffers(8,answers,party,false).map(p=>p.id));
+    const eligibleIds=new Set(contextOffers(8,answers,party,true).map(p=>p.id));
+    const relevant=p=>!desired.length||p.facilityHits.length>0;
+    const exact=ranked.filter(p=>contextualIds.has(p.id)&&(!party?.total||p.groupMatch.status==='fit')&&relevant(p));
     const exactIds = new Set(exact.map(p => p.id));
+    const review=ranked.filter(p=>!exactIds.has(p.id)&&eligibleIds.has(p.id)&&p.groupMatch.status!=='smaller'&&relevant(p));
+    const reviewIds=new Set(review.map(p=>p.id));
     // Laat bij echte alternatieven ook verschil zien in de eerste zes,
     // in plaats van zes vrijwel gelijke resultaten met dezelfde score.
     const options = [
@@ -1042,14 +1068,24 @@ function chooseResults(answers, party=state.party) {
     }
     const featuredIds = new Set(featured.map(p => p.id));
     return {scored: [...featured, ...exact.filter(p => !featuredIds.has(p.id)),
-        ...ranked.filter(p => !exactIds.has(p.id))], exactIds, hasFacilities: desired.length > 0};
+        ...review,...ranked.filter(p=>!exactIds.has(p.id)&&!reviewIds.has(p.id))],
+        exactIds, reviewIds, hasFacilities: desired.length > 0};
 }
 
 function showResults() {
     const resultsContainer = document.getElementById('accommodationResults');
     const matchText = document.getElementById('matchText');
 
-    const {scored,exactIds,hasFacilities}=chooseResults(state.answers);
+    const {scored,exactIds,reviewIds,hasFacilities}=chooseResults(state.answers);
+    const all=document.getElementById('kh-all-link');
+    const number=exactIds.size||reviewIds.size;
+    all.hidden=!number;
+    all.textContent=exactIds.size
+        ? 'Toon alle passende accommodaties ('+exactIds.size+')'
+        : 'Bekijk '+reviewIds.size+' '+(reviewIds.size===1?'accommodatie':'accommodaties')+' om te controleren';
+    if(exactIds.size===1)all.textContent='Bekijk de passende accommodatie';
+    if(number)all.href='Passende-accommodaties.html'+encodeSearchState(state.answers,state.party);
+    else all.removeAttribute('href');
     const groupSummary=document.getElementById('kh-results-party');
     const party=state.party;
     groupSummary.hidden=!party?.total;
@@ -1077,8 +1113,49 @@ function showResults() {
         return;
     }
 
-    const renderCard = acc => {
+    const preview=scored.filter(p=>exactIds.has(p.id)||reviewIds.has(p.id));
+    const shortlist=preview.length?preview:scored;
+    const renderCard=acc=>resultCard(acc,{exactIds,reviewIds,hasFacilities,party,budget:state.answers.budget});
+
+    let next = 0;
+    resultsContainer.replaceChildren();
+    function updateSummary() {
+        const cards = [...resultsContainer.children];
+        const exactCount = cards.filter(el => exactIds.has(Number(el.dataset.id))).length;
+        matchText.textContent = !cards.length ? 'Geen passende foto’s gevonden'
+            : !exactCount ? cards.length+(cards.length===1?' suggestie om te controleren':' suggesties om te controleren')
+            : cards.length+' '+(cards.length === 1 ? 'suggestie' : 'suggesties')+
+                (cards.length > exactCount ? ' · inclusief alternatieven' : '');
+        if (!cards.length) resultsContainer.innerHTML = '<div class="kh-empty"><h3>De foto’s laden niet</h3><p>Probeer het later opnieuw of pas je keuzes aan.</p></div>';
+    }
+    function addCard() {
+        const acc = shortlist[next++];
+        if (!acc) return;
+        const card=makeResultCard(acc,renderCard);
+        card.querySelector('img')?.addEventListener('error', () => {
+            if (!card.isConnected) return;
+            card.remove();
+            addCard();
+            updateSummary();
+        }, {once:true});
+        resultsContainer.append(card);
+    }
+    for (let i=0; i<Math.min(6,shortlist.length); i++) addCard();
+    updateSummary();
+}
+
+function makeResultCard(acc,render){
+    const template=document.createElement('template');
+    template.innerHTML=render(acc).trim();
+    const card=template.content.firstElementChild;
+    card.dataset.id=String(acc.id);
+    return card;
+}
+
+function resultCard(acc,{exactIds,reviewIds,hasFacilities,party,budget}) {
         const alternative = !exactIds.has(acc.id);
+        const priceNote=realChoices(budget).length&&!confirmedTier(acc)
+            ? '<p class="kh-facility-note"><strong>Prijsklasse nog niet bevestigd.</strong> Bekijk de prijs bij de aanbieder.</p>' : '';
         const roomNote=acc.facilityHits.includes('vrouwen-slaapzaal')?' <span>Je boekt meestal per bed; vraag of de hele groep samen kan slapen.</span>':
             acc.facilityHits.some(v=>v==='prive-groepsverblijf'||v==='losse-bedden')?' <span>Controleer het exacte verblijftype en de bedindeling bij de aanbieder.</span>':'';
         const facilityNote = acc.facilityHits.length
@@ -1091,7 +1168,7 @@ function showResults() {
             <div class="accommodation-card-match ${tierClass}">
                 <span class="match-dot" aria-hidden="true"></span>
                 <span class="match-pct">${score}%</span>
-                <span class="match-label">${alternative ? 'Alternatief' : tier}</span>
+                <span class="match-label">${reviewIds.has(acc.id) ? 'Nog te controleren' : alternative ? 'Alternatief' : tier}</span>
             </div>`;
 
         const explainHTML = (positives.length || cautions.length)
@@ -1117,6 +1194,7 @@ function showResults() {
                     <div class="accommodation-card-location">${acc.location}</div>
                     ${matchPctHTML}
                     ${groupCardNote(acc.groupMatch,party)}
+                    ${priceNote}
                     ${facilityNote}
                     ${explainHTML}
                     ${USCatalog.comparison(acc)}
@@ -1124,38 +1202,105 @@ function showResults() {
                 </div>
             </div>
         `;
-    };
-
-    let next = 0;
-    resultsContainer.replaceChildren();
-    function updateSummary() {
-        const cards = [...resultsContainer.children];
-        const exactCount = cards.filter(el => exactIds.has(Number(el.dataset.id))).length;
-        matchText.textContent = !cards.length ? 'Geen passende foto’s gevonden'
-            : !exactCount ? cards.length+(cards.length===1?' alternatief':' alternatieven')
-            : cards.length+' '+(cards.length === 1 ? 'suggestie' : 'suggesties')+
-                (cards.length > exactCount ? ' · inclusief alternatieven' : '');
-        if (!cards.length) resultsContainer.innerHTML = '<div class="kh-empty"><h3>De foto’s laden niet</h3><p>Probeer het later opnieuw of pas je keuzes aan.</p></div>';
-    }
-    function addCard() {
-        const acc = scored[next++];
-        if (!acc) return;
-        const template = document.createElement('template');
-        template.innerHTML = renderCard(acc).trim();
-        const card = template.content.firstElementChild;
-        card.dataset.id = String(acc.id);
-        card.querySelector('img').addEventListener('error', () => {
-            if (!card.isConnected) return;
-            card.remove();
-            addCard();
-            updateSummary();
-        }, {once:true});
-        resultsContainer.append(card);
-    }
-    for (let i=0; i<Math.min(6,scored.length); i++) addCard();
-    updateSummary();
 }
 
+const SEARCH_KEYS=['reisgezelschap','vakantietype','budget','bestemming','ligging','faciliteiten'];
+function encodeSearchState(answers,party,edit=false){
+    const params=new URLSearchParams();
+    SEARCH_KEYS.forEach(key=>(answers[key]||[]).forEach(v=>params.append(key,v)));
+    for(const key of Object.keys(partyFields))if(party?.[key]>0)params.set(key,String(party[key]));
+    if(edit)params.set('bewerken','1');
+    return '#zoek?'+params.toString();
+}
+function readSearchState(hash=location.hash){
+    if(!hash.startsWith('#zoek?')||hash.length>6000)return null;
+    const search=new URLSearchParams(hash.slice(6)),answers={};
+    for(const key of SEARCH_KEYS){
+        const choices=[...new Set(search.getAll(key))].filter(v=>Object.hasOwn(valueLabels,v)).slice(0,40);
+        answers[key]=choices.some(v=>v!=='geen-voorkeur')?realChoices(choices):['geen-voorkeur'];
+    }
+    const priceChoices=['budget','comfort','luxe','geen-voorkeur'];
+    answers.budget=answers.budget.filter(v=>priceChoices.includes(v));
+    if(!answers.budget.length)answers.budget=['geen-voorkeur'];
+    const visible=visiblePartyKeys(answers.reisgezelschap);
+    const party={};
+    for(const key of Object.keys(partyFields)){
+        const n=Number(search.get(key));
+        party[key]=visible.has(key)&&Number.isInteger(n)&&n>=0&&n<=99?n:0;
+    }
+    if(soloFixed(answers.reisgezelschap))party.adults=1;
+    party.total=party.adults+party.babies+party.children+party.teens+party.seniors;
+    if(!party.total||party.total>99||!SEARCH_KEYS.every(key=>search.has(key)))return null;
+    return {answers,party,edit:search.get('bewerken')==='1'};
+}
+function renderAllMatches(){
+    const byId=id=>document.getElementById(id);
+    const saved=readSearchState();
+    const status=byId('kh-all-status'), grid=byId('kh-all-grid');
+    const chips=byId('kh-all-chips');
+    if(!saved){
+        status.textContent='Er zijn nog geen keuzes om op te filteren.';
+        byId('kh-edit-link').textContent='Start de keuzehulp';
+        chips.textContent='Doorloop eerst de keuzehulp om passende accommodaties te zien.';
+        return;
+    }
+    const {answers,party}=saved;
+    byId('kh-back-link').href='Keuzehulp.html'+encodeSearchState(answers,party);
+    byId('kh-edit-link').href='Keuzehulp.html'+encodeSearchState(answers,party,true);
+    const labels=[
+        personCount(party.total),...(party.pets?[petCount(party.pets)]:[]),
+        ...SEARCH_KEYS.flatMap(key=>realChoices(key==='reisgezelschap'
+            ? effectivePartyGroups(answers[key],party):answers[key]).map(v=>valueLabels[v]))
+    ];
+    for(const label of new Set(labels)){
+        if(!label)continue;
+        const chip=document.createElement('span');chip.className='selection-chip';chip.textContent=label;chips.append(chip);
+    }
+    const {scored,exactIds,reviewIds,hasFacilities}=chooseResults(answers,party);
+    const lists={
+        exact:scored.filter(p=>exactIds.has(p.id)),
+        review:scored.filter(p=>reviewIds.has(p.id))
+    };
+    const exactButton=byId('kh-only-matches'),reviewButton=byId('kh-verify-matches');
+    const pager=document.querySelector('.kh-match-pages'),prev=byId('kh-page-prev'),next=byId('kh-page-next');
+    const perPage=12;
+    let mode=lists.exact.length||!lists.review.length?'exact':'review',page=1;
+    document.querySelector('.kh-match-toolbar').hidden=!lists.review.length;
+    exactButton.textContent='Past bij je keuzes ('+lists.exact.length+')';
+    reviewButton.textContent='Nog te controleren ('+lists.review.length+')';
+    function paint(focus){
+        const list=lists[mode],max=Math.max(1,Math.ceil(list.length/perPage));
+        const first=(page-1)*perPage,last=Math.min(page*perPage,list.length);
+        exactButton.setAttribute('aria-pressed',String(mode==='exact'));
+        reviewButton.setAttribute('aria-pressed',String(mode==='review'));
+        grid.replaceChildren();
+        const note=mode==='review'
+            ? ' Controleer de prijsklasse, groepsgrootte of huisdierenvoorwaarden bij de aanbieder als die nog niet bevestigd zijn.'
+            : ' Gesorteerd op hoe goed ze bij jouw keuzes passen.';
+        status.textContent=list.length
+            ? (first+1)+'–'+last+' van '+list.length+' '+(list.length===1?'accommodatie.':'accommodaties.')+note
+            : 'Geen bevestigde matches met deze keuzes.'+(lists.review.length?' Bekijk de adressen die je nog kunt controleren.':' Pas je keuzes aan om verder te zoeken.');
+        const render=acc=>resultCard(acc,{exactIds,reviewIds,hasFacilities,party,budget:answers.budget});
+        for(const acc of list.slice(first,last)){
+            const card=makeResultCard(acc,render);
+            card.querySelector('img')?.addEventListener('error',()=>{
+                if(!card.isConnected)return;
+                card.remove();
+                if(!grid.children.length)status.textContent+=' De foto’s op deze pagina laden niet.';
+            },{once:true});
+            grid.append(card);
+        }
+        pager.hidden=max<2;
+        prev.disabled=page<=1;next.disabled=page>=max;
+        byId('kh-page-count').textContent='Pagina '+page+' van '+max;
+        if(focus){status.focus({preventScroll:true});status.scrollIntoView({block:'start'});}
+    }
+    exactButton.addEventListener('click',()=>{mode='exact';page=1;paint(true);});
+    reviewButton.addEventListener('click',()=>{mode='review';page=1;paint(true);});
+    prev.addEventListener('click',()=>{if(page>1){page--;paint(true);}});
+    next.addEventListener('click',()=>{if(page<Math.ceil(lists[mode].length/perPage)){page++;paint(true);}});
+    paint(false);
+}
 function goToDetail(id) {
     const park = accommodations.find(a => a.id === id);
     if (park) window.location.href = USCatalog.detail(park);
@@ -1163,6 +1308,7 @@ function goToDetail(id) {
 
 function restartFlow() {
     state.currentStep = 1;
+    if(readSearchState())history.replaceState(null,'',location.pathname+location.search);
     state.party=null;
     Object.keys(partyFields).forEach(key=>{partyInput(key).value='0';partyInput(key).removeAttribute('aria-invalid');});
     Object.keys(state.answers).forEach(k => state.answers[k] = []);

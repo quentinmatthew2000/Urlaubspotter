@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Urlaubspotter — Keuzehulp</title>
     <link rel="stylesheet" href="site.css?v=20261218-menu1">
-    <link rel="stylesheet" href="keuzehulp.css?v=20261219-teller1">
+    <link rel="stylesheet" href="keuzehulp.css?v=20261219-resultaten1">
 <style>.option-card[hidden],.kh-context-note[hidden]{display:none!important}</style>
 </head>
 <body data-no-searchnav>
@@ -132,7 +132,7 @@
             <!-- STEP 4: Budget -->
             <div id="step-4" class="step">
                 <h2 tabindex="-1">Welke prijsklasse past bij je?</h2>
-                <p class="subtitle">Kies uit bekende prijsklassen. Dit zijn geen actuele prijzen.</p>
+                <p class="subtitle">Kies het prijsniveau dat je zoekt. Dit is een voorkeur, geen actuele prijs.</p>
                 <p class="subtitle kh-context-note" hidden aria-live="polite"></p>
                 <div class="options-grid">
                     <button type="button" class="option-card" data-value="budget" aria-pressed="false"><span class="card-icon" aria-hidden="true"></span><span class="kh-option-title">Voordelig</span><span class="card-description">€ – €€</span></button>
@@ -244,6 +244,9 @@
 
                 <div class="accommodation-grid" id="accommodationResults"></div>
 
+                <div class="kh-result-actions">
+                    <a class="btn btn-primary" id="kh-all-link" hidden>Toon alle passende accommodaties</a>
+                </div>
                 <div class="restart-container">
                     <button class="btn-restart" onclick="restartFlow()">Opnieuw beginnen</button>
                 </div>
@@ -266,7 +269,7 @@
     <script src="keuzehulp-data.js?v=20261217-fotos3"></script>
     <script src="detail-stays.js?v=20261219-breed1"></script>
     <script src="detail-info-data.js?v=20261219-uitgaan1"></script>
-    <script src="keuzehulp.js?v=20261219-uitgaan1"></script>
+    <script src="keuzehulp.js?v=20261219-resultaten1"></script>
     <script>renderHeader('keuzehulp');</script>
 </body>
 </html>
