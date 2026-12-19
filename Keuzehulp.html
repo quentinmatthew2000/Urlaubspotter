@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Urlaubspotter — Keuzehulp</title>
     <link rel="stylesheet" href="site.css?v=20261218-menu1">
-    <link rel="stylesheet" href="keuzehulp.css?v=20261217-keuzes1">
+    <link rel="stylesheet" href="keuzehulp.css?v=20261219-groep1">
 <style>.option-card[hidden]{display:none!important}</style>
 </head>
 <body data-no-searchnav>
@@ -51,8 +51,33 @@
                 </div>
             </div>
 
-            <!-- STEP 2: Vakantietype -->
+            <!-- STEP 2: Groepsgrootte -->
             <div id="step-2" class="step">
+                <h2 tabindex="-1">Met hoeveel personen gaan jullie?</h2>
+                <p class="subtitle" id="kh-party-help">Tel jezelf mee. Huisdieren tellen niet mee als persoon.</p>
+                <div class="kh-party-fields" aria-describedby="kh-party-help">
+                    <div class="kh-party-row">
+                        <label for="kh-party-adults">Volwassenen</label>
+                        <input id="kh-party-adults" type="number" inputmode="numeric" min="0" max="99" step="1" autocomplete="off" placeholder="0">
+                    </div>
+                    <div class="kh-party-row" data-party-field="babies" hidden>
+                        <label for="kh-party-babies">Baby’s</label>
+                        <input id="kh-party-babies" type="number" inputmode="numeric" min="0" max="99" step="1" autocomplete="off" placeholder="0">
+                    </div>
+                    <div class="kh-party-row" data-party-field="children" hidden>
+                        <label for="kh-party-children">Kinderen</label>
+                        <input id="kh-party-children" type="number" inputmode="numeric" min="0" max="99" step="1" autocomplete="off" placeholder="0">
+                    </div>
+                    <div class="kh-party-row" data-party-field="teens" hidden>
+                        <label for="kh-party-teens">Tieners</label>
+                        <input id="kh-party-teens" type="number" inputmode="numeric" min="0" max="99" step="1" autocomplete="off" placeholder="0">
+                    </div>
+                    <p class="kh-party-total" id="kh-party-total" aria-live="polite">Vul je groepsgrootte in.</p>
+                </div>
+            </div>
+
+            <!-- STEP 3: Vakantietype -->
+            <div id="step-3" class="step">
                 <h2 tabindex="-1">Wat voor vakantie spreekt je aan?</h2>
                 <p class="subtitle">Kies de opties die je aanspreken.</p>
                 <div class="options-grid">
@@ -69,8 +94,8 @@
                 </div>
             </div>
 
-            <!-- STEP 3: Budget -->
-            <div id="step-3" class="step">
+            <!-- STEP 4: Budget -->
+            <div id="step-4" class="step">
                 <h2 tabindex="-1">Welke prijsklasse past bij je?</h2>
                 <p class="subtitle">Meerdere prijsklassen zijn mogelijk.</p>
                 <div class="options-grid">
@@ -81,8 +106,8 @@
                 </div>
             </div>
 
-            <!-- STEP 4: Bestemming -->
-            <div id="step-4" class="step">
+            <!-- STEP 5: Bestemming -->
+            <div id="step-5" class="step">
                 <h2 tabindex="-1">Naar welke landen of regio’s wil je?</h2>
                 <p class="subtitle">Kies alle bestemmingen die je aanspreken.</p>
                 <div class="options-grid">
@@ -107,10 +132,8 @@
                 </div>
             </div>
 
-            <!-- STEP 5: Ligging (was Step 6) — gaat nu vóór verblijfstype.
-                 De gebruiker kiest eerst de SETTING (aan zee, in de bergen,
-                 centrum-stad, afgelegen) en daarna pas het type verblijf. -->
-            <div id="step-5" class="step">
+            <!-- STEP 6: Ligging -->
+            <div id="step-6" class="step">
                 <h2 tabindex="-1">In wat voor omgeving wil je verblijven?</h2>
                 <p class="subtitle">Kies de omgevingen die je aanspreken.</p>
                 <div class="options-grid">
@@ -120,24 +143,6 @@
                     <button type="button" class="option-card" data-value="natuur" aria-pressed="false"><span class="card-icon" aria-hidden="true"></span><span class="kh-option-title">Dicht bij de natuur</span></button>
                     <button type="button" class="option-card" data-value="centrum" aria-pressed="false"><span class="card-icon" aria-hidden="true"></span><span class="kh-option-title">Dicht bij het centrum</span></button>
                     <button type="button" class="option-card" data-value="afgelegen" aria-pressed="false"><span class="card-icon" aria-hidden="true"></span><span class="kh-option-title">Afgelegen</span></button>
-                    <button type="button" class="option-card no-preference" data-value="geen-voorkeur" aria-pressed="false"><span class="card-icon" aria-hidden="true"></span><span class="kh-option-title">Geen voorkeur</span></button>
-                </div>
-            </div>
-
-            <!-- STEP 6: Verblijfstype (was Step 5) — content ongewijzigd. -->
-            <div id="step-6" class="step">
-                <h2 tabindex="-1">Waar slaap je het liefst?</h2>
-                <p class="subtitle">Meerdere soorten verblijf zijn mogelijk.</p>
-                <div class="options-grid">
-                    <button type="button" class="option-card" data-value="tent" aria-pressed="false"><span class="card-icon" aria-hidden="true"></span><span class="kh-option-title">Tent</span></button>
-                    <button type="button" class="option-card" data-value="caravan" aria-pressed="false"><span class="card-icon" aria-hidden="true"></span><span class="kh-option-title">Caravan</span></button>
-                    <button type="button" class="option-card" data-value="mobile-home" aria-pressed="false"><span class="card-icon" aria-hidden="true"></span><span class="kh-option-title">Stacaravan</span></button>
-                    <button type="button" class="option-card" data-value="bungalow" aria-pressed="false"><span class="card-icon" aria-hidden="true"></span><span class="kh-option-title">Bungalow</span></button>
-                    <button type="button" class="option-card" data-value="chalet" aria-pressed="false"><span class="card-icon" aria-hidden="true"></span><span class="kh-option-title">Chalet</span></button>
-                    <button type="button" class="option-card" data-value="safari-tent" aria-pressed="false"><span class="card-icon" aria-hidden="true"></span><span class="kh-option-title">Safaritent</span></button>
-                    <button type="button" class="option-card" data-value="villa" aria-pressed="false"><span class="card-icon" aria-hidden="true"></span><span class="kh-option-title">Villa</span></button>
-                    <button type="button" class="option-card" data-value="hotel-kamer" aria-pressed="false"><span class="card-icon" aria-hidden="true"></span><span class="kh-option-title">Hotelkamer</span></button>
-                    <button type="button" class="option-card" data-value="appartement" aria-pressed="false"><span class="card-icon" aria-hidden="true"></span><span class="kh-option-title">Appartement</span></button>
                     <button type="button" class="option-card no-preference" data-value="geen-voorkeur" aria-pressed="false"><span class="card-icon" aria-hidden="true"></span><span class="kh-option-title">Geen voorkeur</span></button>
                 </div>
             </div>
@@ -171,6 +176,7 @@
             <div id="step-8" class="step results-step">
                 <h2 tabindex="-1">Deze accommodaties passen bij jou</h2>
                 <p class="subtitle" id="matchText">Op basis van je keuzes</p>
+                <p id="kh-results-party" class="kh-results-party" hidden></p>
 
                 <div class="accommodation-grid" id="accommodationResults"></div>
 
@@ -194,7 +200,8 @@
     <script src="site.js?v=20261218-menu1"></script>
     <script src="discover.js?v=20261218-menu1"></script>
     <script src="keuzehulp-data.js?v=20261217-fotos3"></script>
-    <script src="keuzehulp.js?v=20261219-tekst1"></script>
+    <script src="detail-stays.js?v=20261218-details3"></script>
+    <script src="keuzehulp.js?v=20261219-groep1"></script>
     <script>renderHeader('keuzehulp');</script>
 </body>
 </html>

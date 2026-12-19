@@ -705,3 +705,26 @@ body {
 .kh-main .option-card .card-description{display:block;color:#4e6476;font-size:.75rem;line-height:1.2;margin:0}
 
 .kh-facility-note{font-size:.83rem;color:#35546d;margin:8px 0;line-height:1.45}
+
+/* Vraag 2: groepsgrootte */
+.kh-party-fields { max-width:32rem }
+.kh-party-row {
+ display:flex;align-items:center;justify-content:space-between;gap:12px;
+ margin:0 0 8px;padding:8px 12px;border:1px solid #dce5ed;
+ border-radius:12px;background:#fff;color:#1f3548;font-weight:650
+}
+.kh-party-row[hidden] { display:none!important }
+.kh-party-row input {
+ box-sizing:border-box;width:5.25rem;min-height:44px;padding:6px 8px;
+ border:1px solid #adbed0;border-radius:8px;font:inherit;font-size:16px;
+ text-align:center;color:#142c43;background:#f8fbff
+}
+.kh-party-row input:focus-visible { outline:2px solid #2468ad;outline-offset:2px }
+.kh-party-row input[aria-invalid="true"] { border-color:#9c2c2a }
+.kh-party-total { margin:12px 0 0;color:#255278;font-weight:700;font-size:.95rem }
+.kh-results-party,.kh-party-note {
+ margin:8px 0;padding:8px 10px;border-radius:8px;color:#23455f;
+ background:#f0f5fa;font-size:.85rem;line-height:1.45
+}
+.kh-results-party[hidden] { display:none!important }
+.kh-party-note--fit { color:#215143;background:#ebf6f1 }
