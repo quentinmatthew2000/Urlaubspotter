@@ -1,0 +1,24 @@
+#home-story-feature.us-story-preview {padding-top:6px;scroll-margin-top:135px}
+.us-story-head {display:block;margin-bottom:16px}
+.us-story-heading {display:flex;align-items:center;gap:8px;margin:0 0 4px;color:#142d28;font-size:clamp(1.48rem,2.25vw,1.8rem);letter-spacing:-.035em;line-height:1.25}
+.us-story-heading svg {color:#287357;flex:none}
+.us-story-intro {margin:0;color:#415c53;font-size:.95rem;line-height:1.45}
+.us-story-rail {list-style:none;display:flex;gap:12px;max-width:100%;margin:0;padding:0 0 8px;overflow-x:auto;overscroll-behavior-inline:contain;scroll-behavior:auto;scrollbar-width:thin;scrollbar-color:#94aaa0 transparent}
+.us-story-rail:focus-visible {outline:2px solid #287357;outline-offset:3px}
+.us-story-card {position:relative;flex:0 0 190px;isolation:isolate;aspect-ratio:190/338;min-width:0;margin:0;overflow:hidden;border-radius:10px;background:#24332f;color:#fff}
+.us-story-card img,.us-story-card::after {position:absolute;inset:0;width:100%;height:100%;display:block}
+.us-story-card img {z-index:-3;object-fit:cover}
+.us-story-card::after {content:"";z-index:-2;background:linear-gradient(180deg,transparent 58%,#070d0a35 70%,#070d0ae8 100%)}
+.us-story-visit {position:absolute;top:8px;left:8px;border-radius:9999px;padding:5px 8px;color:#233c34;background:#fffffff0;font-size:10px;font-weight:800;line-height:1.15;text-transform:uppercase;letter-spacing:.025em}
+.us-reel-play {position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:#ffffffe8;color:#233c34}
+.us-reel-play svg {margin-left:2px}
+.us-story-cap {position:absolute;inset:auto 0 0;padding:12px}
+.us-story-card h3 {margin:0 0 2px;color:#fff;line-height:1.2;font-size:14px;font-weight:750;letter-spacing:-.01em}
+.us-story-location {display:block;color:#ffffffd9;font-size:12px;line-height:1.25}
+.us-story-under {display:flex;justify-content:space-between;gap:6px 12px;flex-wrap:wrap;margin:5px 0 0;color:#415c53;font-size:.73rem}
+@media (max-width:640px) {
+ #home-story-feature.us-story-preview {scroll-margin-top:115px}
+ .us-story-card {flex-basis:clamp(133px,46vw,166px)}
+ .us-story-cap {padding:10px}
+ .us-story-rail {gap:9px}
+}

@@ -221,7 +221,7 @@ window.USDiscover = (() => {
     }
     function feature(month=new Date().getMonth()+1) {
         const el=document.getElementById('home-story-feature');
-        if(!el)return;
+        if(!el||el.classList.contains('us-story-preview'))return;
         const seasons={
             winter:['hof-van-saksen-baby-tot-glijbaan','kvg-weekendje-weg-avonturenlogde','kvg-dormio-maastricht'],
             summer:['kvg-camping-bella-italia-gardameer','kvg-haus-piesendorf-zomervakantie','kvg-landal-marina-resort-well'],
@@ -232,17 +232,15 @@ window.USDiscover = (() => {
         const ordered=month%2===0?keys:[alternate[homeSeason(month)],...keys];
         const bySlug=new Map(SITE_DATA.stories.filter(s=>s.id&&s.photo).map(s=>[s.slug,s]));
         const available=[...new Set([...ordered,...keys,'de-leistert-met-kleine-en-grote-kinderbenen'])].map(s=>bySlug.get(s)).filter(Boolean);
-        const [lead,...other]=available;
+        const [lead]=available;
         if(!lead)return;
-        const hasOthers=other.length>0;
         const path=s=>'reisverslag-detail.html?id='+encodeURIComponent(s.id);
         const truncate=(s,n)=>{if(s.length<=n)return s;const cut=s.slice(0,n+1),end=Math.max(cut.lastIndexOf('. '),cut.lastIndexOf('! '),cut.lastIndexOf('? '));return end>=65?cut.slice(0,end+1):cut.replace(/\s+\S*$/,'')+'…';};
         el.innerHTML=`<article class="discover-feature"><a class="discover-feature-photo" href="${esc(path(lead))}" aria-label="Lees: ${esc(lead.title)}"><img src="${esc(lead.photo)}" alt="${esc(lead.photoAlt||'')}" loading="lazy" decoding="async" width="720" height="480"></a>
             <div class="discover-feature-copy"><span class="discover-kicker">Van de redactie · Reisverslag</span><h2>${esc(lead.title)}</h2>
             <p>${esc(truncate(lead.intro||'',205))}</p>
-            <div class="discover-links"><a class="btn btn-primary" href="${esc(path(lead))}">Lees het reisverslag</a>${hasOthers?'':'<a class="link" href="reisverslagen.html">Alle reisverslagen →</a>'}</div>
-            <p class="discover-sign"><a href="over-ons.html">Zo selecteert de redactie →</a></p></div></article>
-            ${hasOthers?`<div class="home-story-more"><h3>Ook uit eigen ervaring</h3><ul>${other.slice(0,2).map(s=>`<li><a class="link" href="${esc(path(s))}">${esc(s.title)} <span aria-hidden="true">→</span></a></li>`).join('')}</ul><a class="link" href="reisverslagen.html">Bekijk alle reisverslagen →</a></div>`:''}`;
+            <div class="discover-links"><a class="btn btn-primary" href="${esc(path(lead))}">Lees het reisverslag</a></div>
+            <p class="discover-sign"><a href="over-ons.html">Zo selecteert de redactie →</a></p></div></article>`;
     }
     function page(key) {
         const q=new URLSearchParams(location.search);
