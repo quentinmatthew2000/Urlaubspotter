@@ -175,8 +175,9 @@ function holidayFit(p, option) {
 const practicalMatchers={
     binnenzwembad:/\bbinnen(?:zwem)?bad(?:en)?\b|\boverdekt(?:e)? (?:zwem)?bad(?:en)?\b|\boverdekt(?:e)? zwembad\b/,
     buitenzwembad:/\bbuiten(?:zwem)?bad(?:en)?\b|\bopenlucht(?:zwem)?bad\b|\bzwembad in de openlucht\b|\binfinitypool\b|\binfinitybad\b/,
-    glijbanen:/\bwaterglijbaan\b|\bwaterglijbanen\b|\bglijbanen in (?:het )?(?:zwem)?bad\b/,
-    'kids-fun':/\bpeuterbad\b|\bkids ?club\b|\bkinderclub\b|\bbinnenspeeltuin\b|\bbuitenspeeltuin\b|\bspeeltuinen?\b/,
+    glijbanen:/\b(?:reuze[n]?|familie)?waterglijba(?:an|nen)(?:toren)?\b|\b(?:zwembad|binnenbad|buitenbad|peuterbad|kinderbad|zwemmeer)(?:\s+\w+){0,3}\s+met\s+(?:een\s+|kleine\s+)?glijba(?:an|nen)\b|^glijbanen, kinderbad\b/,
+    peuterbad:/\bpeuter(?:zwem)?bad(?:en)?\b/,
+    'kids-fun':/\b(?:peuter(?:zwem)?bad(?:en)?|kinderbad(?:en)?|kinderclub|miniclub|kids[ -]?club|kinderanimatie|animatie voor kinderen|(?:binnen|buiten|water)?speeltuin(?:en)?|binnenspeelparadijs|waterspeelplaats)\b/,
     relax:/\bwellness(?:ruimte|centrum|gedeelte|bad(?:en)?|behandeling(?:en)?|complex|voorzieningen|faciliteiten|zone|wereld|resort|toegang|eiland)?\b|\bspa(?:ruimte|behandeling(?:en)?|complex|centrum|faciliteiten|zone)?\b|\bthalassotherapie\b|\bthermaal(?:\s+(?:binnen|buiten))?\s*(?:zwem)?bad(?:en)?\b/,
     sauna:/\b(?:bio|finse |panorama|infrarood)?sauna(?:s|['’]s)?\b|\bha(?:m|mm)am\b|\bstoombad(?:en)?\b/,
     ontbijt:/\bontbijt(?:buffet|optie|service|mand|restaurant)?\b|\bbreakfast\b/,
@@ -207,6 +208,9 @@ function practicalFacilityFits(p, option){
 }
 
 function facilityFits(p, option, party = null) {
+    if(option==='peuterbad')return p.rawFacilities?.some(v=>['peuterbad','peuterzwembad'].includes(v))
+        ||practicalFacilityFits(p,option);
+    if(option==='kids-fun'&&p.rawFacilities?.some(v=>['speeltuin','binnenspeeltuin','waterspeeltuin','kinderclub','kidsclub','miniclub','kinderanimatie','kinderbad','peuterzwembad'].includes(v)))return true;
     if(option==='uitgaan'||option==='cultuur') {
         const nearby=window.USDetailInfoData?.[p.route]?.nearby;
         const hasLinkedSpot=matcher=>Array.isArray(nearby)&&nearby.some(spot=>Array.isArray(spot)
@@ -346,7 +350,7 @@ const HUMAN_POSITIVES = [
       say: "All-inclusive beschikbaar" },
     { when: (a, x) => a.faciliteiten.includes('binnenzwembad') && x.facilities.includes('binnenzwembad'),
       say: "Heeft een binnenzwembad" },
-    { when: (a, x) => a.faciliteiten.includes('glijbanen') && x.facilities.includes('glijbanen'),
+    { when: (a, x) => a.faciliteiten.includes('glijbanen') && facilityFits(x,'glijbanen'),
       say: "Glijbanen en waterpret" },
     { when: (a, x) => a.faciliteiten.includes('aan-strand') && (x.facilities.includes('aan-strand') || hasTheme(x, ['beach'])),
       say: "Direct aan het strand" },
@@ -764,7 +768,7 @@ function petCount(n){return n+(n===1?' huisdier':' huisdieren');}
 
 function partyBreakdown(p) {
     if(!p?.total)return '';
-    const words={adults:['volwassene','volwassenen'],babies:['baby','baby’s'],children:['kind','kinderen'],teens:['tiener','tieners'],seniors:['senior','senioren']};
+    const words={adults:['volwassene','volwassenen'],babies:['baby of peuter','baby’s en peuters'],children:['kind','kinderen'],teens:['tiener','tieners'],seniors:['senior','senioren']};
     return Object.entries(words).filter(([k])=>p[k]).map(([k,labels])=>p[k]+' '+labels[p[k]===1?0:1]).join(', ');
 }
 function readParty(validate) {
@@ -1110,25 +1114,58 @@ function renderDestinationOptions(){
         if(!note.hidden)note.textContent='Bij je eerdere keuzes hebben we hier nog geen passend aanbod. Kies een andere bestemming of pas je eerdere wensen aan.';
     }
 }
+const isFamilyChoice=value=>value.startsWith('families-');
+function facilityOptionContext(pool, answers=state.answers, party=state.party){
+    const groups=effectivePartyGroups(answers.reisgezelschap,party);
+    const family=groups.some(isFamilyChoice);
+    const young=groups.some(g=>g==='families-babies'||g==='families-kids');
+    const withPet=groups.includes('pets');
+    const bedroomGroup=groups.some(g=>g==='friends'||g==='solo');
+    const wantedEvenWithoutMatch=new Set([
+        ...(family?['kids-fun','glijbanen']:[]),
+        ...(young?['peuterbad']:[]),
+        ...(withPet?['pet-friendly']:[]),
+        ...(answers.vakantietype?.some(v=>['strand-wellness','ontspanning-vakantie'].includes(v))?['relax']:[])
+    ]);
+    const applicable=value=>{
+        if(value==='pet-friendly')return withPet;
+        if(value==='kids-fun')return family;
+        if(value==='peuterbad')return young;
+        if(value==='vrouwen-slaapzaal')return bedroomGroup&&!family;
+        if(bedroomPreferences.includes(value))return bedroomGroup;
+        return true;
+    };
+    return value=>{
+        if(value==='geen-voorkeur')return 'matched';
+        if(!applicable(value))return 'hidden';
+        if(pool.some(p=>facilityFits(p,value,party)))return 'matched';
+        return wantedEvenWithoutMatch.has(value)?'preference':'hidden';
+    };
+}
 function renderStepOptions(stepNumber) {
     if(stepNumber===DESTINATION_STEP){renderDestinationOptions();return;}
     const stepEl = document.getElementById('step-'+stepNumber);
     if (!stepEl) return;
     const key=getStepKey(stepNumber), opts=[...stepEl.querySelectorAll('.option-card')];
     const pool=contextOffers(stepNumber);
-    const groups=state.answers.reisgezelschap;
-    const partyRelevant=v=>v==='pet-friendly'?groups.includes('pets'):
-        v==='kids-fun'?groups.some(g=>g.startsWith('families-')):true;
-    const visible=new Set(opts.map(card=>card.dataset.value).filter(v=>
-        partyRelevant(v)&&(
-        v==='geen-voorkeur'||key==='budget'||(!bedroomPreferences.includes(v)||groups.some(g=>g==='friends'||g==='solo'))
-            &&pool.some(p=>matchesDimension(p,key,v,state.party)))));
+    const provisionStatus=key==='faciliteiten'?facilityOptionContext(pool):null;
+    const visibility=new Map(opts.map(card=>{
+        const v=card.dataset.value;
+        return [v,provisionStatus?provisionStatus(v):
+            v==='geen-voorkeur'||key==='budget'||pool.some(p=>matchesDimension(p,key,v,state.party))?'matched':'hidden'];
+    }));
+    const visible=new Set([...visibility].filter(([,status])=>status!=='hidden').map(([v])=>v));
     const previous=state.answers[key];
     let selected=previous.filter(v=>visible.has(v));
     if(visible.size===1) selected=['geen-voorkeur'];
     state.answers[key]=selected;
     for(const card of opts){
         const v=card.dataset.value;
+        if(provisionStatus){
+            const withoutMatch=visibility.get(v)==='preference';
+            const badge=card.querySelector('.kh-facility-status');
+            if(badge)badge.hidden=!withoutMatch;
+        }
         card.hidden=!visible.has(v);
         card.classList.toggle('selected',selected.includes(v));
         card.setAttribute('aria-pressed',String(selected.includes(v)));
@@ -1144,8 +1181,11 @@ function renderStepOptions(stepNumber) {
                 ? 'Voor deze prijsklasse kennen we nog geen passend verblijf bij je eerdere keuzes. Waar de prijsklasse onbekend is, geven we dat aan.'
                 : 'Voor je eerdere keuzes zijn de prijsklassen nog niet bekend. Je kunt wel je voorkeur doorgeven.';
         }else{
-            empty.hidden=visible.size>1;
-            if(!empty.hidden)empty.textContent='Geen extra opties met bevestigd aanbod. Kies ‘Geen voorkeur’ of ga terug om je keuzes aan te passen.';
+            const hasConfirmed=[...visibility].some(([v,status])=>v!=='geen-voorkeur'&&status==='matched');
+            empty.hidden=provisionStatus?hasConfirmed:visible.size>1;
+            if(!empty.hidden)empty.textContent=provisionStatus&&visible.size>1
+                ? 'Bij je eerdere keuzes is nog geen van deze voorzieningen bevestigd. Je kunt je wensen wel aangeven of teruggaan om ruimer te zoeken.'
+                : 'Geen extra opties met bevestigd aanbod. Kies ‘Geen voorkeur’ of ga terug om je keuzes aan te passen.';
         }
     }
 }
@@ -1153,7 +1193,7 @@ function renderStepOptions(stepNumber) {
 // Display label-lookup voor summary-chips (keuzes die door de
 // flow verzameld zijn). Synchroon met keuzehulp.html data-value's.
 const valueLabels = {
-    'families-babies': 'Baby’s', 'families-kids': 'Kinderen',
+    'families-babies': 'Baby’s en peuters', 'families-kids': 'Kinderen',
     'families-teens': 'Tieners', 'volwassenen': 'Volwassenen',
     'seniors': 'Senioren', 'couples': 'Mijn partner', 'friends': 'Vrienden',
     'solo': 'Alleen ik', 'pets': 'Huisdieren',
@@ -1173,7 +1213,7 @@ const valueLabels = {
     'chalet': 'Chalet', 'safari-tent': 'Safaritent', 'villa': 'Villa',
     'hotel-kamer': 'Hotelkamer', 'appartement': 'Appartement',
     'uitgaan':'Uitgaan in de buurt', 'cultuur':'Bezienswaardigheden in de buurt', 'woestijnexcursies':'Woestijnexcursies in de regio',
-    'binnenzwembad': 'Binnenzwembad', 'glijbanen': 'Glijbanen', 'kids-fun': 'Kinderpret',
+    'binnenzwembad': 'Binnenzwembad', 'glijbanen': 'Glijbanen', 'kids-fun': 'Kinderpret', peuterbad:'Peuterbad',
     'all-inclusive': 'All-inclusive', 'sports-games': 'Sport en spel',
     'outdoor': 'Buitenactiviteiten', 'relax': 'Wellness of spa',
     'bezienswaardigheden': 'Bezienswaardigheden', 'fietsroutes': 'Fietsroutes',
@@ -1443,7 +1483,7 @@ function showResults() {
         resultsContainer.innerHTML = `
             <div class="kh-empty">
                 <h3>Geen passende accommodaties met foto</h3>
-                <p>Binnen je keuzes hebben we nu geen passend adres met foto. Kies bijvoorbeeld een extra bestemming of pas je vakantietype aan.</p>
+                <p>Binnen je keuzes hebben we nu geen passend adres met foto. Ga terug en probeer ruimere bestemmingen, andere voorzieningen of een ander vakantietype.</p>
             </div>
         `;
         matchText.textContent='Geen passende accommodaties gevonden.';
@@ -1726,7 +1766,7 @@ function restartFlow() {
     updateUI();
 }
 
-const KH_GLYPHS={netherlands:'pin',buitenland:'compass','europa-buitenland':'compass',azie:'compass',afrika:'compass',amerika:'compass',camping:'camping',tent:'camping','safari-tent':'camping',hotel:'hotel','hotel-kamer':'hotel','city-trip':'hotel',relax:'water',binnenzwembad:'water',glijbanen:'water','aan-zee':'water','aan-meer':'water','holiday-park':'park',bungalow:'park',chalet:'park',villa:'park',seniors:'people',couples:'heart',pets:'pet',solo:'person',feestvakantie:'spark','strand-wellness':'water',buitenzwembad:'water',sauna:'water',restaurant:'hotel',ontbijt:'spark',winter:'compass','prive-groepsverblijf':'hotel','vrouwen-slaapzaal':'people','losse-bedden':'hotel',luxe:'spark','geen-voorkeur':'check'};
+const KH_GLYPHS={netherlands:'pin',buitenland:'compass','europa-buitenland':'compass',azie:'compass',afrika:'compass',amerika:'compass',camping:'camping',tent:'camping','safari-tent':'camping',hotel:'hotel','hotel-kamer':'hotel','city-trip':'hotel',relax:'water',binnenzwembad:'water',glijbanen:'water',peuterbad:'water','kids-fun':'spark','aan-zee':'water','aan-meer':'water','holiday-park':'park',bungalow:'park',chalet:'park',villa:'park',seniors:'people',couples:'heart',pets:'pet',solo:'person',feestvakantie:'spark','strand-wellness':'water',buitenzwembad:'water',sauna:'water',restaurant:'hotel',ontbijt:'spark',winter:'compass','prive-groepsverblijf':'hotel','vrouwen-slaapzaal':'people','losse-bedden':'hotel',luxe:'spark','geen-voorkeur':'check'};
 document.querySelectorAll('.option-card').forEach(button=>{
  const b=button.querySelector('.card-icon');
  if(b)b.innerHTML=window.USIcon?.(KH_GLYPHS[button.dataset.value]||button.dataset.value)||'';
