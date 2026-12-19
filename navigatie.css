@@ -1413,7 +1413,7 @@ button.usp-more:hover .usp-circle {
 .detail-facs-lead li {font-size:.84rem;padding:5px 8px;border:1px solid #dbe6ee;border-radius:7px;color:#294a65;background:#f2f7fa}
 .detail-practical details {margin-top:9px}
 .detail-practical summary {padding:3px 0;cursor:pointer;color:#175882;font-weight:680;font-size:.9rem}
-.detail-facs-all {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px 18px;font-size:.9rem;line-height:1.4;margin:8px 0;padding-left:17px;color:#344d63}
+.detail-facs-all {list-style:none}
 .detail-links {display:flex;gap:5px 15px;flex-wrap:wrap;margin-top:7px}
 .detail-practical .detail-stay-link {min-height:32px}
 .detail-weather {display:grid;gap:8px}
@@ -1430,7 +1430,6 @@ button.usp-more:hover .usp-circle {
 #page-detail .detail-practical__panel a:focus-visible,#page-detail .detail-practical__panel summary:focus-visible {outline:2px solid #125788;outline-offset:3px}
 @media (max-width:600px) {
     .detail-spot-grid {grid-template-columns:1fr}
-    .detail-facs-all {gap:5px 11px;font-size:.84rem}
 }
 .detail-gallery-link {display:table;margin-left:0;color:#446273;font-weight:600}
 
@@ -1471,9 +1470,9 @@ button.usp-more:hover .usp-circle {
 #page-detail .detail-info-grid>div {padding:8px 10px;background:#f3f7fa;border:0;border-radius:8px;overflow-wrap:anywhere}
 #page-detail .detail-info-grid>div:has(dd:only-child) {min-width:0}
 #page-detail .detail-info-grid dd {margin:2px 0 0;line-height:1.33;font-size:.85rem}
-#page-detail .detail-facs-lead {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 11px;margin:0;padding:0}
-#page-detail .detail-facs-lead li {display:flex;align-items:baseline;gap:6px;border:0;border-radius:0;border-bottom:1px solid #eef2f5;background:none;padding:6px 0;line-height:1.32}
-#page-detail .detail-facs-lead li::before {content:'✓';color:#286b56;font-size:.75rem;font-weight:750}
+#page-detail :is(.detail-facs-lead,.detail-facs-all) {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 11px;margin:0;padding:0;list-style:none}
+#page-detail :is(.detail-facs-lead,.detail-facs-all) li {display:flex;align-items:baseline;gap:6px;border:0;border-radius:0;border-bottom:1px solid #eef2f5;background:none;padding:6px 0;line-height:1.32}
+#page-detail :is(.detail-facs-lead,.detail-facs-all) li::before {content:'✓';color:#286b56;font-size:.75rem;font-weight:750}
 #page-detail .detail-practical details {padding:8px 9px;background:#f2f7fb;border-radius:9px}
 #page-detail .detail-practical summary {padding:1px 0}
 #page-detail .detail-weather,#page-detail .detail-practical__panel[aria-labelledby="detail-near-title"] {grid-column:1/-1}
@@ -1496,7 +1495,7 @@ button.usp-more:hover .usp-circle {
 }
 @media(max-width:450px){
     #page-detail .detail-slider {aspect-ratio:16/10;max-height:240px}
-    #page-detail .detail-facs-lead li {font-size:.8rem}
+    #page-detail :is(.detail-facs-lead,.detail-facs-all) li {font-size:.8rem}
     #page-detail .detail-spot-grid {grid-template-columns:minmax(0,1fr)}
     #page-detail .detail-weather-days {grid-template-columns:repeat(3,minmax(0,1fr))}
 }

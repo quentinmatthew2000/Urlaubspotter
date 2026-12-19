@@ -1161,7 +1161,7 @@ function chooseResults(answers, party=state.party) {
         [answers.ligging, (p,v) => Number(matchesSetting(p,v))]
     ];
     const featured=exact.slice(0,1);
-    const coverageCap=Math.min(8,topSize(exact.length));
+    const coverageCap=exact.length>=10?8:exact.length>=5?5:exact.length>=3?3:exact.length;
     const lanes=options.map(([choices,fit])=>({
         fit, remaining:realChoices(choices).map(value=>({
             value,fitsAt:exact.some(p=>fit(p,value)>=1)?1:Number.MIN_VALUE
@@ -1190,7 +1190,7 @@ function chooseResults(answers, party=state.party) {
 }
 
 function topSize(count){
-    return [15,10,5,3].find(size=>count>=size)??count;
+    return Math.min(15,count);
 }
 function showResults() {
     const resultsContainer = document.getElementById('accommodationResults');
