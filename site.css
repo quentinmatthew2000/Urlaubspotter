@@ -2568,3 +2568,17 @@ body.nav-open {touch-action:auto}
 .nav-submenu-index a {font-weight:680;color:#17548b}
 .nav-submenu-index a::after {content:"→";margin-left:7px;flex-shrink:0}
 @media (max-width:350px) {.nav-submenu ul {grid-template-columns:1fr}}
+
+/* Laat alleen rond het bestaande keuzehulpblok de sectieafstanden niet optellen. */
+body section.ph-tips:has(~ aside.choice-reminder),
+body section.ph-stories:has(~ aside.choice-reminder):not(:has(~ .ph-tips ~ .choice-reminder)),
+body .section:has(+ aside.choice-reminder) {
+    padding-block-end: 10px;
+    margin-block-end: 0;
+}
+.choice-reminder.section {
+    padding-block: 10px 20px;
+}
+.choice-reminder + .site-footer {
+    padding-block-start: 28px;
+}
