@@ -75,7 +75,27 @@ window.USDiscover = (() => {
         {key:'toegankelijk-verblijf',icon:'hotel',types:['hotel','holiday-park','city-trip'],href:'thema.html?thema=toegankelijk-verblijf',
          title:'Verblijven met concrete toegankelijkheidsinfo',category:'Vraag naar het exacte kamertype',
          intro:'Deze aanbieders geven informatie over een aangepaste kamer of een specifiek aangepast huisje. Het is geen garantie dat ieder verblijf past.',
-         fit:a=>a.rawFacilities.includes('toegankelijkheidsinfo'),guide:'toegankelijk-verblijf-kies-op-maatvoering',tips:['Laat deurbreedte, drempels en badkamer voor jouw boeking bevestigen.','Vraag ook naar de route tussen parkeerplaats, kamer, ontbijt en eventuele voorzieningen.']}
+         fit:a=>a.rawFacilities.includes('toegankelijkheidsinfo'),guide:'toegankelijk-verblijf-kies-op-maatvoering',tips:['Laat deurbreedte, drempels en badkamer voor jouw boeking bevestigen.','Vraag ook naar de route tussen parkeerplaats, kamer, ontbijt en eventuele voorzieningen.']},
+        {key:'vrienden-uitgaan',friendFocus:true,icon:'spark',types:['hotel','city-trip'],audiences:['friends'],href:'thema.html?thema=vrienden-uitgaan',
+         title:'Samen uit op Ibiza of Kreta',category:'Uitgaan met vrienden',
+         intro:'Vergelijk een hotel midden in de actie met een verblijf waar je na afloop liever uitrust. Geen belofte over tickets, openingstijden of toegang.',
+         fit:a=>a.who.includes('friends')&&a.rawFacilities.includes('uitgaan-nabij')&&['ibiza','kreta'].includes(a.destinationArea)&&!!a.photo,
+         guide:'uitgaan-ibiza-of-chersonissos',tips:['Controleer de clubagenda én de minimumleeftijd van hotel en evenement. Een kamer is niet automatisch een toegangsbewijs.','Bekijk vooraf hoe jullie ’s avonds terugkomen. Vraag voor een rustige nacht of je kamer aan de weg, het zwembad of het podium ligt.']},
+        {key:'vrienden-dublin',friendFocus:true,icon:'hotel',types:['hotel','city-trip'],audiences:['friends','solo'],href:'thema.html?thema=vrienden-dublin',
+         title:'Dublin met vrienden, ook zonder kroegentocht',category:'Musea, muziek en de stad in',
+         intro:'Logeer bij de Liffey of aan de noordkant van het centrum. Overdag zijn er musea, sportgeschiedenis en stadswandelingen.',
+         fit:a=>a.country==='ierland'&&a.destinationArea==='dublin'&&a.rawFacilities.includes('cultuur-nabij')&&!!a.photo,
+         guide:'dublin-met-vrienden-zonder-kroegentocht',tips:['Kijk naar het verschil tussen een privékamer en losse bedden in een gedeelde slaapzaal.','Plan een dag rond Trinity en een dag voor musea of een uitstap buiten de binnenstad.']},
+        {key:'vriendinnen-weg',friendFocus:true,icon:'heart',types:['hotel','city-trip','wellness'],audiences:['friends'],href:'thema.html?thema=vriendinnen-weg',
+         title:'Een paar dagen weg met vriendinnen',category:'Kies jullie eigen tempo',cover:'park-camelina-suites-ibiza',
+         intro:'Een stedentrip, strand of samen uit. Vergelijk hier concrete dingen: losse bedden, gedeelde of privékamers en wat er in de buurt te doen is.',
+         fit:a=>a.who.includes('friends')&&a.rawFacilities.some(k=>['dames-slaapzaal','losse-bedden','privé-groepskamer'].includes(k))&&['ibiza','kreta','dublin'].includes(a.destinationArea)&&!!a.photo,
+         guide:'vriendinnen-weg-prive-of-gedeeld',tips:['Een slaapzaal alleen voor vrouwen is niet automatisch privé voor jullie groep. Controleer of je bedden of de hele kamer boekt.','Spreek af of iedereen hetzelfde programma wil. Een centrale uitvalsbasis maakt het makkelijker om een middag apart op pad te gaan.']},
+        {key:'vrienden-actief',friendFocus:true,icon:'compass',types:['hotel','adventure-trip','holiday-park'],audiences:['friends'],href:'thema.html?thema=vrienden-actief',
+         title:'Woestijn en Rode Zee met vrienden',category:'Actief op pad in Egypte',
+         intro:'Verblijven in El Gouna met excursies in de regio. De activiteit boek je apart; check de voorwaarden en het actuele reisadvies voor de exacte route.',
+         fit:a=>a.country==='egypte'&&a.who.includes('friends')&&a.rawFacilities.includes('woestijnexcursies-nabij')&&!!a.photo,
+         guide:'actief-rode-zee-met-vrienden',tips:['Vraag bij een georganiseerde quadexcursie naar route, leeftijdsgrenzen, bescherming en dekking van je reisverzekering.','Bekijk het officiële reisadvies voor de hele route, niet alleen voor de plaats waar je slaapt. Combineer een excursiedag eventueel met een rustigere dag aan het water.']}
     ];
     const dims=['who','what','where','region','sub','campingtype'];
     const esc=s=>String(s??'').replace(/[&<>"']/g,k=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[k]));
@@ -108,7 +128,7 @@ window.USDiscover = (() => {
     }
     function inspirationChoices(ctx={}) {
         return eligibleThemes(ctx,true)
-            .sort(([a],[b])=> Number(!!ctx.who&&!!b.audiences)-Number(!!ctx.who&&!!a.audiences))
+            .sort(([a],[b])=> (ctx.who==='friends'?Number(!!b.friendFocus)-Number(!!a.friendFocus):0) || Number(!!ctx.who&&!!b.audiences)-Number(!!ctx.who&&!!a.audiences))
             .slice(0,8)
             .map(([t,rows])=>({title:t.title,href:themeHref(t,ctx),icon:t.icon,count:rows.length}));
     }
@@ -165,6 +185,9 @@ window.USDiscover = (() => {
         if(labels.length)document.getElementById('theme-context').innerHTML=`<p><strong>Jouw selectie:</strong> ${labels.map(esc).join(' · ')} <a class="link" href="${t.href}">Bekijk het hele thema</a></p>`;
         document.getElementById('theme-result-count').textContent=total.length?`${total.length} passende ${total.length===1?'plek':'plekken'}`:'Geen plekken binnen deze selectie';
         renderListingPreview('theme-results',total,{limit:total.length});
+        if(t.key==='vrienden-actief'&&total.some(a=>a.country==='egypte')) {
+            const el=document.createElement('p'); el.className='discover-links'; el.innerHTML='<a class="link" href="https://www.nederlandwereldwijd.nl/reisadvies/egypte">Bekijk het actuele reisadvies voor Egypte ↗</a>'; document.getElementById('theme-context').append(el);
+        }
         const accepted=new Set(total.map(a=>a.cmsId));
         const fits=(article,strict)=>article&&article.parkIds.length&&(strict?article.parkIds.every(id=>accepted.has(id)):article.parkIds.some(id=>accepted.has(id)));
         const guide=SITE_DATA.blogs.find(a=>a.slug===t.guide&&fits(a)), story=SITE_DATA.stories.find(a=>a.slug===t.story&&fits(a,true));

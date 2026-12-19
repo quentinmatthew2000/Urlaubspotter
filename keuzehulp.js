@@ -349,13 +349,13 @@ function intersection(a, b) {
 }
 
 // Lijst met landen die onder "Europa" vallen (voor continentaal match)
-const EUROPEAN_COUNTRIES = ['netherlands', 'duitsland', 'frankrijk', 'italie', 'spanje', 'oostenrijk', 'belgie', 'portugal', 'kroatie','luxemburg','denemarken','tsjechie','polen','zwitserland','slovenie'];
+const EUROPEAN_COUNTRIES = ['netherlands', 'duitsland', 'frankrijk', 'italie', 'spanje', 'oostenrijk', 'belgie', 'portugal', 'kroatie','luxemburg','denemarken','tsjechie','polen','zwitserland','slovenie','ierland','griekenland'];
 
 // Land → continent (gebruikt door bestemming-scoring om azie/afrika/
 // amerika-keuzes te matchen op landen buiten Europa).
 const CONTINENT_OF = {
     'netherlands':'europa','duitsland':'europa','frankrijk':'europa','italie':'europa',
-    'spanje':'europa','oostenrijk':'europa','belgie':'europa','portugal':'europa','kroatie':'europa','luxemburg':'europa','denemarken':'europa','tsjechie':'europa','polen':'europa','zwitserland':'europa','slovenie':'europa',
+    'spanje':'europa','oostenrijk':'europa','belgie':'europa','portugal':'europa','kroatie':'europa','luxemburg':'europa','denemarken':'europa','tsjechie':'europa','polen':'europa','zwitserland':'europa','slovenie':'europa','ierland':'europa','griekenland':'europa',
     'indonesie':'azie','thailand':'azie','japan':'azie','vietnam':'azie',
     'marokko':'afrika','tanzania':'afrika','zuid-afrika':'afrika','egypte':'afrika',
     'usa':'amerika','canada':'amerika','costa-rica':'amerika','mexico':'amerika','brazilie':'amerika'
@@ -364,7 +364,7 @@ const CONTINENT_OF = {
 const COUNTRY_LABELS = {
     netherlands: 'Nederland', duitsland: 'Duitsland', frankrijk: 'Frankrijk',
     italie: 'Italië', spanje: 'Spanje', oostenrijk: 'Oostenrijk',
-    belgie: 'België', portugal: 'Portugal', kroatie: 'Kroatië', luxemburg:'Luxemburg', 'denemarken':'Denemarken', 'tsjechie':'Tsjechië', 'polen':'Polen', 'zwitserland':'Zwitserland', 'slovenie':'Slovenië',
+    belgie: 'België', portugal: 'Portugal', kroatie: 'Kroatië', luxemburg:'Luxemburg', 'denemarken':'Denemarken', 'tsjechie':'Tsjechië', 'polen':'Polen', 'zwitserland':'Zwitserland', 'slovenie':'Slovenië', 'ierland':'Ierland', 'griekenland':'Griekenland',
     indonesie: 'Bali', thailand: 'Thailand', japan: 'Japan', vietnam: 'Vietnam',
     marokko: 'Marokko', tanzania: 'Tanzania', 'zuid-afrika': 'Zuid-Afrika', egypte: 'Egypte',
     usa: 'de VS', canada: 'Canada', 'costa-rica': 'Costa Rica', mexico: 'Mexico', brazilie: 'Brazilië'
@@ -736,6 +736,7 @@ function updateUI() {
 function choiceHasSupply(key,value) {
     if(value==='geen-voorkeur')return true;
     const illustrated = accommodations.filter(p => p.photo);
+    if(key==='faciliteiten'&&['uitgaan','cultuur','woestijnexcursies'].includes(value))return illustrated.some(p=>facilityFits(p,value));
     if(key==='bestemming')return illustrated.some(p=>p.country===value||CONTINENT_OF[p.country]===value);
     if(key==='vakantietype'&&[...PRIMARY_TYPES,'adult-only-trip'].includes(value))return illustrated.some(p=>holidayFit(p,value)>0);
     return true;
@@ -765,7 +766,7 @@ const valueLabels = {
     'actief-vakantie': 'Een actieve vakantie',
     'budget': 'Voordelig', 'comfort': 'Middenklasse', 'luxe': 'Luxe',
     'duitsland': 'Duitsland', 'netherlands': 'Nederland', 'frankrijk': 'Frankrijk',
-    'italie': 'Italië', 'spanje': 'Spanje', 'belgie': 'België', 'oostenrijk': 'Oostenrijk', 'portugal': 'Portugal', 'kroatie': 'Kroatië', 'luxemburg':'Luxemburg', 'denemarken':'Denemarken', 'tsjechie':'Tsjechië', 'polen':'Polen', 'zwitserland':'Zwitserland', 'slovenie':'Slovenië',
+    'italie': 'Italië', 'spanje': 'Spanje', 'belgie': 'België', 'oostenrijk': 'Oostenrijk', 'portugal': 'Portugal', 'kroatie': 'Kroatië', 'luxemburg':'Luxemburg', 'denemarken':'Denemarken', 'tsjechie':'Tsjechië', 'polen':'Polen', 'zwitserland':'Zwitserland', 'slovenie':'Slovenië', 'ierland':'Ierland', 'griekenland':'Griekenland', 'egypte':'Egypte',
     'europa': 'Heel Europa', 'azie': 'Azië', 'afrika': 'Afrika', 'amerika': 'Amerika',
     'aan-zee': 'Aan zee', 'in-bergen': 'In de bergen', 'aan-meer': 'Aan een meer',
     'natuur': 'Dicht bij de natuur', 'centrum': 'Dicht bij het centrum',
@@ -773,6 +774,7 @@ const valueLabels = {
     'tent': 'Tent', 'caravan': 'Caravan', 'mobile-home': 'Stacaravan', 'bungalow': 'Bungalow',
     'chalet': 'Chalet', 'safari-tent': 'Safaritent', 'villa': 'Villa',
     'hotel-kamer': 'Hotelkamer', 'appartement': 'Appartement',
+    'uitgaan':'Uitgaan in de buurt', 'cultuur':'Musea en cultuur', 'woestijnexcursies':'Woestijnexcursies in de regio',
     'binnenzwembad': 'Binnenzwembad', 'glijbanen': 'Glijbanen', 'kids-fun': 'Kinderpret',
     'all-inclusive': 'All-inclusive', 'sports-games': 'Sport en spel',
     'outdoor': 'Buitenactiviteiten', 'relax': 'Ontspanning',

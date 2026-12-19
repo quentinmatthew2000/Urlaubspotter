@@ -110,7 +110,7 @@ const app = {
         }
         this.accommodations = SITE_DATA.accommodations.map(src=>{
             const photo=src.photo || '';
-            return {...src, __synth:true, whereKey:(legacyCountries[src.country]||src.country), whereProvince:src.where, whatKeys:src.what, whoKeys:src.who,
+            return {...src, __synth:true, whereKey:(legacyCountries[src.country]||src.country), whereProvince:src.where, whatKeys:src.what.map(k=>k==='adventure-trip'?'adventure':k), whoKeys:src.who,
               accommodationKeys:src.accommodationTypes.map(x=>({'hotel-kamer':'hotel-room',appartement:'apartment'})[x]||x),
               locationKeys:src.settings.includes('aan-zee')?['sea']:[],
               facilityKeys:[...src.facilities, ...(src.facilities.includes('binnenzwembad')?['water']:[])],
@@ -134,7 +134,7 @@ const app = {
             'italie':'italy','oostenrijk':'austria','portugal':'portugal','kroatie':'croatia',
             'netherlands':'netherlands','belgium':'belgium','germany':'germany','france':'france',
             'spain':'spain','italy':'italy','austria':'austria','croatia':'croatia',
-            'denmark':'denemarken','czechia':'tsjechie','czech-republic':'tsjechie','poland':'polen','switzerland':'zwitserland','slovenia':'slovenie'
+            'denmark':'denemarken','czechia':'tsjechie','czech-republic':'tsjechie','poland':'polen','switzerland':'zwitserland','slovenia':'slovenie','ireland':'ierland','greece':'griekenland','egypt':'egypte'
         };
         const whatMap = { 'adventure-trip':'adventure','adventure':'adventure' };
 

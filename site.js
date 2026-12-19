@@ -80,7 +80,8 @@ function renderSearchbar(containerId, { big = false, compact = false, preset = {
         </optgroup>
         <optgroup label="Europa">
             ${DATA.whereEU().map(([v, l]) => `<option value="${v}" ${preset.where === v ? 'selected' : ''}>${l}</option>`).join('')}
-        </optgroup>`;
+        </optgroup>
+        ${(DATA.whereOther?.()||[]).length?'<optgroup label="Buiten Europa">'+DATA.whereOther().map(([v,l])=>`<option value="${v}" ${preset.where===v?'selected':''}>${l}</option>`).join('')+'</optgroup>':''}`;
 
     const whatOpts = DATA.what().map(([v, l]) =>
         `<option value="${v}" ${preset.what === v ? 'selected' : ''}>${l}</option>`).join('');
