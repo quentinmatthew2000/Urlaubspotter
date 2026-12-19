@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Urlaubspotter — Keuzehulp</title>
     <link rel="stylesheet" href="site.css?v=20261219-azie1">
-    <link rel="stylesheet" href="keuzehulp.css?v=20261219-landentips1">
+    <link rel="stylesheet" href="keuzehulp.css?v=20261219-reisdata1">
 <style>.option-card[hidden],.kh-context-note[hidden]{display:none!important}</style>
 </head>
 <body data-no-searchnav>
@@ -23,11 +23,11 @@
 
         <!-- Progress Bar -->
         <div class="progress-container">
-            <div class="progress-bar" role="progressbar" aria-label="Voortgang keuzehulp" aria-valuemin="0" aria-valuemax="7" aria-valuenow="1">
+            <div class="progress-bar" role="progressbar" aria-label="Voortgang keuzehulp" aria-valuemin="0" aria-valuemax="8" aria-valuenow="1">
                 <div class="progress-fill" id="progressFill"></div>
             </div>
             <div class="progress-text">
-                <span id="stepCounter"><span class="step-label">Stap 1</span> van 7</span>
+                <span id="stepCounter"><span class="step-label">Stap 1</span> van 8</span>
             </div>
         </div>
 
@@ -204,8 +204,29 @@
                 <p class="subtitle kh-context-note" hidden aria-live="polite"></p>
             </div>
 
-            <!-- STEP 6: Ligging -->
+            <!-- STEP 6: Reisdata (optioneel) -->
             <div id="step-6" class="step">
+                <h2 tabindex="-1">Wanneer wil je op vakantie?</h2>
+                <p class="subtitle">Weet je je reisdata al? Vul ze in. Anders kun je deze stap overslaan.</p>
+                <fieldset class="kh-date-box" aria-describedby="kh-date-hint">
+                    <legend>Reisdata <span>optioneel</span></legend>
+                    <div class="kh-date-fields">
+                        <label for="kh-date-arrival">Aankomst
+                            <input type="date" id="kh-date-arrival" aria-describedby="kh-date-hint kh-step-error">
+                        </label>
+                        <label for="kh-date-departure">Vertrek
+                            <input type="date" id="kh-date-departure" aria-describedby="kh-date-hint kh-step-error">
+                        </label>
+                    </div>
+                    <div class="kh-date-footer">
+                        <p id="kh-date-hint">Je controleert beschikbaarheid en prijzen voor deze data bij de aanbieder.</p>
+                        <button class="kh-date-clear" id="kh-date-clear" type="button" hidden>Reisdata wissen</button>
+                    </div>
+                </fieldset>
+            </div>
+
+            <!-- STEP 7: Ligging -->
+            <div id="step-7" class="step">
                 <h2 tabindex="-1">In wat voor omgeving wil je verblijven?</h2>
                 <p class="subtitle">Kies de omgevingen die je aanspreken.</p>
                 <p class="subtitle kh-context-note" hidden aria-live="polite"></p>
@@ -220,8 +241,8 @@
                 </div>
             </div>
 
-            <!-- STEP 7: Faciliteiten -->
-            <div id="step-7" class="step">
+            <!-- STEP 8: Faciliteiten -->
+            <div id="step-8" class="step">
                 <h2 tabindex="-1">Wat vind je fijn op of rond je verblijf?</h2>
                 <p class="subtitle">Kies wat je leuk vindt. Een verblijf hoeft niet alles te hebben.</p>
                 <p class="subtitle kh-context-note" hidden aria-live="polite"></p>
@@ -266,12 +287,13 @@
                 </div>
             </div>
 
-            <!-- STEP 8: Results -->
-            <div id="step-8" class="step results-step">
+            <!-- STEP 9: Results -->
+            <div id="step-9" class="step results-step">
                 <h2 tabindex="-1">Deze accommodaties passen bij jou</h2>
                 <p class="subtitle" id="matchText" aria-live="polite">Op basis van je keuzes</p>
                 <p class="kh-preview-note" id="kh-preview-note" hidden></p>
                 <p id="kh-results-party" class="kh-results-party" hidden></p>
+                <p id="kh-results-dates" class="kh-date-result-note" hidden></p>
 
                 <div class="accommodation-grid" id="accommodationResults"></div>
 
@@ -295,12 +317,12 @@
     </main>
 
     <script src="site-data.js?v=20261219-azie1"></script>
-    <script src="site.js?v=20261219-vrienden1"></script>
+    <script src="site.js?v=20261219-verblijfsinfo1"></script>
     <script src="discover.js?v=20261219-breed1"></script>
     <script src="keuzehulp-data.js?v=20261217-fotos3"></script>
     <script src="detail-stays.js?v=20261219-azie1"></script>
     <script src="detail-info-data.js?v=20261219-azie1"></script>
-    <script src="keuzehulp.js?v=20261219-landentips1"></script>
+    <script src="keuzehulp.js?v=20261219-reisdata1"></script>
     <script>renderHeader('keuzehulp');</script>
 </body>
 </html>

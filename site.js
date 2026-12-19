@@ -902,7 +902,7 @@ function renderHeader(activePage = '') {
         <nav class="site-nav" id="site-menu" aria-label="Hoofdnavigatie">
           <div class="nav-content">
             <section class="nav-group nav-group-primary" aria-labelledby="nav-zoeken"><h2 id="nav-zoeken">Vind je vakantie</h2>
-              <a class="nav-item nav-item-primary" href="Keuzehulp.html">${USIcon('spark')}<span><strong>Keuzehulp</strong><small>7 vragen, daarna suggesties die bij je passen</small></span><i aria-hidden="true">→</i></a>
+              <a class="nav-item nav-item-primary" href="Keuzehulp.html">${USIcon('spark')}<span><strong>Keuzehulp</strong><small>Persoonlijke suggesties voor je vakantie</small></span><i aria-hidden="true">→</i></a>
               <a class="nav-item" href="accommodaties.html">${USIcon('pin')}<span><strong>Alle accommodaties</strong><small>Bekijk en filter alle adressen</small></span><i aria-hidden="true">→</i></a>
             </section>
             <section class="nav-group" aria-labelledby="nav-verkennen"><h2 id="nav-verkennen">Verken op je eigen manier</h2>

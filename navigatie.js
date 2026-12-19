@@ -736,12 +736,7 @@ const app = {
         if (!acc) return;
         this.state.currentSlide = 0;
 
-        // Header — title only. De oude #detail-stars span naast de
-        // titel is verwijderd uit Navigatie.html: die concurreerde
-        // met de actie-iconen op mobile en perste de title-breedte.
-        // Sterren-rating is nog steeds zichtbaar in "In het Kort"
-        // (acc.rating/10) + de reviews-rail verderop.
-        document.getElementById('detail-title').innerHTML = acc.name;
+        document.getElementById('detail-title').textContent = this.decodeHtml(acc.name);
         const verified = acc.editorialStatus === 'VERIFIED';
         const status=document.getElementById('detail-editorial-label');
         status.dataset.kind=verified?'verified':'curated';
@@ -766,13 +761,7 @@ const app = {
         photoCredit.hidden=!acc.photo||!acc.credit;
         photoCredit.innerHTML=photoCredit.hidden?'':'Foto: '+(acc.photoSource?'<a href="'+acc.photoSource+'" target="_blank" rel="noopener noreferrer">'+acc.credit+'</a>':acc.credit)
             +(acc.photoLicenseUrl?' · <a href="'+acc.photoLicenseUrl+'" target="_blank" rel="noopener noreferrer">'+acc.photoLicense+'</a> · verkleind'+(acc.alt?' · '+acc.alt:''):'');
-        const photoLink = document.getElementById('detail-official-photos');
-        const officialGallery = window.USDetailInfoData?.[acc.route]?.gallery || (acc.cmsId === 'park-fitz-roy' ? 'https://fitz-roy.nl/urban-hotel/' : '');
-        photoLink.hidden = !officialGallery && !!acc.images.length;
         const fallbackURL = new DOMParser().parseFromString(acc.url, 'text/html').body.textContent;
-        photoLink.textContent = officialGallery?.startsWith('https://www.kidsvakantiegids.nl/') ? 'Meer foto’s bij Kids Vakantiegids' : 'Bekijk foto’s bij de aanbieder';
-        if(!photoLink.hidden) photoLink.href = officialGallery || fallbackURL;
-        else photoLink.removeAttribute('href');
 
         const escape=USCatalog.esc;
         const clean = list => [...new Map(list.filter(Boolean).map(x=>[x.trim().toLowerCase(),x.trim()])).values()];
@@ -811,6 +800,8 @@ const app = {
             link.hidden=!propertyUrl;
             if(propertyUrl)link.href=propertyUrl;else link.removeAttribute('href');
         }
+
+        this.renderDetailDates();
 
         // Reisverslagen van onze redactie
         const storiesEl = document.getElementById('editorial-stories');
@@ -914,6 +905,67 @@ const app = {
                 </a>
             `;
         }).join('');
+        this.renderRecent(acc);
+    },
+
+    decodeHtml(value) {
+        const parsed = new DOMParser().parseFromString(String(value || ''), 'text/html');
+        return parsed.body.textContent || '';
+    },
+
+    renderDetailDates() {
+        const node = document.getElementById('detail-trip-dates');
+        if (!node) return;
+        const params = new URLSearchParams(location.search);
+        const parseDate = raw => {
+            if (!/^\d{4}-\d{2}-\d{2}$/.test(raw || '')) return null;
+            const d = new Date(raw + 'T12:00:00Z');
+            return Number.isFinite(d.getTime()) && d.toISOString().slice(0,10) === raw ? d : null;
+        };
+        const arrival = params.get('aankomst'), departure = params.get('vertrek');
+        const from = parseDate(arrival), to = parseDate(departure), now = new Date();
+        const today = [now.getFullYear(), String(now.getMonth()+1).padStart(2,'0'), String(now.getDate()).padStart(2,'0')].join('-');
+        node.hidden = !(from && to && arrival >= today && to > from);
+        if (node.hidden) { node.textContent = ''; return; }
+        const fmt = new Intl.DateTimeFormat('nl-NL', {day:'numeric', month:'long', year:'numeric', timeZone:'UTC'});
+        node.textContent = 'Je reisdata: ' + fmt.formatRange(from, to) + '. Controleer deze data bij de aanbieder.';
+    },
+
+    renderRecent(acc) {
+        const box = document.getElementById('detail-recent');
+        const list = document.getElementById('detail-recent-list');
+        const button = document.getElementById('detail-recent-clear');
+        if (!box || !list || !button) return;
+        const key = 'urlaubspotter:recent-stays:v1';
+        const now = Date.now(), limit = now - 30 * 24 * 60 * 60 * 1000;
+        const catalog = new Map(SITE_DATA.accommodations.map(a => [String(a.id), a]));
+        const current = String(acc.id);
+        let visits = [];
+        try {
+            const saved = JSON.parse(localStorage.getItem(key) || '[]');
+            if (Array.isArray(saved)) {
+                const seen = new Set([current]);
+                visits = saved.filter(item => {
+                    if (!item || !catalog.has(item.id) || seen.has(item.id) || !Number.isFinite(item.at) || item.at <= limit || item.at > now) return false;
+                    seen.add(item.id); return true;
+                }).slice(0, 7);
+            }
+            localStorage.setItem(key, JSON.stringify([{id:current,at:now}, ...visits]));
+        } catch { /* the accommodation still works when storage is disabled */ }
+        const escape = USCatalog.esc;
+        list.innerHTML = visits.slice(0, 4).map(({id}) => {
+            const place = catalog.get(id);
+            const photo = place.photo ? '<div class="card-img-fallback detail-recent-image">' + USCatalog.photo(place) + '</div>' : '';
+            return '<li><a class="detail-recent-card' + (photo ? '' : ' detail-recent-card--text') + '" href="Navigatie.html?acc=' + encodeURIComponent(id) + '">' + photo +
+                '<div class="detail-recent-caption"><h3>' + escape(this.decodeHtml(place.name)) + '</h3><p>' + escape(this.decodeHtml(place.location)) + '</p></div></a></li>';
+        }).join('');
+        box.hidden = !visits.length;
+        button.onclick = () => {
+            try { localStorage.removeItem(key); } catch {}
+            list.replaceChildren();
+            box.hidden = true;
+            document.getElementById('detail-title')?.focus({preventScroll:true});
+        };
     },
 
     renderPriceComparison(acc) {

@@ -1,0 +1,44 @@
+/* Gedeelde omgevingstab voor alle accommodaties. */
+#page-detail .nbh-panel{grid-column:1/-1;color:#29445a}
+#page-detail .nbh-panel .nbh-heading h3{margin:0 0 4px;padding:0;border:0}
+.nbh-heading p,.nbh-local>p,.nbh-explore__head p{font-size:.89rem;line-height:1.55;color:#4b6170;margin:0}
+.nbh-split{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);align-items:start;gap:14px;margin-top:12px}
+.nbh-map,.nbh-local{border:1px solid #dfe9ed;border-radius:13px;overflow:hidden;min-width:0;background:#fff}
+.nbh-map__scene{position:relative;min-height:178px;isolation:isolate;display:grid;align-items:center}
+.nbh-map-art{position:absolute;width:100%;height:100%;inset:0;object-fit:cover;pointer-events:none;z-index:-1}
+.nbh-map__cover{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:7px;padding:16px;text-align:center;color:#223f56}
+.nbh-map__cover[hidden],.nbh-map__frame[hidden]{display:none}
+.nbh-map__icon{display:grid;place-items:center;width:37px;height:37px;border-radius:50%;background:#fff;color:#24516a;box-shadow:0 2px 6px #223a3f19}
+.nbh-map__cover strong{max-width:100%;font-size:.97rem;font-weight:710;background:#fff;border-radius:5px;padding:2px 7px;overflow-wrap:anywhere}
+.nbh-map__load{appearance:none;display:inline-flex;align-items:center;gap:4px;justify-content:center;min-height:40px;padding:7px 14px;border:1px solid #1e4863;border-radius:8px;color:#fff;background:#214c69;font:inherit;font-size:.86rem;font-weight:700;text-decoration:none;cursor:pointer}
+.nbh-map__load:hover,.nbh-map__load:focus-visible{background:#173a51;color:#fff}
+.nbh-map__load:focus-visible,.nbh-search:focus-visible{outline:2px solid #125788;outline-offset:3px}
+.nbh-map__frame iframe{display:block;width:100%;height:247px;border:0}
+.nbh-map__footer{padding:9px 11px;background:#fff}
+.nbh-map__footer p{font-size:.775rem;color:#4e6272;margin:0;line-height:1.42}
+.nbh-map__meta{display:flex;flex-wrap:wrap;column-gap:9px;align-items:center;color:#4e6272;font-size:.72rem}
+#page-detail .nbh-map__meta .detail-stay-link{padding:2px 0;font-size:inherit;min-height:24px}
+.nbh-local{padding:12px;background:#f8fafb}
+#page-detail .nbh-local h4{font-size:1rem;margin:0 0 3px}
+.nbh-searches{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-top:10px}
+.nbh-search{display:grid;grid-template-columns:18px minmax(0,1fr) 12px;gap:6px;align-items:center;min-height:43px;padding:6px 8px;border:1px solid #dbe6eb;border-radius:8px;background:#fff;color:#254c66;font-size:.81rem;font-weight:680;line-height:1.2;text-decoration:none;overflow-wrap:anywhere}
+.nbh-search:hover{border-color:#a6bbc9;background:#f2f7fa;color:#1b4058}
+.nbh-search svg{width:18px;height:18px;color:#416681}
+.nbh-arrow{font-size:.8rem;opacity:.85}
+.nbh-explore{margin-top:17px}
+#page-detail .nbh-explore__head h4{font-size:1.02rem;margin:0 0 3px}
+.nbh-group{border:1px solid #e0e9ee;border-radius:10px;overflow:hidden;margin-top:9px}
+#page-detail .nbh-group>h4{background:#f2f7f9;padding:8px 11px;margin:0;font-size:.855rem;color:#264e64}
+.nbh-tip{display:flex;justify-content:space-between;align-items:center;gap:8px 12px;padding:10px 11px;background:#fff}
+.nbh-tip+.nbh-tip{border-top:1px solid #e4edf1}
+.nbh-tip__copy{min-width:0}
+.nbh-tip__meta{display:block;color:#4d6273;font-size:.73rem;font-weight:650;margin-bottom:2px;line-height:1.3}
+#page-detail .nbh-tip h5{font-size:.9rem;line-height:1.3;color:#263f54;margin:0;font-weight:720}
+.nbh-tip p{font-size:.84rem;line-height:1.45;color:#455d70;margin:4px 0 0}
+.nbh-tip__links{display:flex;flex-wrap:wrap;gap:4px 8px}
+#page-detail .nbh-tip__links .detail-stay-link{white-space:nowrap;min-height:32px;font-size:.79rem}
+@media(max-width:760px){.nbh-split{grid-template-columns:minmax(0,1fr);gap:10px}.nbh-tip{align-items:flex-start}}
+@media(max-width:500px){.nbh-tip{flex-direction:column;gap:3px}.nbh-tip__links{justify-content:flex-start}.nbh-map__scene{min-height:155px}.nbh-map__frame iframe{height:212px}}
+@media(max-width:330px){.nbh-searches{grid-template-columns:minmax(0,1fr)}}
+.nbh-map__scene--loaded{min-height:0}
+.nbh-map__scene--loaded .nbh-map-art{display:none}

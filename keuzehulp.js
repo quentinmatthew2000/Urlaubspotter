@@ -35,9 +35,13 @@
 //  bestand consumeert die exacte values.
 // ============================================================
 
+const DATE_STEP=6;
+const LAST_QUESTION=8;
+const RESULTS_STEP=LAST_QUESTION+1;
+
 const state = {
     currentStep: 1,
-    totalSteps: 8,
+    dates: null,
     party: null,
     answers: {
         reisgezelschap: [],
@@ -638,7 +642,12 @@ document.addEventListener('DOMContentLoaded', () => {
         for(const key of Object.keys(partyFields))partyInput(key).value=String(saved.party[key]);
         state.party=saved.party;
         unknownPartyInput().checked=!!saved.party.unknown;
-        state.currentStep=saved.edit?1:8;
+        state.dates=saved.dates;
+        if(saved.dates){
+            dateInput('arrival').value=saved.dates.arrival;
+            dateInput('departure').value=saved.dates.departure;
+        }
+        state.currentStep=saved.edit?1:RESULTS_STEP;
     }
     const preset=new URLSearchParams(location.search);
     const valid=(n,v,key)=>v&&[...document.querySelectorAll('#step-'+n+' [data-value]')].some(el=>el.dataset.value===v)&&choiceHasSupply(key,v);
@@ -647,14 +656,24 @@ document.addEventListener('DOMContentLoaded', () => {
     const type=preset.get('what');
     const province=Object.hasOwn(SITE_DATA.labels.whereNL,orgWhere||'');
     const country=province||orgWhere==='nederland'?'netherlands':orgWhere||reg;
-    const pairs=[[1,preset.get('who')],[3,type],[5,country],[6,knownRange[reg]]];
+    const pairs=[[1,preset.get('who')],[3,type],[5,country],[7,knownRange[reg]]];
     for(const [number,value] of saved?[]:pairs){
         const key=getStepKey(number);
         if(valid(number,value,key))state.answers[key]=[value];
     }
     updateUI();
-    if(state.currentStep===8)showResults();
+    if(state.currentStep===RESULTS_STEP)showResults();
     attachEventListeners();
+    for(const key of ['arrival','departure']){
+        dateInput(key).addEventListener('input',()=>{
+            syncDateInputs();
+            document.getElementById('kh-step-error').hidden=true;
+        });
+    }
+    document.getElementById('kh-date-clear').addEventListener('click',()=>{
+        clearTravelDates();
+        dateInput('arrival').focus();
+    });
     unknownPartyInput().addEventListener('change',()=>{
         document.getElementById('kh-step-error').hidden=true;
         state.party=null;
@@ -685,7 +704,7 @@ function attachEventListeners() {
 
 function getStepKey(step) {
     return ({1:'reisgezelschap', 3:'vakantietype', 4:'budget', 5:'bestemming',
-             6:'ligging', 7:'faciliteiten'})[step];
+             7:'ligging', 8:'faciliteiten'})[step];
 }
 
 const partyFields = {adults:null,babies:'families-babies',children:'families-kids',teens:'families-teens',seniors:'seniors',pets:'pets'};
@@ -821,10 +840,73 @@ function handleCardClick(card) {
     renderStepOptions(state.currentStep);
 }
 
+const dateInput=key=>document.getElementById('kh-date-'+key);
+function localDateKey(date=new Date()){
+    return [String(date.getFullYear()).padStart(4,'0'),String(date.getMonth()+1).padStart(2,'0'),String(date.getDate()).padStart(2,'0')].join('-');
+}
+function civilDate(value){
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(value||''))return null;
+    const date=new Date(value+'T00:00:00Z');
+    return Number.isNaN(date.getTime())||date.toISOString().slice(0,10)!==value?null:date;
+}
+function travelDates(arrival,departure,today=localDateKey()){
+    return civilDate(arrival)&&civilDate(departure)&&arrival>=today&&departure>arrival?{arrival,departure}:null;
+}
+function travelDatesLabel(dates){
+    const formatter=new Intl.DateTimeFormat('nl-NL',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'});
+    const start=civilDate(dates.arrival),end=civilDate(dates.departure);
+    return formatter.formatRange?formatter.formatRange(start,end):formatter.format(start)+' – '+formatter.format(end);
+}
+function nightAfter(value){
+    const date=civilDate(value);
+    if(!date)return '';
+    date.setUTCDate(date.getUTCDate()+1);
+    const next=date.toISOString().slice(0,10);
+    return civilDate(next)?next:'';
+}
+function syncDateInputs(){
+    const a=dateInput('arrival'),d=dateInput('departure'),today=localDateKey();
+    a.min=today;
+    d.min=nightAfter(civilDate(a.value)&&a.value>=today?a.value:today);
+    a.removeAttribute('aria-invalid');d.removeAttribute('aria-invalid');
+    const hasDate=!!(a.value||d.value||a.validity.badInput||d.validity.badInput);
+    document.getElementById('kh-date-clear').hidden=!hasDate;
+    document.getElementById('btnNext').textContent=hasDate?'Volgende →':'Overslaan →';
+}
+function clearTravelDates(){
+    dateInput('arrival').value='';
+    dateInput('departure').value='';
+    state.dates=null;
+    document.getElementById('kh-step-error').hidden=true;
+    syncDateInputs();
+}
+function readTravelDates(){
+    const a=dateInput('arrival'),d=dateInput('departure');
+    if(!a.value&&!d.value&&!a.validity.badInput&&!d.validity.badInput){state.dates=null;return true;}
+    const valid=travelDates(a.value,d.value);
+    if(valid){state.dates=valid;return true;}
+    let input=d,message='Kies een vertrekdatum na je aankomst.';
+    if(!civilDate(a.value)){input=a;message='Vul je aankomstdatum in.';}
+    else if(a.value<localDateKey()){input=a;message='Kies een aankomstdatum vanaf vandaag.';}
+    else if(!civilDate(d.value)){message='Vul je vertrekdatum in.';}
+    input.setAttribute('aria-invalid','true');
+    const notice=document.getElementById('kh-step-error');
+    notice.textContent=message+' Nog niet zeker? Wis je reisdata om deze stap over te slaan.';
+    notice.hidden=false;
+    input.focus();
+    return false;
+}
+function showTravelDatesNote(el,dates){
+    if(!el)return;
+    el.hidden=!dates;
+    el.textContent=dates?'Jouw reisdata: '+travelDatesLabel(dates)+'. Controleer beschikbaarheid en prijzen voor deze data bij de aanbieder.':'';
+}
 function nextStep() {
     const stepKey = getStepKey(state.currentStep);
     if (state.currentStep === 2) {
         if(!readParty(true))return;
+    } else if (state.currentStep===DATE_STEP) {
+        if(!readTravelDates())return;
     } else if (state.answers[stepKey].length === 0) {
         const notice = document.getElementById('kh-step-error');
         notice.textContent='Kies minstens één optie of kies ‘Geen voorkeur’.';
@@ -832,7 +914,7 @@ function nextStep() {
         return;
     }
     state.currentStep++;
-    if (state.currentStep === 8) showResults();
+    if (state.currentStep === RESULTS_STEP) showResults();
     updateUI();
 }
 
@@ -844,7 +926,7 @@ function updateUI() {
     document.querySelectorAll('.step').forEach(s => s.classList.remove('active'));
     document.getElementById(`step-${state.currentStep}`).classList.add('active');
 
-    const displayedSteps = state.totalSteps - 1;
+    const displayedSteps = LAST_QUESTION;
     const progress = Math.min(state.currentStep, displayedSteps) / displayedSteps * 100;
     document.getElementById('progressFill').style.width = progress + '%';
     const counter = document.getElementById('stepCounter');
@@ -857,19 +939,20 @@ function updateUI() {
     const navEl = document.getElementById('navButtons');
     btnPrev.disabled = state.currentStep === 1;
 
-    if (state.currentStep === 8) {
+    if (state.currentStep === RESULTS_STEP) {
         navEl.style.display = 'none';
     } else {
         navEl.style.display = 'flex';
         btnPrev.textContent = '← Terug';
-        btnNext.textContent = state.currentStep === 7 ? 'Zie resultaten →' : 'Volgende →';
+        btnNext.textContent = state.currentStep === LAST_QUESTION ? 'Zie resultaten →' : 'Volgende →';
         if(state.currentStep===2)readParty(false);
+        else if(state.currentStep===DATE_STEP)syncDateInputs();
         else renderStepOptions(state.currentStep);
     }
     renderSelectionSummary();
     const heading=document.querySelector('.step.active h2');
     if(heading&&document.activeElement!==document.body){heading.focus({preventScroll:true});heading.scrollIntoView({block:'start'});}
-    document.querySelector('.progress-bar')?.setAttribute('aria-valuenow',String(Math.min(state.currentStep,7)));
+    document.querySelector('.progress-bar')?.setAttribute('aria-valuenow',String(Math.min(state.currentStep,displayedSteps)));
     document.getElementById('kh-step-error').hidden=true;
 }
 
@@ -896,7 +979,7 @@ function matchesDimension(p,key,value,party){
 }
 function contextOffers(step, answers=state.answers, party=state.party, includeUnknownBudget=true){
     const groups=realChoices(effectivePartyGroups(answers.reisgezelschap,party));
-    const dimensions=[[3,'vakantietype'],[4,'budget'],[5,'bestemming'],[6,'ligging']]
+    const dimensions=[[3,'vakantietype'],[4,'budget'],[5,'bestemming'],[7,'ligging']]
         .filter(([n])=>n<step)
         .map(([,key])=>[key,realChoices(answers[key])]).filter(([,values])=>values.length);
     return accommodations.filter(p=>p.photo&&(step===1||matchesAudience(p,groups))
@@ -1126,6 +1209,10 @@ function renderSelectionSummary() {
 
     const chips = [];
     for (let s = 1; s < state.currentStep; s++) {
+        if(s===DATE_STEP&&state.dates){
+            chips.push(travelDatesLabel(state.dates));
+            continue;
+        }
         if(s===2 && state.party?.unknown){
             chips.push('Aantal reizigers nog onbekend');
             continue;
@@ -1143,7 +1230,7 @@ function renderSelectionSummary() {
     if (chips.length === 0) return;
 
     const summary = document.createElement('div');
-    const isResults=state.currentStep===8;
+    const isResults=state.currentStep===RESULTS_STEP;
     summary.className='selection-summary'+(isResults?' kh-results-choices':'');
     if(isResults){summary.setAttribute('role','group');summary.setAttribute('aria-label','Jouw gekozen voorkeuren');}
     const label=isResults?'Jouw keuzes:':'Jouw keuzes tot nu toe:';
@@ -1351,8 +1438,9 @@ function showResults() {
     const size=topSize(number);
     all.textContent=size>=3?'Bekijk jouw Top '+size
         :size===2?'Bekijk beide passende accommodaties':'Bekijk de passende accommodatie';
-    if(number)all.href='Passende-accommodaties.html'+encodeSearchState(state.answers,state.party);
+    if(number)all.href='Passende-accommodaties.html'+encodeSearchState(state.answers,state.party,false,state.dates);
     else all.removeAttribute('href');
+    showTravelDatesNote(document.getElementById('kh-results-dates'),state.dates);
     const groupSummary=document.getElementById('kh-results-party');
     const party=state.party;
     groupSummary.hidden=!(party?.total||party?.unknown);
@@ -1362,7 +1450,7 @@ function showResults() {
         groupSummary.textContent=personCount(party.total)+' · '+partyBreakdown(party)
             +(party.pets?' · '+petCount(party.pets):'')
             +(party.split?' · We kijken naar één verblijf én naar kamers op hetzelfde adres.':'')
-            + ' Je checkt beschikbaarheid bij de aanbieder.';
+            + (state.dates?'':' Je checkt beschikbaarheid bij de aanbieder.');
     }
     if (scored.length === 0) {
         // Edge: alle accos uitgesloten of <40%. Toon een eerlijke
@@ -1475,11 +1563,22 @@ function resultCard(acc,{exactIds,reviewIds,hasFacilities,party,budget}) {
 }
 
 const SEARCH_KEYS=['reisgezelschap','vakantietype','budget','bestemming','ligging','faciliteiten'];
-function encodeSearchState(answers,party,edit=false){
+function addTravelDates(params,dates){
+    if(dates){params.set('aankomst',dates.arrival);params.set('vertrek',dates.departure);}
+}
+function detailForDates(acc,dates){
+    const base=USCatalog.detail(acc);
+    if(!dates)return base;
+    const url=new URL(base,location.href);
+    addTravelDates(url.searchParams,dates);
+    return url.href;
+}
+function encodeSearchState(answers,party,edit=false,dates=null){
     const params=new URLSearchParams();
     SEARCH_KEYS.forEach(key=>(answers[key]||[]).forEach(v=>params.append(key,v)));
     if(party?.unknown)params.set('aantal','onbekend');
     else for(const key of Object.keys(partyFields))if(party?.[key]>0)params.set(key,String(party[key]));
+    addTravelDates(params,dates);
     if(edit)params.set('bewerken','1');
     return '#zoek?'+params.toString();
 }
@@ -1504,10 +1603,11 @@ function readSearchState(hash=location.hash){
     party.total=party.adults+party.babies+party.children+party.teens+party.seniors;
     if(unknown)party.unknown=true;
     if((!unknown&&!party.total)||party.total>99||!SEARCH_KEYS.every(key=>search.has(key)))return null;
-    return {answers,party:partyWithRooms(answers.reisgezelschap,party),edit:search.get('bewerken')==='1'};
+    return {answers,party:partyWithRooms(answers.reisgezelschap,party),
+        dates:travelDates(search.get('aankomst'),search.get('vertrek')),edit:search.get('bewerken')==='1'};
 }
 const MATCH_STAY_LABELS={hotel:'Hotel of resort',camping:'Camping','holiday-park':'Vakantiepark',hostel:'Hostel'};
-function compactMatchCard(acc,party,rank,featured=false){
+function compactMatchCard(acc,party,rank,featured=false,dates=null){
     const type=acc.rawFacilities?.includes('hostel')?'Hostel':MATCH_STAY_LABELS[acc.type];
     const location=[acc.town||acc.location,COUNTRY_LABELS[acc.country]].filter(Boolean).join(', ');
     const tier=valueLabels[confirmedTier(acc)];
@@ -1530,7 +1630,7 @@ function compactMatchCard(acc,party,rank,featured=false){
         +'<span title="Inschatting op basis van je keuzes" class="kh-compact-score is-'+strength+'"><strong>'+score+'%</strong> '+matchLabel.toLowerCase()+'</span></div>'
         +groupCardNote(acc.groupMatch,party)
         +highlight+USCatalog.comparison(acc)
-        +'<a href="'+USCatalog.detail(acc)+'" class="kh-compact-more" aria-label="Bekijk verblijf: '+acc.title+'">Bekijk verblijf <span aria-hidden="true">→</span></a></div></div>';
+        +'<a href="'+USCatalog.esc(detailForDates(acc,dates))+'" class="kh-compact-more" aria-label="Bekijk verblijf: '+acc.title+'">Bekijk verblijf <span aria-hidden="true">→</span></a></div></div>';
     return card;
 }
 function renderAllMatches(){
@@ -1544,12 +1644,14 @@ function renderAllMatches(){
         byId('kh-edit-link').textContent='Start de keuzehulp';
         return;
     }
-    const {answers,party}=saved;
-    byId('kh-back-link').href='Keuzehulp.html'+encodeSearchState(answers,party);
-    byId('kh-edit-link').href='Keuzehulp.html'+encodeSearchState(answers,party,true);
+    const {answers,party,dates}=saved;
+    byId('kh-back-link').href='Keuzehulp.html'+encodeSearchState(answers,party,false,dates);
+    byId('kh-edit-link').href='Keuzehulp.html'+encodeSearchState(answers,party,true,dates);
+    showTravelDatesNote(byId('kh-top-dates'),dates);
     const labels=[
         party.unknown?'Aantal reizigers nog onbekend':personCount(party.total),
         ...(party.pets?[petCount(party.pets)]:[]),
+        ...(dates?[travelDatesLabel(dates)]:[]),
         ...SEARCH_KEYS.flatMap(key=>realChoices(key==='reisgezelschap'
             ? effectivePartyGroups(answers[key],party):answers[key]).map(v=>valueLabels[v]))
     ];
@@ -1592,7 +1694,7 @@ function renderAllMatches(){
         pageMatches.forEach((acc,index)=>{
             const featured=page===1&&index===0;
             if(index===(page===1?1:0))grid.append(more);
-            const card=compactMatchCard(acc,party,first+index+1,featured);
+            const card=compactMatchCard(acc,party,first+index+1,featured,dates);
             card.querySelector('img')?.addEventListener('error',()=>{
                 if(viewId!==id||!card.isConnected)return;
                 card.remove();
@@ -1621,13 +1723,14 @@ function renderAllMatches(){
 
 function goToDetail(id) {
     const park = accommodations.find(a => a.id === id);
-    if (park) window.location.href = USCatalog.detail(park);
+    if (park) window.location.href = detailForDates(park,state.dates);
 }
 
 function restartFlow() {
     state.currentStep = 1;
     if(readSearchState())history.replaceState(null,'',location.pathname+location.search);
     state.party=null;
+    clearTravelDates();
     unknownPartyInput().checked=false;
     Object.keys(partyFields).forEach(key=>{partyInput(key).value='0';partyInput(key).removeAttribute('aria-invalid');});
     Object.keys(state.answers).forEach(k => state.answers[k] = []);

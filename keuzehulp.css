@@ -87,7 +87,7 @@ body {
     background: var(--brand, #1e4574);        /* solid coastal navy, geen gradient */
     border-radius: 999px;
     transition: width 0.45s cubic-bezier(0.4, 0, 0.2, 1);
-    width: 14.28%;
+    width: 12.5%;
 }
 .progress-text {
     display: flex;
@@ -890,3 +890,37 @@ body {
 @media (max-width:520px) {
   .kh-dest-pick-list {grid-template-columns:repeat(2,minmax(0,1fr))}
 }
+
+/* Optional travel dates: preference only, never inventory. */
+.kh-date-box {
+    min-inline-size:0;
+    margin:22px 0 0;
+    padding:14px 18px 16px;
+    background:#f7f9fc;
+    border:1px solid #dce5ef;
+    border-radius:16px;
+}
+.kh-date-box legend { padding:0 6px; color:var(--text,#1b2b41); font-weight:750; }
+.kh-date-box legend span { margin-inline-start:5px; font-size:.78rem; font-weight:550; color:var(--text-muted,#5a6478); }
+.kh-date-fields { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; }
+.kh-date-fields label { display:grid; gap:7px; min-width:0; color:var(--text,#1b2b41); font-size:.88rem; font-weight:650; }
+.kh-date-fields input {
+    width:100%; min-width:0; min-height:46px; box-sizing:border-box; padding:9px 11px;
+    border:1px solid #aebfd1; border-radius:10px; background:white;
+    font:inherit; font-size:1rem; color:#203650;
+}
+.kh-date-fields input:focus-visible,.kh-date-clear:focus-visible { outline:2px solid #1e4574; outline-offset:2px; }
+.kh-date-fields input[aria-invalid="true"] { border-color:#922a27; }
+.kh-date-footer { display:flex; flex-wrap:wrap; align-items:center; gap:7px 16px; margin-top:10px; }
+.kh-date-footer p { margin:0; color:var(--text-muted,#5a6478); font-size:.84rem; line-height:1.55; }
+.kh-date-clear {
+    min-height:44px; padding:6px 0; border:0; background:none; color:var(--brand,#1e4574);
+    font:inherit; font-size:.85rem; font-weight:700; text-decoration:underline;
+    text-underline-offset:3px; cursor:pointer;
+}
+.kh-date-result-note {
+    margin:10px 0 16px; padding:10px 12px; border-radius:10px; background:#edf3fa;
+    color:#274563; font-size:.88rem; line-height:1.55;
+}
+.kh-date-result-note[hidden],.kh-date-clear[hidden] { display:none!important; }
+@media (max-width:375px) { .kh-date-fields { grid-template-columns:1fr; gap:12px; } }
