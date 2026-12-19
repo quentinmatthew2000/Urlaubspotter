@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Urlaubspotter — Keuzehulp</title>
     <link rel="stylesheet" href="site.css?v=20261218-menu1">
-    <link rel="stylesheet" href="keuzehulp.css?v=20261219-spakaart1">
+    <link rel="stylesheet" href="keuzehulp.css?v=20261219-topkeuze1">
 <style>.option-card[hidden],.kh-context-note[hidden]{display:none!important}</style>
 </head>
 <body data-no-searchnav>
@@ -55,6 +55,10 @@
             <div id="step-2" class="step">
                 <h2 tabindex="-1">Met hoeveel personen gaan jullie?</h2>
                 <p class="subtitle" id="kh-party-help">Tel iedereen één keer mee. Huisdieren geef je apart op.</p>
+                <label class="kh-unknown-choice" id="kh-unknown-row">
+                    <input type="checkbox" id="kh-party-unknown" aria-describedby="kh-unknown-note">
+                    <span><strong>Dat weten we nog niet</strong><small id="kh-unknown-note">Ga verder zonder te filteren op het aantal reizigers.</small></span>
+                </label>
                 <div class="kh-party-fields" aria-describedby="kh-party-help">
                     <div class="kh-party-row">
                         <label id="kh-party-label-adults" for="kh-party-adults">Volwassenen</label>
@@ -269,7 +273,7 @@
     <script src="keuzehulp-data.js?v=20261217-fotos3"></script>
     <script src="detail-stays.js?v=20261219-breed1"></script>
     <script src="detail-info-data.js?v=20261219-uitgaan1"></script>
-    <script src="keuzehulp.js?v=20261219-spakaart1"></script>
+    <script src="keuzehulp.js?v=20261219-topkeuze1"></script>
     <script>renderHeader('keuzehulp');</script>
 </body>
 </html>

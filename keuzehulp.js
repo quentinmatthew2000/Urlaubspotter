@@ -639,6 +639,7 @@ document.addEventListener('DOMContentLoaded', () => {
         state.answers=saved.answers;
         for(const key of Object.keys(partyFields))partyInput(key).value=String(saved.party[key]);
         state.party=saved.party;
+        unknownPartyInput().checked=!!saved.party.unknown;
         state.currentStep=saved.edit?1:8;
     }
     const preset=new URLSearchParams(location.search);
@@ -656,6 +657,11 @@ document.addEventListener('DOMContentLoaded', () => {
     updateUI();
     if(state.currentStep===8)showResults();
     attachEventListeners();
+    unknownPartyInput().addEventListener('change',()=>{
+        document.getElementById('kh-step-error').hidden=true;
+        state.party=null;
+        readParty(false);
+    });
     document.querySelectorAll('.kh-party-button').forEach(button=>{
         button.addEventListener('click',()=>{
             if(button.getAttribute('aria-disabled')==='true'||button.closest('.kh-party-row').hidden)return;
@@ -682,6 +688,7 @@ function getStepKey(step) {
 
 const partyFields = {adults:null,babies:'families-babies',children:'families-kids',teens:'families-teens',seniors:'seniors',pets:'pets'};
 const partyInput = key => document.getElementById('kh-party-'+key);
+const unknownPartyInput = () => document.getElementById('kh-party-unknown');
 function visiblePartyKeys(groups){
     const visible=new Set(Object.entries(partyFields).filter(([,tag])=>tag&&groups.includes(tag)).map(([k])=>k));
     const adultIntent=['volwassenen','friends','couples','solo'].some(v=>groups.includes(v));
@@ -714,19 +721,26 @@ function readParty(validate) {
     const values={};
     const notice=document.getElementById('kh-step-error');
     const groups=state.answers.reisgezelschap, visible=visiblePartyKeys(groups), fixed=soloFixed(groups);
+    const unknownInput=unknownPartyInput();
+    document.getElementById('kh-unknown-row').hidden=fixed;
+    if(fixed)unknownInput.checked=false;
+    const unknown=!!unknownInput.checked;
     let invalid=null, missing=null;
     for(const key of Object.keys(partyFields)){
         const control=partyInput(key), row=control.closest('.kh-party-row');
-        row.hidden=!visible.has(key);
+        row.hidden=unknown||!visible.has(key);
         control.removeAttribute('aria-invalid');
-        if(row.hidden){control.value='0';values[key]=0;continue;}
+        if(!visible.has(key)){control.value='0';values[key]=0;continue;}
+        if(unknown){values[key]=0;continue;}
         if(fixed&&key==='adults')control.value='1';
         const n=control.valueAsNumber;
         if(!Number.isInteger(n) || n<0 || n>99){if(!invalid)invalid=control;}
         if(n===0&&!missing&&(groups.includes(partyFields[key])||(key==='adults'&&groups.includes('volwassenen'))))missing=control;
         values[key]=Number.isInteger(n)&&n>=0&&n<=99?n:0;
     }
-    document.getElementById('kh-party-help').textContent=fixed
+    document.getElementById('kh-party-help').textContent=unknown
+        ? 'Je reisgezelschap blijft meetellen, ook als jullie het aantal nog niet weten.'
+        : fixed
         ? (visible.has('pets')?'Je reist alleen. Geef je huisdieren apart op.':'Je reist alleen, dus we tellen één persoon.')
         : visible.has('pets')?'Tel iedereen één keer mee. Huisdieren geef je apart op.'
         : visible.size===1&&visible.has('adults')?'Tel jezelf mee bij het aantal volwassenen.':
@@ -744,7 +758,12 @@ function readParty(validate) {
         plus.tabIndex=locked?-1:0;
     }
     const line=document.getElementById('kh-party-total');
+    line.hidden=unknown;
     line.textContent=(total?personCount(total)+' in totaal':'Voeg minstens één persoon toe.')+(pets?' · '+petCount(pets):'');
+    if(unknown){
+        if(validate)state.party={...values,total:0,unknown:true};
+        return validate?true:undefined;
+    }
     if(!validate)return;
     if(invalid || missing || !total || total>99){
         const firstPerson=Object.keys(partyFields).find(k=>visible.has(k)&&k!=='pets');
@@ -775,6 +794,7 @@ function handleCardClick(card) {
     state.answers[stepKey] = current;
     if(stepKey==='reisgezelschap'){
         state.party=null;
+        if(soloFixed(current))unknownPartyInput().checked=false;
         const allowed=visiblePartyKeys(current);
         for(const key of Object.keys(partyFields)){if(!allowed.has(key))partyInput(key).value='0';}
     }
@@ -950,6 +970,10 @@ function renderSelectionSummary() {
 
     const chips = [];
     for (let s = 1; s < state.currentStep; s++) {
+        if(s===2 && state.party?.unknown){
+            chips.push('Aantal reizigers nog onbekend');
+            continue;
+        }
         if(s===2 && state.party?.total){
             chips.push(personCount(state.party.total));
             if(state.party.pets)chips.push(petCount(state.party.pets));
@@ -1076,6 +1100,9 @@ function chooseResults(answers, party=state.party) {
         exactIds, reviewIds, hasFacilities: desired.length > 0};
 }
 
+function topSize(count){
+    return [15,10,5,3].find(size=>count>=size)??count;
+}
 function showResults() {
     const resultsContainer = document.getElementById('accommodationResults');
     const matchText = document.getElementById('matchText');
@@ -1084,13 +1111,17 @@ function showResults() {
     const all=document.getElementById('kh-all-link');
     const number=exactIds.size;
     all.hidden=!number;
-    all.textContent='Toon alle passende accommodaties ('+number+')';
+    const size=topSize(number);
+    all.textContent=size>=3?'Bekijk jouw Top '+size
+        :size===2?'Bekijk beide passende accommodaties':'Bekijk de passende accommodatie';
     if(number)all.href='Passende-accommodaties.html'+encodeSearchState(state.answers,state.party);
     else all.removeAttribute('href');
     const groupSummary=document.getElementById('kh-results-party');
     const party=state.party;
-    groupSummary.hidden=!party?.total;
-    if(party?.total){
+    groupSummary.hidden=!(party?.total||party?.unknown);
+    if(party?.unknown){
+        groupSummary.textContent='We zoeken op jullie voorkeuren, nog niet op het aantal reizigers.';
+    }else if(party?.total){
         groupSummary.textContent=personCount(party.total)+' · '+partyBreakdown(party)
             +(party.pets?' · '+petCount(party.pets):'')
             +'. De genoemde capaciteit is geen bevestiging van beschikbaarheid.';
@@ -1114,8 +1145,9 @@ function showResults() {
         return;
     }
 
-    const preview=scored.filter(p=>exactIds.has(p.id)||reviewIds.has(p.id));
-    const shortlist=preview.length?preview:scored;
+    const preview=scored.filter(p=>exactIds.has(p.id));
+    const review=scored.filter(p=>reviewIds.has(p.id));
+    const shortlist=preview.length?preview:review.length?review:scored;
     const renderCard=acc=>resultCard(acc,{exactIds,reviewIds,hasFacilities,party,budget:state.answers.budget});
 
     let next = 0;
@@ -1141,7 +1173,7 @@ function showResults() {
         }, {once:true});
         resultsContainer.append(card);
     }
-    for (let i=0; i<Math.min(6,shortlist.length); i++) addCard();
+    for (let i=0; i<Math.min(3,shortlist.length); i++) addCard();
     updateSummary();
 }
 
@@ -1209,7 +1241,8 @@ const SEARCH_KEYS=['reisgezelschap','vakantietype','budget','bestemming','liggin
 function encodeSearchState(answers,party,edit=false){
     const params=new URLSearchParams();
     SEARCH_KEYS.forEach(key=>(answers[key]||[]).forEach(v=>params.append(key,v)));
-    for(const key of Object.keys(partyFields))if(party?.[key]>0)params.set(key,String(party[key]));
+    if(party?.unknown)params.set('aantal','onbekend');
+    else for(const key of Object.keys(partyFields))if(party?.[key]>0)params.set(key,String(party[key]));
     if(edit)params.set('bewerken','1');
     return '#zoek?'+params.toString();
 }
@@ -1224,18 +1257,20 @@ function readSearchState(hash=location.hash){
     answers.budget=answers.budget.filter(v=>priceChoices.includes(v));
     if(!answers.budget.length)answers.budget=['geen-voorkeur'];
     const visible=visiblePartyKeys(answers.reisgezelschap);
+    const unknown=search.get('aantal')==='onbekend'&&!soloFixed(answers.reisgezelschap);
     const party={};
     for(const key of Object.keys(partyFields)){
         const n=Number(search.get(key));
-        party[key]=visible.has(key)&&Number.isInteger(n)&&n>=0&&n<=99?n:0;
+        party[key]=!unknown&&visible.has(key)&&Number.isInteger(n)&&n>=0&&n<=99?n:0;
     }
     if(soloFixed(answers.reisgezelschap))party.adults=1;
     party.total=party.adults+party.babies+party.children+party.teens+party.seniors;
-    if(!party.total||party.total>99||!SEARCH_KEYS.every(key=>search.has(key)))return null;
+    if(unknown)party.unknown=true;
+    if((!unknown&&!party.total)||party.total>99||!SEARCH_KEYS.every(key=>search.has(key)))return null;
     return {answers,party,edit:search.get('bewerken')==='1'};
 }
 const MATCH_STAY_LABELS={hotel:'Hotel of resort',camping:'Camping','holiday-park':'Vakantiepark',hostel:'Hostel'};
-function compactMatchCard(acc,party){
+function compactMatchCard(acc,party,rank,featured=false){
     const type=acc.rawFacilities?.includes('hostel')?'Hostel':MATCH_STAY_LABELS[acc.type];
     const location=[acc.town||acc.location,COUNTRY_LABELS[acc.country]].filter(Boolean).join(', ');
     const tier=valueLabels[confirmedTier(acc)];
@@ -1245,10 +1280,13 @@ function compactMatchCard(acc,party){
     const wishes=acc.facilityHits.slice(0,2).map(v=>USCatalog.esc(valueLabels[v]||v));
     const highlight=wishes.length?'<p class="kh-compact-wishes"><strong>Past bij je wensen:</strong> '+wishes.join(' · ')+'</p>':'';
     const card=document.createElement('article');
-    card.className='kh-compact-card';
+    card.className='kh-compact-card'+(featured?' is-top-featured':'');
     card.dataset.id=String(acc.id);
-    card.innerHTML='<div class="kh-compact-body"><div class="kh-compact-photo">'+image+'</div>'
-        +'<div class="kh-compact-info"><div class="kh-compact-meta">'+(type?'<span>'+type+'</span>':'')
+    card.innerHTML='<div class="kh-compact-body"><div class="kh-compact-photo">'+image
+        +'<span class="kh-top-rank" aria-label="Plaats '+rank+'">'+rank+'</span></div>'
+        +'<div class="kh-compact-info">'
+        +(featured?'<span class="kh-top-feature-label">'+(rank===1?'Beste match voor jou':'Uitgelicht')+'</span>':'')
+        +'<div class="kh-compact-meta">'+(type?'<span>'+type+'</span>':'')
         +(tier?'<span>'+tier+'</span>':'')+'</div>'
         +'<h2 id="kh-name-'+acc.id+'">'+acc.title+'</h2><p class="kh-compact-location">'+location+'</p>'
         +'<div class="kh-compact-matches">'+USCatalog.badge(acc)
@@ -1273,7 +1311,8 @@ function renderAllMatches(){
     byId('kh-back-link').href='Keuzehulp.html'+encodeSearchState(answers,party);
     byId('kh-edit-link').href='Keuzehulp.html'+encodeSearchState(answers,party,true);
     const labels=[
-        personCount(party.total),...(party.pets?[petCount(party.pets)]:[]),
+        party.unknown?'Aantal reizigers nog onbekend':personCount(party.total),
+        ...(party.pets?[petCount(party.pets)]:[]),
         ...SEARCH_KEYS.flatMap(key=>realChoices(key==='reisgezelschap'
             ? effectivePartyGroups(answers[key],party):answers[key]).map(v=>valueLabels[v]))
     ];
@@ -1282,9 +1321,19 @@ function renderAllMatches(){
         const chip=document.createElement('span');chip.className='selection-chip';chip.textContent=label;chips.append(chip);
     }
     const {scored,exactIds}=chooseResults(answers,party);
-    const matches=scored.filter(p=>exactIds.has(p.id));
+    const size=topSize(exactIds.size);
+    const matches=scored.filter(p=>exactIds.has(p.id)).slice(0,size);
+    const heading=byId('kh-all-title');
+    if(size>=3){
+        heading.textContent='Jouw Top '+size+' accommodaties';
+        document.title='Jouw Top '+size+' accommodaties | Urlaubspotter';
+    }
+    const introduction=document.querySelector('.kh-top-intro');
+    if(size===1)introduction.textContent='Dit verblijf past het beste bij wat je zoekt.';
+    if(!size)introduction.hidden=true;
+    byId('kh-top-note').hidden=!party.unknown;
     const pager=document.querySelector('.kh-match-pages'),prev=byId('kh-page-prev'),next=byId('kh-page-next');
-    const perPage=6;
+    const perPage=5;
     let page=1, viewId=0;
     function paint(focus){
         const id=++viewId;
@@ -1294,15 +1343,30 @@ function renderAllMatches(){
             : matches.length===1?'1 passende accommodatie':matches.length+' passende accommodaties';
         grid.replaceChildren();
         status.textContent=matches.length?summary:'Geen passende accommodaties met deze keuzes. Pas je zoekopdracht aan.';
-        for(const acc of matches.slice(first,last)){
-            const card=compactMatchCard(acc,party);
+        const pageMatches=matches.slice(first,last);
+        const more=document.createElement('header');
+        more.className='kh-top-more-heading';
+        more.innerHTML='<h2>'+(page===1?'Ook een goede keuze':'Meer uit jouw selectie')+'</h2>';
+        pageMatches.forEach((acc,index)=>{
+            const featured=page===1&&index===0;
+            if(index===(page===1?1:0))grid.append(more);
+            const card=compactMatchCard(acc,party,first+index+1,featured);
             card.querySelector('img')?.addEventListener('error',()=>{
                 if(viewId!==id||!card.isConnected)return;
                 card.remove();
-                if(!grid.children.length)status.textContent='De foto’s op deze pagina laden niet.';
+                const remaining=[...grid.querySelectorAll('.kh-compact-card')];
+                if(featured&&remaining.length){
+                    remaining[0].classList.add('is-top-featured');
+                    if(more.isConnected)more.before(remaining[0]);
+                    const label=document.createElement('span');
+                    label.className='kh-top-feature-label';label.textContent='Uitgelicht';
+                    remaining[0].querySelector('.kh-compact-info').prepend(label);
+                }
+                if(remaining.length<=(page===1?1:0))more.remove();
+                if(!remaining.length)status.textContent='De foto’s op deze pagina laden niet.';
             },{once:true});
             grid.append(card);
-        }
+        });
         pager.hidden=max<2;
         prev.disabled=page<=1;next.disabled=page>=max;
         byId('kh-page-count').textContent='Pagina '+page+' van '+max;
@@ -1322,6 +1386,7 @@ function restartFlow() {
     state.currentStep = 1;
     if(readSearchState())history.replaceState(null,'',location.pathname+location.search);
     state.party=null;
+    unknownPartyInput().checked=false;
     Object.keys(partyFields).forEach(key=>{partyInput(key).value='0';partyInput(key).removeAttribute('aria-invalid');});
     Object.keys(state.answers).forEach(k => state.answers[k] = []);
     document.querySelectorAll('.option-card').forEach(c => c.classList.remove('selected'));

@@ -6,7 +6,7 @@
   <meta name="robots" content="noindex,follow">
   <title>Passende accommodaties | Urlaubspotter</title>
   <link rel="stylesheet" href="site.css?v=20261218-menu1">
-  <link rel="stylesheet" href="keuzehulp.css?v=20261219-spakaart1">
+  <link rel="stylesheet" href="keuzehulp.css?v=20261219-selectie1">
 </head>
 <body data-no-searchnav data-kh-view="all">
   <header class="site-header"><div class="inner"></div></header>
@@ -14,23 +14,29 @@
     <div class="kh-shell kh-match-page">
       <header class="kh-grid-header" aria-labelledby="kh-all-title">
         <div class="kh-grid-heading">
-          <span class="kh-grid-kicker">Urlaubspotter · Keuzehulp</span>
+          <span class="kh-grid-kicker">Jouw persoonlijke selectie</span>
           <h1 id="kh-all-title">Accommodaties die bij je passen</h1>
+          <p class="kh-top-intro">De beste match staat bovenaan. Daaronder zie je welke verblijven ook goed bij je wensen passen.</p>
           <p class="kh-match-status" id="kh-all-status" tabindex="-1" aria-live="polite"></p>
+          <p class="kh-top-note" id="kh-top-note" hidden>Het aantal reizigers is nog niet meegenomen. Controleer de capaciteit zodra jullie weten met hoeveel je bent.</p>
         </div>
-        <a class="kh-edit-search" id="kh-edit-link" href="Keuzehulp.html">Keuzes aanpassen <span aria-hidden="true">→</span></a>
       </header>
-      <details class="kh-grid-filters" id="kh-filters">
-        <summary>Jouw keuzes</summary>
-        <div class="kh-match-chips" id="kh-all-chips"></div>
-      </details>
       <div class="kh-compact-grid" id="kh-all-grid" aria-label="Passende accommodaties"></div>
       <nav class="kh-match-pages" aria-label="Resultaatpagina’s" hidden>
         <button type="button" class="btn btn-secondary" id="kh-page-prev">← Vorige</button>
         <span id="kh-page-count"></span>
         <button type="button" class="btn btn-secondary" id="kh-page-next">Volgende →</button>
       </nav>
-      <p class="kh-match-back"><a id="kh-back-link" href="Keuzehulp.html">← Terug naar de keuzehulp</a></p>
+      <aside class="kh-top-foot" aria-label="Je selectie aanpassen">
+        <details class="kh-grid-filters" id="kh-filters">
+          <summary>Waar is deze selectie op gebaseerd?</summary>
+          <div class="kh-match-chips" id="kh-all-chips"></div>
+        </details>
+        <div class="kh-top-foot-actions">
+          <a class="kh-edit-search" id="kh-edit-link" href="Keuzehulp.html">Keuzes aanpassen <span aria-hidden="true">→</span></a>
+          <a class="kh-top-back" id="kh-back-link" href="Keuzehulp.html">Terug naar de keuzehulp</a>
+        </div>
+      </aside>
       <noscript><p>Schakel JavaScript in om je resultaten te bekijken.</p></noscript>
     </div>
   </main>
@@ -40,7 +46,7 @@
     <script src="keuzehulp-data.js?v=20261217-fotos3"></script>
     <script src="detail-stays.js?v=20261219-breed1"></script>
     <script src="detail-info-data.js?v=20261219-uitgaan1"></script>
-    <script src="keuzehulp.js?v=20261219-spakaart1"></script>
+    <script src="keuzehulp.js?v=20261219-selectie1"></script>
   <script>renderHeader('keuzehulp');</script>
 </body>
 </html>
