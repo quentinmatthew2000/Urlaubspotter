@@ -95,7 +95,32 @@ window.USDiscover = (() => {
          title:'Woestijn en Rode Zee met vrienden',category:'Actief op pad in Egypte',
          intro:'Verblijven in El Gouna met excursies in de regio. De activiteit boek je apart; check de voorwaarden en het actuele reisadvies voor de exacte route.',
          fit:a=>a.country==='egypte'&&a.who.includes('friends')&&a.rawFacilities.includes('woestijnexcursies-nabij')&&!!a.photo,
-         guide:'actief-rode-zee-met-vrienden',tips:['Vraag bij een georganiseerde quadexcursie naar route, leeftijdsgrenzen, bescherming en dekking van je reisverzekering.','Bekijk het officiële reisadvies voor de hele route, niet alleen voor de plaats waar je slaapt. Combineer een excursiedag eventueel met een rustigere dag aan het water.']}
+         guide:'actief-rode-zee-met-vrienden',tips:['Vraag bij een georganiseerde quadexcursie naar route, leeftijdsgrenzen, bescherming en dekking van je reisverzekering.','Bekijk het officiële reisadvies voor de hele route, niet alleen voor de plaats waar je slaapt. Combineer een excursiedag eventueel met een rustigere dag aan het water.']},
+        {key:'istrie-met-kind-en-hond',icon:'pet',types:['camping','holiday-park'],audiences:['pets','families-kids','families-babies','families-teens'],href:'thema.html?thema=istrie-met-kind-en-hond',
+         title:'Samen kamperen in Istrië: kind én hond mee',category:'Kroatische kust met het gezin',cover:'park-maistra-camping-vestar',
+         intro:'Vergelijk campings met stacaravans, plekken voor eigen kampeermiddelen en duidelijke regels voor de hond.',
+         fit:a=>a.country==='kroatie'&&a.who.includes('families-kids')&&a.who.includes('pets')&&a.rawFacilities.includes('hond-toegestaan')&&!!a.photo,
+         guide:'istrie-camping-met-kind-en-hond',tips:['Een hond op het terrein is iets anders dan een hond in je huurhuis. Controleer het specifieke type en stranddeel.','Kijk ook naar zwembadseizoen, ondiep kinderwater en de looproute vanaf je eigen verblijf.']}
+        ,{key:'spanje-huisje-voor-twee',icon:'camping',types:['camping','glamping'],audiences:['couples'],href:'thema.html?thema=spanje-huisje-voor-twee',cover:'park-camping-altomira-navajas',
+         title:'Samen buiten slapen in Spanje',category:'Van eenvoudige tent tot eigen chalet',
+         intro:'Vergelijk een bubbel in de Pyreneeën, een hut bij een fietsroute en een chalet dicht bij zee. Het comfort verschilt per verblijf.',
+         fit:a=>a.country==='spanje'&&a.who.includes('couples')&&['park-nomading-camp-andorra-lleida','park-yelloh-village-sant-pol','park-camping-islas-cies','park-camping-altomira-navajas','park-camping-el-sur-ronda'].includes(a.cmsId)&&!!a.photo,
+         guide:'spanje-met-zn-tweeen-hut-of-chalet',tips:['Controleer of douche en toilet privé of gedeeld zijn.','Vergelijk vervoer en bekijk of je voor het seizoen of de locatie aparte toegang moet regelen.']},
+        {key:'solo-wandelen-belgie-ierland',icon:'compass',types:['hotel'],audiences:['solo'],href:'thema.html?thema=solo-wandelen-belgie-ierland',cover:'park-hotel-de-la-poste-bouillon',
+         title:'Solo wandelen vanuit een hostel of hotel',category:'België en Ierland',
+         intro:'Een privékamer na een dag buiten, met opties van de Voerstreek en de Ardennen tot de Ierse meren.',
+         fit:a=>['belgie','ierland'].includes(a.country)&&a.who.includes('solo')&&a.rawFacilities.includes('actief-buiten')&&!!a.photo,
+         guide:'solo-buiten-belgie-of-ierland',tips:['Bekijk de laatste bus of trein op je aankomstdag.','Vraag bij een privékamer voor twee naar het tarief als je alleen bent.']},
+        {key:'eifel-harz-eigen-tempo',icon:'park',types:['holiday-park'],audiences:['seniors','couples'],href:'thema.html?thema=eifel-harz-eigen-tempo',cover:'park-hasseroeder-ferienpark',
+         title:'Op eigen tempo naar de Eifel of Harz',category:'Een huisje bij natuur en erfgoed',
+         intro:'Vergelijk vakantiehuizen met eigen keuken en een andere uitstap voor iedere dag. Een gelijkvloerse woning maakt het terrein niet automatisch vlak.',
+         fit:a=>['park-hasseroeder-ferienpark','park-nurburgring-ferienpark-drees','park-landal-wirfttal'].includes(a.cmsId)&&!!a.photo,
+         guide:'senioren-eifel-harz-huisje-op-eigen-tempo',tips:['Vraag niet alleen naar het aantal trappen in de woning, maar ook op de route van parkeren tot huisje.','Vergelijk de drukte bij het hoofdgebouw en controles op de kalender van lokale evenementen.']}
+        ,{key:'vakantiepark-italie-peuter',icon:'water',types:['holiday-park'],audiences:['families-babies','families-kids'],href:'thema.html?thema=vakantiepark-italie-peuter',cover:'park-isola-di-albarella',
+         title:'Naar een Italiaans vakantiepark met een peuter',category:'Gardameer of Adriatische kust',
+         intro:'Appartementen en huizen met kinderwater of strand binnen bereik. Vergelijk de toegang per verblijf en seizoen.',
+         fit:a=>a.country==='italie'&&a.what.includes('holiday-park')&&a.who.includes('families-babies')&&!!a.photo,
+         guide:'italie-met-peuter-gardameer-of-podelta',tips:['Vraag hoe diep het kinderbad is en welke delen open zijn.','Controleer de route met een kinderwagen en of een traphekje vooraf is aan te vragen.']}
     ];
     const dims=['who','what','where','region','sub','campingtype'];
     const esc=s=>String(s??'').replace(/[&<>"']/g,k=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[k]));
