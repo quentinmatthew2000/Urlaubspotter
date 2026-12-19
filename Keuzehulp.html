@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Urlaubspotter — Keuzehulp</title>
     <link rel="stylesheet" href="site.css?v=20261218-menu1">
-    <link rel="stylesheet" href="keuzehulp.css?v=20261219-resultaatteller1">
+    <link rel="stylesheet" href="keuzehulp.css?v=20261219-kamerverdeling1">
 <style>.option-card[hidden],.kh-context-note[hidden]{display:none!important}</style>
 </head>
 <body data-no-searchnav>
@@ -57,7 +57,7 @@
                 <p class="subtitle" id="kh-party-help">Tel iedereen één keer mee. Huisdieren geef je apart op.</p>
                 <label class="kh-unknown-choice" id="kh-unknown-row">
                     <input type="checkbox" id="kh-party-unknown" aria-describedby="kh-unknown-note">
-                    <span><strong>Dat weten we nog niet</strong><small id="kh-unknown-note">Ga verder zonder te filteren op het aantal reizigers.</small></span>
+                    <span><strong>Ik weet het aantal nog niet</strong><small id="kh-unknown-note">We zoeken wel op jullie wensen, maar nog niet op hoeveel personen er in een verblijf passen.</small></span>
                 </label>
                 <div class="kh-party-fields" aria-describedby="kh-party-help">
                     <div class="kh-party-row">
@@ -110,6 +110,10 @@
                     </div>
                     <p class="kh-party-total" id="kh-party-total" aria-live="polite">Vul je groepsgrootte in.</p>
                 </div>
+                <label class="kh-unknown-choice kh-split-choice" id="kh-split-row" hidden>
+                    <input type="checkbox" id="kh-party-split" aria-describedby="kh-split-note">
+                    <span><strong>Meerdere kamers is prima</strong><small id="kh-split-note">Toon ook verblijven waar jullie over kamers kunnen verdelen.</small></span>
+                </label>
             </div>
 
             <!-- STEP 3: Vakantietype -->
@@ -274,7 +278,7 @@
     <script src="keuzehulp-data.js?v=20261217-fotos3"></script>
     <script src="detail-stays.js?v=20261219-breed1"></script>
     <script src="detail-info-data.js?v=20261219-uitgaan1"></script>
-    <script src="keuzehulp.js?v=20261219-resultaatteller1"></script>
+    <script src="keuzehulp.js?v=20261219-kamerverdeling1"></script>
     <script>renderHeader('keuzehulp');</script>
 </body>
 </html>
