@@ -610,7 +610,6 @@
                 // overzicht of een toevallig land.
                 { icon: "🌍",     title: "Europa",       sub: "Bestemming", href: "Niveau2-Waar.html?region=europa" },
                 { icon: "🌏",     title: "Azië",         sub: "Bestemming", href: "Niveau2-Waar.html?region=azie" },
-                { icon: "🏡",     title: "Eigen land",   sub: "Bestemming", href: "Niveau2-Waar.html?where=netherlands" },
                 { icon: "🇳🇱",     title: "Nederland",    sub: "Bestemming", href: "Niveau2-Waar.html?where=netherlands" },
                 { icon: "🦁",     title: "Afrika",       sub: "Bestemming", href: "Niveau2-Waar.html?region=afrika" },
                 { icon: "🏖️",     title: "Aan zee",      sub: "Bestemming", href: "Niveau2-Waar.html?region=aan-zee" },
@@ -1073,11 +1072,18 @@
         const contextual = opts.contextualLayout === true && hasAnyContext;
         const base = {who:contextWho,what:contextWhat,where:contextWhere,region:contextRegion,sub:contextSub};
         const exactMatches = q => DATA.filterWithSub({...q,exactSub:true});
+        const geoRegions = new Set(['europa','azie','afrika','scandinavie']);
+        function isGeographicDestination(target) {
+            const where=target.searchParams.get('where'), region=target.searchParams.get('region');
+            return where ? Object.hasOwn(SITE_DATA.labels.countries,where)||Object.hasOwn(SITE_DATA.labels.whereNL,where)
+                : geoRegions.has(region);
+        }
         function validChoices(id, input) {
             const seen=new Set(), ready=[];
             for(const it of input){
                 if(!it?.href)continue;
                 const target=new URL(it.href,location.href);
+                if(id==='bestemmingen'&&!isGeographicDestination(target))continue;
                 if(!/^Niveau[234]-/.test(target.pathname.split('/').pop()))continue;
                 const q={...base};
                 if(id==='populair') {
@@ -1117,7 +1123,7 @@
             if(id==='bestemmingen')return [
                 ...DATA.countries(),...DATA.whereNL()
             ].filter(([k])=>k!==base.where).map(([k,t])=>({icon:DATA.icon(k),title:t,href:NIVWAAR(k)})).concat(
-                Object.entries(SITE_DATA.labels.regions).filter(([k])=>k!==base.region).map(([k,r])=>({icon:'⌂',title:r.displayName||r.label,href:'Niveau2-Waar.html?region='+encodeURIComponent(k)}))
+                Object.entries(SITE_DATA.labels.regions).filter(([k])=>k!==base.region&&(id!=='bestemmingen'||geoRegions.has(k))).map(([k,r])=>({icon:'⌂',title:r.displayName||r.label,href:'Niveau2-Waar.html?region='+encodeURIComponent(k)}))
             );
             return [];
         }
@@ -1140,13 +1146,20 @@
         const compact = compactHome || contextual;
         function visibleChoices(){
             if(activeTab==='themas')return themeChoices;
-            const legacy=itemsForCurrentTab();
+            const options=itemsForCurrentTab();
+            const legacy=activeTab==='bestemmingen'
+                ? options.filter(it=>isGeographicDestination(new URL(it.href,location.href)))
+                : options;
             if(!contextual) {
                 if(hasAnyContext||activeTab!=='bestemmingen')return legacy;
-                const known=new Set(legacy.map(it=>new URL(it.href,location.href).searchParams.get('where')));
+                const visible=legacy.filter(it=>{
+                    const q=new URL(it.href,location.href).searchParams;
+                    return exactMatches({where:q.get('where'),region:q.get('region')}).some(a=>a.photo);
+                });
+                const known=new Set(visible.map(it=>new URL(it.href,location.href).searchParams.get('where')));
                 const countries=DATA.countries().filter(([where])=>!known.has(where)&&exactMatches({where}).length)
                     .map(([where,title])=>({icon:DATA.icon(where),title,href:NIVWAAR(where)}));
-                return [...legacy,...countries];
+                return [...visible,...countries];
             }
             if(hasContextWat&&hasContextWie&&hasContextWaar)return contextOptions(activeTab);
             const fits=validChoices(activeTab,legacy);
