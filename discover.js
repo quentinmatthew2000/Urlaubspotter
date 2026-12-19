@@ -149,6 +149,12 @@ window.USDiscover = (() => {
          intro:'Appartementen en huizen met kinderwater of strand binnen bereik. Vergelijk de toegang per verblijf en seizoen.',
          fit:a=>a.country==='italie'&&a.what.includes('holiday-park')&&a.who.includes('families-babies')&&!!a.photo,
          guide:'italie-met-peuter-gardameer-of-podelta',tips:['Vraag hoe diep het kinderbad is en welke delen open zijn.','Controleer de route met een kinderwagen en of een traphekje vooraf is aan te vragen.']}
+        ,{key:'wintersport',icon:'compass',types:['hotel','holiday-park','winter'],href:'thema.html?thema=wintersport',
+         title:'Wintersport dicht bij de skilift',category:'De sneeuw in',
+         intro:'Een hotel of vakantiehuis als uitvalsbasis voor een dag in de sneeuw. Vergelijk de route naar de lift voor het exacte verblijf.',
+         fit:a=>a.what.includes('winter')&&a.rawFacilities.includes('ski-nabij')&&!!a.photo,
+         guide:'vriendinnen-ski-zonder-slaapzaal',
+         tips:['Kijk of je te voet bij de lift bent of een skibus nodig hebt.','Een skiruimte of skischoenverwarmer scheelt gesleep naar je kamer. Controleer wat aanwezig is.']}
     ];
     const dims=['who','what','where','region','sub','campingtype'];
     const esc=s=>String(s??'').replace(/[&<>"']/g,k=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[k]));
@@ -179,6 +185,23 @@ window.USDiscover = (() => {
         root.innerHTML=hits.map(([t,rows])=>desc(t,rows,ctx)).join('');
         return hits.length;
     }
+    function homeSeason(month=new Date().getMonth()+1) {
+        return [11,12,1,2,3].includes(month)?'winter':[5,6,7,8,9].includes(month)?'summer':'shoulder';
+    }
+    function homeCards(root,month) {
+        if(!root)return 0;
+        const season={winter:'wintersport',summer:'hond',shoulder:'rustige-parken'}[homeSeason(month)];
+        const names={waterpret:'Vakantieparken met waterpret',wellness:'Wellness voor twee',glamping:'Kamperen zonder eigen tent',wintersport:'Wintersport bij de skilift',hond:'Met je hond naar zee','rustige-parken':'Een weekend tussen het groen'};
+        const picks=[...new Set(['waterpret','wellness','glamping',season,'hond','boutique','regen'])];
+        const list=matches({});
+        const rows=picks.map(key=>themes.find(t=>t.key===key)).filter(Boolean).map(t=>[t,list.filter(t.fit)]).filter(([,m])=>m.length>=2&&m.some(a=>a.photo)).slice(0,4);
+        root.innerHTML=rows.map(([t,m])=>desc({...t,title:names[t.key]||t.title},m,{})).join('');
+        return rows.length;
+    }
+    function homeBlogs(month) {
+        const seasonal={winter:'vriendinnen-ski-zonder-slaapzaal',summer:'hond-aan-zee-kiezen',shoulder:'kamperen-met-kinderen-regenplan'}[homeSeason(month)];
+        return ['wellnesshotel-voor-twee-kiezen','camping-met-hond-plek-of-huur',seasonal];
+    }
     function inspirationChoices(ctx={}) {
         return eligibleThemes(ctx,true)
             .sort(([a],[b])=> (ctx.who==='friends'?Number(!!b.friendFocus)-Number(!!a.friendFocus):0) || Number(!!ctx.who&&!!b.audiences)-Number(!!ctx.who&&!!a.audiences))
@@ -196,15 +219,30 @@ window.USDiscover = (() => {
         el.append(grid);
         anchor.insertAdjacentElement('afterend',el);
     }
-    function feature() {
+    function feature(month=new Date().getMonth()+1) {
         const el=document.getElementById('home-story-feature');
-        const story=SITE_DATA.stories.find(a=>a.slug==='de-leistert-met-kleine-en-grote-kinderbenen');
-        if(!el||!story?.photo)return;
-        el.innerHTML=`<article class="discover-feature"><a class="discover-feature-photo" href="reisverslag-detail.html?id=${story.id}" aria-label="Lees het reisverslag over De Leistert"><img src="${story.photo}" alt="" loading="lazy" width="720" height="480"></a>
-            <div class="discover-feature-copy"><span class="discover-kicker">Van de redactie · Reisverslag</span><h2>De Leistert, met kleine én grote kinderen</h2>
-            <p>Met peuters zocht Esley het peuterbad op. Een paar jaar later trokken juist de sportplekken de aandacht. Zelfde park, een heel ander weekend.</p>
-            <div class="discover-links"><a class="btn btn-primary" href="reisverslag-detail.html?id=${story.id}">Lees het reisverslag</a><a class="link" href="reisverslagen.html">Alle reisverslagen →</a></div>
-            <p class="discover-sign">Esley was er zelf. <a href="over-ons.html">Zo selecteert de redactie →</a></p></div></article>`;
+        if(!el)return;
+        const seasons={
+            winter:['hof-van-saksen-baby-tot-glijbaan','kvg-weekendje-weg-avonturenlogde','kvg-dormio-maastricht'],
+            summer:['kvg-camping-bella-italia-gardameer','kvg-haus-piesendorf-zomervakantie','kvg-landal-marina-resort-well'],
+            shoulder:['kvg-landal-namur-nature','de-zeeuwse-kust-in-drie-seizoenen','kvg-weekendje-bij-beekse-bergen']
+        };
+        const alternate={winter:'kvg-preston-palace-met-tieners',summer:'campofelice-met-gijs-en-noortje',shoulder:'landal-eau-dheure-met-esley'};
+        const keys=seasons[homeSeason(month)];
+        const ordered=month%2===0?keys:[alternate[homeSeason(month)],...keys];
+        const bySlug=new Map(SITE_DATA.stories.filter(s=>s.id&&s.photo).map(s=>[s.slug,s]));
+        const available=[...new Set([...ordered,...keys,'de-leistert-met-kleine-en-grote-kinderbenen'])].map(s=>bySlug.get(s)).filter(Boolean);
+        const [lead,...other]=available;
+        if(!lead)return;
+        const hasOthers=other.length>0;
+        const path=s=>'reisverslag-detail.html?id='+encodeURIComponent(s.id);
+        const truncate=(s,n)=>{if(s.length<=n)return s;const cut=s.slice(0,n+1),end=Math.max(cut.lastIndexOf('. '),cut.lastIndexOf('! '),cut.lastIndexOf('? '));return end>=65?cut.slice(0,end+1):cut.replace(/\s+\S*$/,'')+'…';};
+        el.innerHTML=`<article class="discover-feature"><a class="discover-feature-photo" href="${esc(path(lead))}" aria-label="Lees: ${esc(lead.title)}"><img src="${esc(lead.photo)}" alt="${esc(lead.photoAlt||'')}" loading="lazy" decoding="async" width="720" height="480"></a>
+            <div class="discover-feature-copy"><span class="discover-kicker">Van de redactie · Reisverslag</span><h2>${esc(lead.title)}</h2>
+            <p>${esc(truncate(lead.intro||'',205))}</p>
+            <div class="discover-links"><a class="btn btn-primary" href="${esc(path(lead))}">Lees het reisverslag</a>${hasOthers?'':'<a class="link" href="reisverslagen.html">Alle reisverslagen →</a>'}</div>
+            <p class="discover-sign"><a href="over-ons.html">Zo selecteert de redactie →</a></p></div></article>
+            ${hasOthers?`<div class="home-story-more"><h3>Ook uit eigen ervaring</h3><ul>${other.slice(0,2).map(s=>`<li><a class="link" href="${esc(path(s))}">${esc(s.title)} <span aria-hidden="true">→</span></a></li>`).join('')}</ul><a class="link" href="reisverslagen.html">Bekijk alle reisverslagen →</a></div>`:''}`;
     }
     function page(key) {
         const q=new URLSearchParams(location.search);
@@ -270,5 +308,5 @@ window.USDiscover = (() => {
     function index(root) {
         root.innerHTML=available().map(([t,rows])=>desc(t,rows,{})).join('');
     }
-    return {themes,cards,contextThemes,feature,page,heroPhoto,inspirationChoices,available,index};
+    return {themes,cards,homeCards,homeBlogs,contextThemes,feature,page,heroPhoto,inspirationChoices,available,index};
 })();

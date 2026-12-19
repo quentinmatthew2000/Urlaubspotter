@@ -1421,7 +1421,7 @@ function renderNewsSocial(containerId) {
 }
 
 // ============ BLOG PLACEHOLDERS ============
-function renderBlogPreview(containerId, topic = '') {
+function renderBlogPreview(containerId, topic = '', picks = {}) {
     const el = document.getElementById(containerId);
     if (!el) return;
 
@@ -1429,10 +1429,9 @@ function renderBlogPreview(containerId, topic = '') {
     // tonen we nog steeds een set placeholder-kaarten zonder dood link.
     const haveBlogs = typeof SITE_DATA !== 'undefined' && Array.isArray(SITE_DATA.blogs) && SITE_DATA.blogs.length;
     if (haveBlogs) {
-        // Sorteer op datum (nieuw naar oud), neem eerste 4
-        const list = SITE_DATA.blogs.slice()
-            .sort((a, b) => (b.date || '').localeCompare(a.date || ''))
-            .slice(0, 4);
+        const sorted=SITE_DATA.blogs.slice().sort((a,b)=>(b.date||'').localeCompare(a.date||''));
+        const chosen=(picks.slugs||[]).map(slug=>sorted.find(b=>b.slug===slug)).filter(Boolean);
+        const list=[...new Map([...chosen,...sorted].map(b=>[b.id,b])).values()].slice(0,picks.limit||4);
         const imgFor = (spec, idx) => {
             const m = (spec || '').match(/^gradient:([^,]+),([^|]+)\|(.+)$/);
             if (m) {

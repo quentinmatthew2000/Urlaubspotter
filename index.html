@@ -7,7 +7,7 @@
     <link rel="stylesheet" href="site.css?v=20261219-azie1">
     <link rel="stylesheet" href="search-navigation.css?v=20261217-rust8">
     <link rel="stylesheet" href="inspiration-tabs.css?v=20261218-inspiratie1">
-    <link rel="stylesheet" href="discover.css?v=20261217-ontdek10">
+    <link rel="stylesheet" href="discover.css?v=20261219-reisverhalen1">
     <link rel="stylesheet" href="home-contact.css?v=20261217-contact1">
     <link rel="stylesheet" href="home-choice.css?v=20261218-voorbeeld1">
     <link rel="stylesheet" href="keuzehulp-video.css?v=1">
@@ -51,7 +51,10 @@
         <button type="button" class="section-switch" data-editorial-view="themas" aria-pressed="true" aria-controls="editorial-themas">Thema’s</button>
         <button type="button" class="section-switch" data-editorial-view="tips" aria-pressed="false" aria-controls="editorial-tips">Blogs &amp; tips</button>
     </div>
-    <div class="home-editorial-panel discover-theme-grid" id="editorial-themas"></div>
+    <div class="home-editorial-panel" id="editorial-themas">
+        <div class="discover-theme-grid" id="home-theme-grid"></div>
+        <p class="home-editorial-more"><a class="link" href="themas.html">Bekijk alle thema’s →</a></p>
+    </div>
     <div class="home-editorial-panel" id="editorial-tips" hidden>
         <p class="home-editorial-more"><a class="link" href="blogs.html">Alle artikelen →</a></p>
         <div class="blog-grid" id="blog-preview" data-rail="270"></div>
@@ -95,8 +98,8 @@
 </footer>
 
 <script src="site-data.js?v=20261219-azie1"></script>
-<script src="site.js?v=20261219-achtvragen1"></script>
-<script src="discover.js?v=20261218-menu1"></script>
+<script src="site.js?v=20261219-homeblogs1"></script>
+<script src="discover.js?v=20261219-themas1"></script>
 <script src="search-navigation.js?v=20261217-gids11"></script>
 <script src="inspiration-tabs.js?v=20261219-geografie1"></script>
 <script>
@@ -106,8 +109,8 @@
 
     // Homepage gebruikt de emotionele hero-banner i.p.v. de compacte
     // CTA-kaart. Andere pagina's blijven renderKeuzehulpCTA gebruiken.
-    renderBlogPreview('blog-preview', 'Vakantie');
-    USDiscover.cards(document.getElementById('editorial-themas'));
+    renderBlogPreview('blog-preview', '', {slugs: USDiscover.homeBlogs(), limit:3});
+    USDiscover.homeCards(document.getElementById('home-theme-grid'));
     USDiscover.feature();
     renderFooter();
 

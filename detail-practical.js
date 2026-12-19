@@ -3,6 +3,20 @@ window.USDetailPractical=(()=>{
     "use strict";
     const esc=window.USCatalog.esc;
     const cfg=window.USDetailInfoData||{};
+    const editorial=window.USHotspotsEditorial||{};
+    const mapTips=window.USHotspotsMap||{};
+    const normName=name=>String(name||'').trim().normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('nl-NL').replace(/[^\p{L}\p{N}]+/gu,' ').trim();
+    function localInfo(route){
+        const src=Object.hasOwn(cfg,route)?cfg[route]:{};
+        const edit=Object.hasOwn(editorial,route)?editorial[route]:{};
+        const mapped=Object.hasOwn(mapTips,route)?mapTips[route]:[];
+        const distinct=new Map();
+        for(const tip of [...(edit.nearby||[]), ...(src.nearby||[]), ...mapped]){
+            const k=normName(tip?.[0]);
+            if(k&&!distinct.has(k))distinct.set(k,tip);
+        }
+        return {...src,...edit,nearby:[...distinct.values()]};
+    }
     const timeZones={
         nederland:'Europe/Amsterdam',belgie:'Europe/Brussels',duitsland:'Europe/Berlin',
         frankrijk:'Europe/Paris',luxemburg:'Europe/Luxembourg',oostenrijk:'Europe/Vienna',
@@ -44,7 +58,7 @@ window.USDetailPractical=(()=>{
     const link=(url,caption)=>safeLink(url)?'<a class="detail-stay-link" href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">'+esc(caption)+' <span aria-hidden="true">↗</span></a>':'';
     const maps=(query,coord)=>'https://www.google.com/maps/search/?'+new URLSearchParams({api:1,query:query||coord.join(',')});
     const routeLink=(url,name)=>'<a class="detail-stay-link" href="'+esc(url)+'" target="_blank" rel="noopener noreferrer" aria-label="Route naar '+esc(name)+'">Route <span aria-hidden="true">↗</span></a>';
-    const directions=(origin,destination)=>'https://www.google.com/maps/dir/?'+new URLSearchParams({api:1,origin,destination});
+    const directions=(origin,destination,mode)=>'https://www.google.com/maps/dir/?'+new URLSearchParams({api:1,origin,destination,...(['walking','transit','driving','bicycling'].includes(mode)?{travelmode:mode}:{})});
     const areaData=window.USNeighborhoodLocationData||{};
     const mapIcons={
         pin:'<path d="M20 10c0 5-8 10-8 10S4 15 4 10a8 8 0 1 1 16 0z"/><circle cx="12" cy="10" r="2.5"/>',
@@ -87,22 +101,22 @@ window.USDetailPractical=(()=>{
         if(/vervoer|bushalte|trein|tram/.test(c))return 'transport';
         if(/supermarkt|boodschappen|winkelen|markt/.test(c))return 'groceries';
         if(/eten|drinken|uitgaan|restaurant|strandpaviljoen/.test(c))return 'food';
-        if(/museum|musea|cultuur|erfgoed|kasteel|histor|kunst|architectuur|stadsplein|wetenschap|stadswandeling|rondleiding|film/.test(c))return 'culture';
+        if(/museum|musea|cultuur|erfgoed|kasteel|histor|kunst|architectuur|stadsplein|wetenschap|stadswandeling|rondleiding|film|bezienswaardigheid/.test(c))return 'culture';
         if(/natuur|wandel|strand|water|bos|berg|kust|kloof|grot|tuin|haven|meer|uitzicht|vogels|buiten/.test(c)&&!/(attractie|waterpark|speel)/.test(c))return 'nature';
         if(/park|speel|dieren|aquarium|sport|actief|boot|vaart|fiet|recreatie|duik|zwem|wellness|pretpark|uitje/.test(c))return 'activities';
         return 'other';
     };
     function nearbyOverview(info,mapSearch,country){
         const grouped=new Map();
-        for(const [name,place,category,summary,url] of info.nearby||[]){
+        for(const [name,place,category,summary,url,extra={}] of info.nearby||[]){
             const fromProvider=category==='Omgevingstip van Landal';
             const group=groupOf(category);
             const practical=nearbyOrder.practical.includes(group);
             const dest=[textOf(name),!fromProvider&&textOf(place),country].filter(Boolean).join(', ');
             // Provider regional roundups may not identify a destination; never route to guesswork.
-            const route=fromProvider?'':routeLink(directions(mapSearch,dest),textOf(name));
+            const route=fromProvider||extra.off?'':routeLink(directions(mapSearch,extra.to||dest,extra.mode),textOf(name));
             const meta=(fromProvider?'Tip van de aanbieder':[category,place].filter(Boolean).join(' · '));
-            const body='<li class="nbh-tip"><span class="nbh-tip__meta">'+esc(meta)+'</span><h5>'+esc(name)+'</h5>'+ (summary?'<p>'+esc(summary)+'</p>':'')+'<div class="nbh-tip__links">'+link(url,fromProvider?'Bekijk de tip':practical?'Meer informatie':'Bezoekinfo')+route+'</div></li>';
+            const body='<li class="nbh-tip"><span class="nbh-tip__meta">'+esc(meta)+'</span><h5>'+esc(name)+'</h5>'+ (summary?'<p>'+esc(summary)+'</p>':'')+'<div class="nbh-tip__links">'+link(url,extra.source==='osm'?'© OpenStreetMap':fromProvider?'Bekijk de tip':practical?'Meer informatie':'Bezoekinfo')+route+(extra.routeSource?link(extra.routeSource,'Route-inschatting'):'')+'</div></li>';
             if(!grouped.has(group))grouped.set(group,[]);
             grouped.get(group).push(body);
         }
@@ -151,7 +165,7 @@ window.USDetailPractical=(()=>{
         const mount=document.getElementById('detail-practical');
         if(!mount)return;
         mount.className='detail-practical';
-        const info=cfg[acc.route]||{};
+        const info=localInfo(acc.route);
         const geo=info.geo;
         const mapGeo=info.propertyPin||geo||areaData[acc.route];
         const locale=textOf(acc.town)||textOf(acc.location);
@@ -267,5 +281,5 @@ window.USDetailPractical=(()=>{
             button.disabled=false;
         }
     }
-    return {render};
+    return {localInfo,render};
 })();

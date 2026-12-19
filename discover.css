@@ -74,3 +74,10 @@ body.ph-premium-page .ph-hero.ph-hero--discovery {padding:13px 16px 18px;backgro
   .ph-hero-media {height:clamp(105px,32vw,146px)}
   .discover-theme-page .discover-theme-head {padding-top:16px}
 }
+
+#editorial-themas > .home-editorial-more {margin:.75rem 0 0}
+.home-story-more {margin-top:1rem}
+.home-story-more h3 {margin:0 0 .45rem;font-size:1.04rem}
+.home-story-more ul {margin:0 0 .65rem;padding:0;list-style:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.3rem 1rem}
+.home-story-more li a {display:inline-flex;align-items:baseline;gap:.45rem;min-height:44px;padding:.3rem 0}
+@media (max-width:680px) {.home-story-more ul {grid-template-columns:1fr}}
