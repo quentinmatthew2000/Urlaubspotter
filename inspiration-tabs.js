@@ -1327,6 +1327,142 @@
             if(q.who==='friends' && q.what==='city-trip') return scenePhotos.vrienden;
             return null;
         }
+
+        // Bepaal wat de kaart toevoegt. Bij ‘Reisgezelschap’ staat het gezelschap
+        // in beeld, bij ‘Vakantietype’ het verblijf/de activiteit en bij
+        // ‘Bestemmingen’ een foto die daadwerkelijk in de getoonde regio ligt.
+        const newScenes={"tieners": ["inspiratie-v4-tieners.webp", "Ron Lach / Pexels", "https://www.pexels.com/photo/group-of-teenagers-walking-together-10484503/"], "senioren": ["inspiratie-v4-senioren.webp", "Zeeshaan Shabbir / Pexels", "https://www.pexels.com/photo/elderly-couple-walking-on-sidewalk-13778902/"], "baby": ["inspiratie-v4-baby.webp", "Pexels", "https://www.pexels.com/photo/photo-of-a-woman-looking-her-baby-1007773/"], "koppel": ["inspiratie-v4-koppel.webp", "Filip Rankovic Grobgaard / Pexels", "https://www.pexels.com/photo/couple-holding-hands-and-walking-on-beach-27139657/"], "familie": ["inspiratie-v4-familie.webp", "Pexels", "https://www.pexels.com/photo/a-family-walking-together-on-a-boardwalk-8575942/"], "ski": ["inspiratie-v4-ski.webp", "Hayk Paytyan / Pexels", "https://www.pexels.com/photo/skiing-on-snowy-mountain-slope-outdoors-30584874/"], "solo": ["inspiratie-v4-solo.webp", "Pexels", "https://www.pexels.com/photo/woman-waiting-at-airport-terminal-with-suitcase-32176084/"], "huisdieren": ["inspiratie-v4-huisdieren.webp", "Pexels", "https://www.pexels.com/photo/bernese-mountain-dog-on-a-walk-with-owner-29330006/"], "natuur": ["inspiratie-v4-natuur.webp", "Pexels", "https://www.pexels.com/photo/scenic-mountain-view-with-forest-trail-28811857/"], "zon": ["inspiratie-v4-zon.webp", "Asad Photo Maldives / Pexels", "https://www.pexels.com/photo/palm-trees-in-tropical-resort-22480992/"], "hotel": ["inspiratie-v4-hotel.webp", "Pexels", "https://www.pexels.com/photo/bedroom-in-hotel-20778678/"], "tent": ["inspiratie-v4-tent.webp", "Pexels", "https://www.pexels.com/photo/a-tent-in-a-forest-15939147/"]};
+        const destinationPhotos={"nederland": ["inspiratie-v4-land-nederland.webp", "Zaanse Schans, Nederland / Pexels", "https://www.pexels.com/photo/scenic-view-of-dutch-windmills-in-zaanse-schans-35720297/"], "frankrijk": ["inspiratie-v4-land-frankrijk.webp", "Provence, Frankrijk / Pexels", "https://www.pexels.com/photo/lavender-fields-surrounding-senanque-abbey-in-provence-33565606/"], "japan": ["inspiratie-v4-land-japan.webp", "Fuji en de Chureitō-pagode, Japan / Pexels", "https://www.pexels.com/photo/chureito-pagoda-with-cherry-blossoms-and-mount-fuji-31418358/"], "italie": ["inspiratie-v4-land-italie.webp", "Colosseum in Rome, Italië / Pexels", "https://www.pexels.com/photo/historic-colosseum-in-rome-on-a-sunny-day-34818669/"], "egypte": ["inspiratie-v4-land-egypte.webp", "Piramides van Gizeh, Egypte / Pexels", "https://www.pexels.com/photo/majestic-view-of-the-pyramids-of-giza-at-daytime-36224716/"], "indonesie": ["inspiratie-v4-land-indonesie.webp", "Rijstterrassen op Bali, Indonesië / Pexels", "https://www.pexels.com/photo/scenic-rice-terraces-in-bali-indonesia-35753265/"]};
+        const peopleCues={
+            'families-teens':'tieners','families-babies':'baby','families-kids':'familie',
+            couples:'koppel', friends:'vrienden', solo:'solo', pets:'huisdieren', seniors:'senioren'
+        };
+        const categoryCovers={
+            camping:'park-camping-islas-cies', glamping:'park-dierenbos', park:'park-coldenhove',
+            water:'park-center-parcs-het-heijderbos', resort:'park-lopesan-costa-meloneras',
+            attractie:'park-efteling-wonder-hotel', zee:'park-maistra-camping-porto-sole',
+            stad:'park-hotel-new-york', party:'park-ushuaia-ibiza-beach-hotel',
+            natuur:'park-camping-temel-altaussee', sauna:'park-aqua-dome-laengenfeld'
+        };
+        const geographicRefs={
+            netherlands:['park-europarcs-bad-hoophuizen','park-hotel-new-york','park-camping-kogerstrand'],
+            frankrijk:['park-center-parcs-le-lac-d-ailette','park-camping-la-sirene'],
+            italie:['park-camping-bella-italia','park-camping-marina-di-venezia'],
+            spanje:['park-camping-islas-cies','park-lopesan-costa-meloneras'],
+            kroatie:['park-maistra-camping-vestar','park-maistra-camping-porto-sole'],
+            oostenrijk:['park-camping-temel-altaussee','park-aqua-dome-laengenfeld'],
+            portugal:['park-orbitur-caminha','park-cascais-miragem-health-spa'],
+            zwitserland:['park-camping-morteratsch','park-tcs-camping-gwatt-thunersee'],
+            duitsland:['park-camping-edersee-paradies','park-seecamping-langlau'],
+            egypte:['park-pickalbatros-jungle-aqua-park-neverland'],
+            indonesie:['park-grand-hyatt-bali'],
+            japan:['park-hotel-gracery-shinjuku'],
+            ierland:['park-travelodge-plus-dublin-city-centre'],
+            europa:['park-camping-morteratsch','park-camping-temel-altaussee'],
+            azie:['park-hotel-gracery-shinjuku','park-grand-hyatt-bali'],
+            afrika:['park-pickalbatros-jungle-aqua-park-neverland']
+        };
+        function creditReady(a){
+            return a?.photo && (a.credit==='Kids Vakantiegids'||(a.credit&&a.photoSource&&a.photoLicenseUrl));
+        }
+        function useScene(s){
+            if(!s)return null;
+            const [file,by,source]=s;
+            const photo=window.USInspirationAssetBase?new URL(file,window.USInspirationAssetBase).href:file;
+            return {photo:escapeHTML(photo),credit:escapeHTML(by)+' (sfeerbeeld)',photoSource:escapeHTML(source)};
+        }
+        function catalogueScene(id,eligible){
+            if(!id)return null;
+            const items=eligible||(window.USCatalog?.parks||[]);
+            return items.find(a=>a.cmsId===id&&creditReady(a))||null;
+        }
+        function visualCue(it,title,used){
+            if(compactHome&&activeTab==='populair')return null; // Deze acht goedgekeurde kaarten blijven exact gelijk.
+            const target=new URL(it.href,document.baseURI), p=target.searchParams;
+            if(p.has('acc'))return null; // Echt verblijf: altijd de foto van precies die accommodatie.
+            const page=target.pathname.split('/').pop(), q=Object.fromEntries(['who','what','where','region','sub'].map(k=>[k,p.get(k)]));
+            const theme=window.USDiscover?.themes?.find(t=>p.get('thema')===t.key||t.href===page);
+            const qClean={...q};
+            const where=q.where||q.region;
+            // Op geografische kaarten nooit een algemeen sfeerbeeld uit een ander land gebruiken.
+            const destinationCue=(activeTab==='bestemmingen' || (where && !q.who && !q.what && !theme)
+                || /^(?:in |naar |aan )/i.test(title) && where && (q.where!==base.where || q.region!==base.region));
+            if(destinationCue&&where){
+                if(!q.who&&!q.what&&destinationPhotos[where])return useScene(destinationPhotos[where]);
+                let choices=exactMatches(qClean).filter(creditReady);
+                if(!choices.length) choices=exactMatches({where:q.where,region:q.region}).filter(creditReady);
+                const preferred=geographicRefs[where]||[];
+                const geoScore=a=> (preferred.includes(a.cmsId)?160-preferred.indexOf(a.cmsId):0)
+                    +(a.credit==='Kids Vakantiegids'?10:0)
+                    +(/uitzicht|bergen|landschap|strand|duin|meer|kust|stad|historisch/i.test(a.alt||'')?47:0)
+                    -(/binnenzwembad|interieur|kamer|glijbaan|receptie|speeltoestel|wellness/i.test(a.alt||'')?34:0)
+                    -(used.has(a.photo)?12:0);
+                return choices.sort((a,b)=>geoScore(b)-geoScore(a))[0]||null;
+            }
+            const combined=[title,q.sub,q.what,theme?.title].filter(Boolean).join(' ');
+            const pick=
+                /hond|huisdier/i.test(combined)&&/strand|duin|kust|zee/i.test(combined)?'hond':
+                (/hond|huisdier/i.test(combined)||q.who==='pets')&&/camping|kamperen/i.test(combined)?'kamperenhond':
+                /zwemparadijs|zwempark|waterpret|waterpark|waterglijbaan|aquapark|glijbanen/i.test(combined)?'water':
+                /welness|wellness|spa\b|thermen|thermaal/i.test(combined)?'wellness':
+                /wintersport|ski|sneeuw/i.test(combined)?'ski':
+                /themapark|attractiepark|pretpark/i.test(combined)?'attractie':
+                /feestvakantie|uitgaan|nachtleven/i.test(combined)?'party':
+                /glamping|safaritent|yurt/i.test(combined)?'glamping':
+                /boutique|boetiek|designhotels?/i.test(combined)?'boutique':
+                /resort|all.?inclusive/i.test(combined)?'resort':
+                /strand|duin|kust|\bzee\b/i.test(combined)?'zee':
+                /zonvakantie|\bsun\b/i.test(combined)?'zon':
+                /avontuur|adventure|natuur|wandel/i.test(combined)?'natuur':
+                /stad|city|centrum/i.test(combined)?'stad':
+                /camping|kamperen/i.test(combined)?'camping':
+                /vakantiepark|holiday-park/i.test(combined)?'park':
+                /hotel/i.test(combined)?'hotel':null;
+            const qualifying=exactMatches(qClean).filter(creditReady);
+            const themeRows=theme?qualifying.filter(theme.fit):qualifying;
+            const topic=title.toLowerCase();
+            const purelyPeople= /^(?:met (?:tieners|vrienden|familie|huisdieren|senioren|baby|kinderen|jonge kinderen)|als koppel|voor twee|alleen reizend|solo|voor senioren)/i.test(topic) &&
+                !/camping|kamperen|glamping|hotel|park|wellness|stedentrip|strand/i.test(topic);
+            if(q.who && (activeTab==='reisgezelschap'||purelyPeople||!pick&&!theme)){
+                if(q.who==='pets' && q.what==='camping')return useScene(scenePhotos.kamperenhond);
+                if(q.who==='families-kids' && q.what==='camping')return useScene(scenePhotos.gezin);
+                if(q.who==='couples' && (q.what==='wellness'||q.sub==='wellness'))return useScene(scenePhotos.wellness);
+                return useScene(newScenes[peopleCues[q.who]]||scenePhotos[peopleCues[q.who]]);
+            }
+            if(pick==='wellness' && q.who==='couples')return useScene(scenePhotos.wellness);
+            if(pick==='water') {
+                const swimming=themeRows.find(a=>/waterglijban|aqua mundo|glijbaan in het zwembad|aquapark/i.test(a.alt||''));
+                return swimming||catalogueScene(categoryCovers.water);
+            }
+            if(pick==='ski')return useScene(newScenes.ski);
+            if(pick==='hond'||pick==='kamperenhond')return useScene(scenePhotos[pick]);
+            if(pick==='natuur'||pick==='zon')return useScene(newScenes[pick]);
+            if(pick==='camping'){
+                if(q.who==='families-kids')return useScene(scenePhotos.gezin);
+                const visibleTent=themeRows.find(a=>/\btenten?\b|kampeerplaatsen|kampeerterrein/i.test(a.alt||'') && !/huisje|veranda/i.test(a.alt||''));
+                return visibleTent||useScene(newScenes.tent);
+            }
+            if(pick==='boutique'){
+                const room=themeRows.find(a=>/boetiek|lobby|hotelkamer|interieur/i.test(a.alt||''));
+                return room||{...useScene(['thema-boutique-sfeer.webp','Shixart1985 / Wikimedia Commons','https://commons.wikimedia.org/wiki/File:Elegant_hotel_room_with_dining_setup_and_cozy_ambiance_near_the_city_center_in_the_early_morning.jpg']),photoLicense:'CC BY 2.0',photoLicenseUrl:'https://creativecommons.org/licenses/by/2.0/'};
+            }
+            if(pick==='hotel'&&!q.sub) return useScene(newScenes.hotel);
+            if(pick==='wellness')return useScene(scenePhotos.wellness);
+            const canonical=categoryCovers[pick];
+            if(canonical){
+                const pattern={
+                    glamping:/safaritent|glamping|yurt/i, park:/vakantiehuis|cottages|bungalow/i,
+                    attractie:/pretpark|achtbaan|efteling/i, zee:/strand|zee|kust/i,
+                    resort:/resort|palm|buitenzwembad/i, stad:/stad|haven|gevel/i, party:/ibiza|nachtleven/i
+                }[pick];
+                const exactVisual=catalogueScene(canonical,themeRows)||themeRows.find(a=>pattern?.test(a.alt||'')&&!used.has(a.photo));
+                if(exactVisual)return exactVisual;
+                // Voor omliggende iconen altijd een onderwerpbeeld, nooit een ander land op een bestemmingskaart.
+                const illustrative=catalogueScene(canonical);
+                if(illustrative)return {...illustrative,credit:illustrative.credit+' (sfeerbeeld)'};
+            }
+            return null;
+        }
         function coverFor(it,title,used) {
             const target = new URL(it.href,document.baseURI);
             const p=target.searchParams, file=target.pathname.split('/').pop();
@@ -1379,7 +1515,8 @@
             if(!items.length)return '<p class="it-empty">Bij deze filters zijn nog geen extra combinaties beschikbaar.</p>';
             const links=items.map(it => {
                 const title=choiceTitle(it);
-                const cover=coverFor(it,title,used);
+                const cover=visualCue(it,title,used)||coverFor(it,title,used);
+                if(cover?.photo) used.add(cover.photo);
                 if(cover?.credit) credits.set(cover.photoSource||cover.credit,cover);
                 const icon=window.USIcon?.(activeTab==='themas'?it.icon:title) || "";
                 return `
