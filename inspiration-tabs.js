@@ -1128,9 +1128,8 @@
             return [];
         }
         const themeChoices=contextual&&!(hasContextWat&&hasContextWie&&hasContextWaar)?window.USDiscover?.inspirationChoices(base)||[]:[];
-        if(themeChoices.length)orderedTabIds.push('themas');
         const TAB_LABEL_OVERRIDES = hasAnyContext
-            ? { populair: "Populaire zoekcombinaties", themas:"Thema’s" }
+            ? { populair: "Populaire zoekcombinaties" }
             : {};
         function tabsInOrder() {
             return orderedTabIds.map(id => {
@@ -1145,7 +1144,6 @@
         const compactHome = opts.compactHome === true && !hasAnyContext;
         const compact = compactHome || contextual;
         function visibleChoices(){
-            if(activeTab==='themas')return themeChoices;
             const options=itemsForCurrentTab();
             const legacy=activeTab==='bestemmingen'
                 ? options.filter(it=>isGeographicDestination(new URL(it.href,location.href)))
@@ -1277,7 +1275,7 @@
             'hotel:wellness':'Wellnesshotels', 'hotel:city':'Hotels in de stad'
         };
         function choiceTitle(item){
-            if(activeTab==='themas'||item.theme)return item.title;
+            if(item.theme)return item.title;
             if(!contextual && !item.title.includes('+')) return item.title;
             const p=new URL(item.href,location.href).searchParams;
             const who=p.get('who'),what=p.get('what'),sub=p.get('sub'),where=p.get('where'),region=p.get('region');
