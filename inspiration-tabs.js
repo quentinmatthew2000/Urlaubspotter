@@ -1297,6 +1297,44 @@
             if(dest) return upper(dest);
             return what?trip:lower(item.title).replace(/\s*\+\s*/g,' · ');
         }
+
+        const placeTypes={camping:'campings', hotel:'hotels', 'holiday-park':'vakantieparken',
+            glamping:'glampingverblijven', wellness:'wellnessverblijven', 'city-trip':'stedentrips',
+            'adventure-trip':'actieve vakanties', sun:'zonvakanties', winter:'wintersportverblijven'};
+        const specificTypes={'camping:zee':'campings aan zee','camping:waterpark':'campings met aquapark',
+            'camping:natuur':'natuurcampings','camping:glamping':'glampingverblijven',
+            'camping:honden':'hondvriendelijke campings','camping:kids':'kindercampings',
+            'holiday-park:zwemparadijs':'vakantieparken met zwemparadijs',
+            'hotel:boutique':'boetiekhotels','hotel:wellness':'wellnesshotels','hotel:budget':'budgethotels'};
+        const lc=s=>s?s[0].toLocaleLowerCase('nl-NL')+s.slice(1):'';
+        const uc=s=>s?s[0].toLocaleUpperCase('nl-NL')+s.slice(1):'';
+        const simple=s=>s.toLocaleLowerCase('nl-NL').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
+        function descriptionFor(q){
+            return {
+                type:q.what?((q.sub&&(specificTypes[q.what+':'+q.sub]||lc(DATA.subLabel(q.what,q.sub)||'')))||placeTypes[q.what]||lc(DATA.label('what',q.what)||'verblijven')):'',
+                who:audiencePhrases[q.who]||(q.who?lc(DATA.label('who',q.who)||''):''),
+                place:_destSuffix(q.where,q.region).trim()
+            };
+        }
+        function contextIntro() {
+            if(!hasAnyContext)return '<p class="it-photo-intro">Kies wat je leuk vindt en ontdek bijpassende verblijven.</p>';
+            const {type,who,place}=descriptionFor(base);
+            const current=[type||'vakanties',who,place].filter(Boolean).join(' ');
+            return '<p class="it-photo-intro it-choice-context">Je bekijkt <strong>'+escapeHTML(current)+'</strong>. Op de kaarten zie je welke combinatie je opent.</p>';
+        }
+        function choiceContext(it,title) {
+            if(!hasAnyContext)return '';
+            const target=new URL(it.href,location.href);
+            if(!/^(?:Niveau[234]-|thema(?:[.-]|$))/i.test(target.pathname.split('/').pop()))return '';
+            const p=target.searchParams,q=Object.fromEntries(['who','what','sub','where','region'].map(k=>[k,p.get(k)]));
+            if([q.what,q.who,q.where||q.region].filter(Boolean).length<2)return '';
+            const {type,who,place}=descriptionFor(q), t=simple(title);
+            const present=v=>!!v&&t.includes(simple(v));
+            const typeShown=present(type)||(!q.sub&&present(typePhrases[q.what]));
+            const whoShown=present(who);
+            const placeShown=present(place)||present(tagWhere(q.where,q.region));
+            return uc([typeShown?'':type,whoShown?'':who,placeShown?'':place].filter(Boolean).join(' '));
+        }
         // Kaartbeeld is uitsluitend presentatie: dezelfde keuzes, teksten en links.
         const photoKeywords={
             winter:/sneeuw|ski|piste|winter/i, camping:/\btent\b|kampeer|camping|plaatsen/i,
@@ -1515,6 +1553,7 @@
             if(!items.length)return '<p class="it-empty">Bij deze filters zijn nog geen extra combinaties beschikbaar.</p>';
             const links=items.map(it => {
                 const title=choiceTitle(it);
+                const context=choiceContext(it,title);
                 const cover=visualCue(it,title,used)||coverFor(it,title,used);
                 if(cover?.photo) used.add(cover.photo);
                 if(cover?.credit) credits.set(cover.photoSource||cover.credit,cover);
@@ -1523,6 +1562,7 @@
                     <a class="it-item it-pictured" href="${escapeHTML(it.href)}">
                         <span class="it-photo-cover" aria-hidden="true"><span class="it-photo-placeholder">${icon}</span>${cover?.photo?`<img src="${cover.photo}" alt="" loading="lazy" decoding="async" width="600" height="360">`:''}</span>
                         <span class="it-item-title">${escapeHTML(title)}<svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="m6 3.5 4.5 4.5L6 12.5"/></svg></span>
+                        ${context ? `<span class="it-card-context">${escapeHTML(context)}</span>` : ''}
                     </a>`;
             }).join("");
             viewCredits=[...credits.values()];
@@ -1537,7 +1577,7 @@
             container.innerHTML = `
                 <section class="it-section${compact?" it-home-compact":""}${contextual?" it-contextual":""}" aria-label="Inspiratie voor jou">
                     <h2 class="it-title">Inspiratie voor jou</h2>
-                    <p class="it-photo-intro">Kies wat je leuk vindt en ontdek bijpassende verblijven.</p>
+                    ${contextIntro()}
                     <div class="it-tabs">
                         <div class="it-tabs-track" role="tablist" data-it-track>
                             ${tabsHTML()}

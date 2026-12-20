@@ -260,3 +260,9 @@
 .it-photo-credits ul{margin:.5em 0;padding-left:1.35em}
 @media(min-width:640px){.it-section .it-grid:has(.it-pictured){grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}}
 @media(min-width:960px){.it-section .it-grid:has(.it-pictured){grid-template-columns:repeat(4,minmax(0,1fr))}}
+
+/* Korte route-uitleg op inspiratiekaarten met bestaande zoekkeuzes. */
+.it-choice-context strong{color:#172e43;font-weight:720}
+.it-section .it-pictured:has(.it-card-context) .it-item-title{flex:0 0 auto;min-height:0;padding-bottom:3px}
+.it-card-context{display:block;color:#43566a;font-size:.81rem;line-height:1.3;padding:0 10px 10px}
+@media(min-width:640px){.it-card-context{font-size:.875rem}}
