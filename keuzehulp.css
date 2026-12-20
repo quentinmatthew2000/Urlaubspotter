@@ -940,3 +940,12 @@ body {
 .kh-main #step-8 .kh-facility-copy {display:grid;gap:3px}
 .kh-main #step-8 .kh-facility-status {font-size:.72rem;line-height:1.2;color:#435b6d}
 .kh-main #step-8 .kh-facility-status[hidden] {display:none!important}
+
+/* Onderbouwde redenen eerst; score blijft compact en secundair. */
+.kh-match-evidence{display:grid;gap:.45rem;margin:.5rem 0 .65rem;font-size:.86rem;line-height:1.45;color:#263f53;overflow-wrap:anywhere}
+.kh-match-evidence p{margin:0;font:inherit;color:inherit}
+.kh-match-evidence .kh-match-specific{color:#215143;background:#ebf6f1;border-radius:8px;padding:.42rem .52rem}
+.kh-match-evidence .kh-match-check,.kh-match-review{color:#664a23}
+.kh-match-review{margin:.45rem 0 0;font-size:.82rem;font-weight:700}
+.kh-compact-info .kh-match-evidence{font-size:.77rem;line-height:1.4;gap:.35rem;margin:.3rem 0 .55rem}
+@media(min-width:730px){.kh-compact-info .kh-match-evidence{font-size:.86rem}}

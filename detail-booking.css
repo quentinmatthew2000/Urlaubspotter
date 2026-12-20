@@ -1,0 +1,13 @@
+/* Booking & room facts within the existing detail tabs. */
+.detail-provider-actions {display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px}
+.detail-provider-actions .detail-stay-link {font:inherit;font-size:.88rem;font-weight:650;cursor:pointer;background:none;border:0;text-align:left;padding:.35rem 0}
+.detail-stay-facts {margin:.55rem 0 .7rem;display:grid;gap:.45rem}
+.detail-stay-facts > div {display:grid;grid-template-columns:6.25rem minmax(0,1fr);gap:.45rem;font-size:.88rem;line-height:1.45}
+.detail-stay-facts dt {font-weight:700;color:#213e56}
+.detail-stay-facts dd {margin:0;color:#45586a}
+.detail-price-types {border-top:1px solid #dbe6ef;margin-top:1rem;padding-top:.85rem}
+.detail-price-types h4 {margin:0 0 .25rem;color:#213e56;font-size:.95rem}
+.detail-price-types ul {padding:0;margin:0;list-style:none;display:flex;flex-wrap:wrap;gap:2px 14px}
+.detail-price-types a {min-height:44px}
+.detail-stay-body .detail-stay-photo-note {font-size:.82rem}
+.detail-source-name {overflow-wrap:anywhere}

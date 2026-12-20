@@ -923,6 +923,14 @@
         });
 
         practicalGuide(ctx,level);
+        if (level>=3 && hasAnyContext && window.USSelection) {
+            const results = (document.getElementById('listing')||document.getElementById('matches-listing'))?.closest('section');
+            const fullLink = results?.querySelector('#matches-all-link, #all-link');
+            window.USSelection.render({ctx,results,
+                anchor:level>=3 ? document.querySelector('.ph-hero') : null,
+                fullHref:level<4 ? fullLink?.getAttribute('href') : null
+            });
+        }
     }
 
     // ---------- EXPORT ----------

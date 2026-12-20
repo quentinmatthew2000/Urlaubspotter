@@ -557,7 +557,7 @@ function evaluateMatch(acc, answers) {
     categoryScore('ligging', clean.ligging, (vals, x) => {
         let best = 0;
         vals.forEach(v => {
-            if (x.settings.includes(v)) { best = Math.max(best, 1); return; }
+            if (matchesSetting(x,v)) { best = Math.max(best, 1); return; }
             const intents = TAG_INTENTS[v] || [];
             const overlap = intersection(intents, x.themes).length;
             best = Math.max(best, Math.min(0.6, overlap * 0.3));
@@ -1009,7 +1009,9 @@ function matchesAudience(p, groups){
     return !intentions.length||ages.length>0||intentions.some(v=>p.who.includes(v));
 }
 function matchesSetting(p,value){
-    return p.settings.includes(value)||(value==='natuur'&&p.rawFacilities?.includes('natuur'));
+    const editorial=window.USQuizSettingEvidence?.[p.route];
+    return p.settings.includes(value)||(value==='natuur'&&p.rawFacilities?.includes('natuur'))
+        ||Boolean(editorial&&Object.hasOwn(editorial,value));
 }
 function matchesDimension(p,key,value,party){
     if(key==='reisgezelschap')return value==='volwassenen'||matchesAudience(p,[value]);
@@ -1206,8 +1208,8 @@ const valueLabels = {
     'italie': 'Italië', 'spanje': 'Spanje', 'belgie': 'België', 'oostenrijk': 'Oostenrijk', 'portugal': 'Portugal', 'kroatie': 'Kroatië', 'luxemburg':'Luxemburg', 'denemarken':'Denemarken', 'tsjechie':'Tsjechië', 'polen':'Polen', 'zwitserland':'Zwitserland', 'slovenie':'Slovenië', 'ierland':'Ierland', 'griekenland':'Griekenland', 'egypte':'Egypte',
     ...COUNTRY_LABELS, ...PROVINCE_LABELS, 'buitenland':'Buitenland', 'europa-buitenland':'Europa buiten Nederland',
     'europa': 'Heel Europa', 'azie': 'Azië', 'afrika': 'Afrika', 'amerika': 'Amerika',
-    'aan-zee': 'Aan zee', 'in-bergen': 'In de bergen', 'aan-meer': 'Aan een meer',
-    'natuur': 'Dicht bij de natuur', 'centrum': 'Dicht bij het centrum',
+    'aan-zee': 'Aan zee', 'in-bergen': 'In de bergen', 'aan-meer': 'Aan een meer of recreatieplas',
+    'natuur': 'Dicht bij de natuur', 'centrum': 'In de stad of dicht bij het centrum',
     'afgelegen': 'Afgelegen',
     'tent': 'Tent', 'caravan': 'Caravan', 'mobile-home': 'Stacaravan', 'bungalow': 'Bungalow',
     'chalet': 'Chalet', 'safari-tent': 'Safaritent', 'villa': 'Villa',
@@ -1493,7 +1495,8 @@ function showResults() {
     const preview=scored.filter(p=>exactIds.has(p.id));
     const review=scored.filter(p=>reviewIds.has(p.id));
     const shortlist=preview.length?withRoomVariety(preview,3):review.length?review:scored;
-    const renderCard=acc=>resultCard(acc,{exactIds,reviewIds,hasFacilities,party,budget:state.answers.budget});
+    const showScore=showMeaningfulScore(shortlist.slice(0,3).filter(p=>exactIds.has(p.id)),state.answers);
+    const renderCard=acc=>resultCard(acc,{exactIds,reviewIds,hasFacilities,party,answers:state.answers,showScore});
 
     let next = 0;
     resultsContainer.replaceChildren();
@@ -1534,56 +1537,71 @@ function makeResultCard(acc,render){
     return card;
 }
 
-function resultCard(acc,{exactIds,reviewIds,hasFacilities,party,budget}) {
-        const alternative = !exactIds.has(acc.id);
-        const priceNote=realChoices(budget).length&&!confirmedTier(acc)
-            ? '<p class="kh-facility-note"><strong>Prijsklasse nog niet bevestigd.</strong> Bekijk de prijs bij de aanbieder.</p>' : '';
-        const roomNote=acc.facilityHits.includes('vrouwen-slaapzaal')?' <span>Je boekt meestal per bed; vraag of de hele groep samen kan slapen.</span>':
-            acc.facilityHits.some(v=>v==='prive-groepsverblijf'||v==='losse-bedden')?' <span>Controleer het exacte verblijftype en de bedindeling bij de aanbieder.</span>':'';
-        const facilityNote = acc.facilityHits.length
-            ? '<p class="kh-facility-note"><strong>Past bij je wensen:</strong> '+acc.facilityHits.map(v => USCatalog.esc(valueLabels[v] || v)).join(', ')+roomNote+'</p>'
-            : hasFacilities ? '<p class="kh-facility-note"><strong>Geen van je gekozen voorzieningen bevestigd.</strong></p>' : '';
-        const { score, tier, positives, cautions } = acc.evalResult;
-        const tierClass = score >= 90 ? 'tier-perfect' : score >= 75 ? 'tier-strong' : score >= 60 ? 'tier-good' : 'tier-okay';
+// Keep the evidence above the percentage. A label never implies confirmed
+// availability, missing data never turns into a claim of absence, and the
+// existing editorial note is property-specific instead of repeated tags.
+function matchEvidence(acc,answers,{hasFacilities=false,alternative=false}={}){
+    const esc=USCatalog.esc;
+    const matchedSettings=realChoices(answers.ligging).filter(v=>matchesSetting(acc,v));
+    const requestedFacilities=realChoices(answers.faciliteiten);
+    const requestedBudget=realChoices(answers.budget);
+    const how=matchedSettings.slice(0,2).map(v=>window.USQuizSettingEvidence?.[acc.route]?.[v]?.[0]||valueLabels[v]);
+    const facilityWishes=acc.facilityHits.map(v=>valueLabels[v]||v);
+    const notes=[];
+    if(alternative && realChoices(answers.ligging).length&&!matchedSettings.length)notes.push('Gekozen ligging niet bevestigd.');
+    if(alternative && realChoices(answers.reisgezelschap).length&&!matchesAudience(acc,realChoices(answers.reisgezelschap)))notes.push('Deze plek is niet geselecteerd voor het gekozen reisgezelschap.');
+    if(alternative && realChoices(answers.vakantietype).length&&!realChoices(answers.vakantietype).some(v=>holidayFit(acc,v)>0))notes.push('Wijkt af van het gekozen vakantietype.');
+    if(requestedBudget.length&&!confirmedTier(acc))notes.push('Prijsklasse niet bevestigd. Bekijk de prijs bij de aanbieder.');
+    else if(alternative&&requestedBudget.length&&!requestedBudget.includes(confirmedTier(acc)))notes.push('Wijkt af van je gekozen prijsklasse.');
+    if((hasFacilities||requestedFacilities.length)&&!facilityWishes.length)notes.push('Geen van je gekozen voorzieningen bevestigd.');
+    if(acc.facilityHits.includes('vrouwen-slaapzaal'))notes.push('Vraag of de hele groep samen kan slapen; je boekt meestal per bed.');
+    if(acc.facilityHits.some(v=>v==='prive-groepsverblijf'||v==='losse-bedden'))notes.push('Controleer de bedindeling van jullie type bij de aanbieder.');
+    const matches=[...new Set([...facilityWishes,...how])];
+    return '<div class="kh-match-evidence">'
+        +(matches.length?'<p class="kh-match-specific"><strong>Past bij je wensen:</strong> '+matches.map(esc).join(' · ')+
+            (requestedFacilities.length>1&&facilityWishes.length?' <span class="kh-facility-count">('+facilityWishes.length+' van '+requestedFacilities.length+' gekozen voorzieningen)</span>':'')+'</p>':'')
+        +(acc.fitReason?'<p><strong>Van de redactie:</strong> '+acc.fitReason+'</p>':'')
+        +(acc.goodToKnow?'<p><strong>Goed om te weten:</strong> '+acc.goodToKnow+'</p>':'')
+        +(notes.length?'<p class="kh-match-check"><strong>Nog te checken:</strong> '+notes.map(esc).join(' ')+'</p>':'')
+        +'</div>';
+}
 
-        const matchPctHTML = `
-            <div class="accommodation-card-match ${tierClass}">
-                <span class="match-dot" aria-hidden="true"></span>
-                <span class="match-pct">${score}%</span>
-                <span class="match-label">${reviewIds.has(acc.id) ? 'Nog te controleren' : alternative ? 'Alternatief' : tier}</span>
-            </div>`;
-
-        const explainHTML = (positives.length || cautions.length)
-            ? `<ul class="match-explain" aria-label="Waarom dit past">
-                   ${positives.map(p => `
-                       <li class="match-explain-row match-explain-row--yes">
-                           <svg class="match-icon" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.5 8.5l3 3 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-                           <span>${p}</span>
-                       </li>`).join('')}
-                   ${cautions.map(n => `
-                       <li class="match-explain-row match-explain-row--no">
-                           <svg class="match-icon" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 4v5M8 12v.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><circle cx="8" cy="8" r="6.5" stroke="currentColor" stroke-width="1.4" fill="none"/></svg>
-                           <span>${n}</span>
-                       </li>`).join('')}
-               </ul>`
-            : '';
-        return `
-            <div class="accommodation-card" onclick="goToDetail(${acc.id})">
-                <div class="accommodation-card-image">${USCatalog.photo(acc)}</div>
-                <div class="accommodation-card-content">
-                    ${USCatalog.badge(acc)}
-                    <h3>${acc.title}</h3>
-                    <div class="accommodation-card-location">${acc.location}</div>
-                    ${matchPctHTML}
-                    ${groupCardNote(acc.groupMatch,party)}
-                    ${priceNote}
-                    ${facilityNote}
-                    ${explainHTML}
-                    ${USCatalog.comparison(acc)}
-                    <button class="accommodation-card-button" onclick="event.stopPropagation(); goToDetail(${acc.id})">Bekijk accommodatie</button>
-                </div>
+// Compare scores only inside a set of confirmed results. Equal scores
+// are honest ties, not separate numbers that need repeating on each card.
+function showMeaningfulScore(results,answers){
+    const hasPreferences=Object.values(answers).some(values=>realChoices(values).length);
+    return hasPreferences&&new Set(results.map(p=>p.evalResult.score)).size>1;
+}
+function resultScoreBadge(acc,showScore,compact=false){
+    if(!showScore)return '';
+    const {score}=acc.evalResult;
+    const hint="Inschatting op basis van je keuzes, geen bewijs van beschikbaarheid";
+    if(compact){
+        const strength=score>=75?'strong':score>=60?'good':'soft';
+        return '<div class="kh-compact-matches"><span title="'+hint+'" class="kh-compact-score is-'+strength+'"><strong>'+score+'%</strong> matchscore</span></div>';
+    }
+    const tone=score>=90?'tier-perfect':score>=75?'tier-strong':score>=60?'tier-good':'tier-okay';
+    return '<div class="accommodation-card-match '+tone+'" title="'+hint+'"><span class="match-dot" aria-hidden="true"></span>'+
+        '<span class="match-pct">'+score+'%</span><span class="match-label">Matchscore</span></div>';
+}
+function resultCard(acc,{exactIds,reviewIds,hasFacilities,party,answers,showScore}) {
+    const alternative = !exactIds.has(acc.id);
+    const matchLabel=reviewIds.has(acc.id)?'Nog te controleren':alternative?'Alternatief':'Matchscore';
+    return `
+        <div class="accommodation-card" onclick="goToDetail(${acc.id})">
+            <div class="accommodation-card-image">${USCatalog.photo(acc)}</div>
+            <div class="accommodation-card-content">
+                ${USCatalog.badge(acc)}
+                <h3>${acc.title}</h3>
+                <div class="accommodation-card-location">${acc.location}</div>
+                ${alternative?'<p class="kh-match-review">'+matchLabel+'</p>':''}
+                ${matchEvidence(acc,answers,{hasFacilities,alternative})}
+                ${groupCardNote(acc.groupMatch,party)}
+                ${resultScoreBadge(acc,!alternative&&showScore)}
+                <button class="accommodation-card-button" onclick="event.stopPropagation(); goToDetail(${acc.id})">Bekijk accommodatie</button>
             </div>
-        `;
+        </div>
+    `;
 }
 
 const SEARCH_KEYS=['reisgezelschap','vakantietype','budget','bestemming','ligging','faciliteiten'];
@@ -1632,29 +1650,25 @@ function readSearchState(hash=location.hash){
         dates:travelDates(search.get('aankomst'),search.get('vertrek'))||window.USFlexibleDates.parse(search.get('periode')),edit:search.get('bewerken')==='1'};
 }
 const MATCH_STAY_LABELS={hotel:'Hotel of resort',camping:'Camping','holiday-park':'Vakantiepark',hostel:'Hostel'};
-function compactMatchCard(acc,party,rank,featured=false,dates=null){
+function compactMatchCard(acc,party,rank,featured=false,dates=null,answers,showScore=false){
     const type=acc.rawFacilities?.includes('hostel')?'Hostel':MATCH_STAY_LABELS[acc.type];
     const location=[acc.town||acc.location,COUNTRY_LABELS[acc.country]].filter(Boolean).join(', ');
     const tier=valueLabels[confirmedTier(acc)];
     const image=USCatalog.photo(acc);
-    const {score,tier:matchLabel}=acc.evalResult;
-    const strength=score>=75?'strong':score>=60?'good':'soft';
-    const wishes=acc.facilityHits.slice(0,2).map(v=>USCatalog.esc(valueLabels[v]||v));
-    const highlight=wishes.length?'<p class="kh-compact-wishes"><strong>Past bij je wensen:</strong> '+wishes.join(' · ')+'</p>':'';
     const card=document.createElement('article');
     card.className='kh-compact-card'+(featured?' is-top-featured':'');
     card.dataset.id=String(acc.id);
     card.innerHTML='<div class="kh-compact-body"><div class="kh-compact-photo">'+image
         +'<span class="kh-top-rank" aria-label="Plaats '+rank+'">'+rank+'</span></div>'
         +'<div class="kh-compact-info">'
-        +(featured?'<span class="kh-top-feature-label">'+(rank===1?'Beste match voor jou':'Uitgelicht')+'</span>':'')
+        +(featured?'<span class="kh-top-feature-label">'+'Uitgelicht'+'</span>':'')
         +'<div class="kh-compact-meta">'+(type?'<span>'+type+'</span>':'')
         +(tier?'<span>'+tier+'</span>':'')+'</div>'
         +'<h2 id="kh-name-'+acc.id+'">'+acc.title+'</h2><p class="kh-compact-location">'+location+'</p>'
-        +'<div class="kh-compact-matches">'+USCatalog.badge(acc)
-        +'<span title="Inschatting op basis van je keuzes" class="kh-compact-score is-'+strength+'"><strong>'+score+'%</strong> '+matchLabel.toLowerCase()+'</span></div>'
+        +'<div class="kh-compact-matches">'+USCatalog.badge(acc)+'</div>'
+        +matchEvidence(acc,answers)
         +groupCardNote(acc.groupMatch,party)
-        +highlight+USCatalog.comparison(acc)
+        +resultScoreBadge(acc,showScore,true)
         +'<a href="'+USCatalog.esc(detailForDates(acc,dates))+'" class="kh-compact-more" aria-label="Bekijk verblijf: '+acc.title+'">Bekijk verblijf <span aria-hidden="true">→</span></a></div></div>';
     return card;
 }
@@ -1719,7 +1733,7 @@ function renderAllMatches(){
         pageMatches.forEach((acc,index)=>{
             const featured=page===1&&index===0;
             if(index===(page===1?1:0))grid.append(more);
-            const card=compactMatchCard(acc,party,first+index+1,featured,dates);
+            const card=compactMatchCard(acc,party,first+index+1,featured,dates,answers,showMeaningfulScore(pageMatches,answers));
             card.querySelector('img')?.addEventListener('error',()=>{
                 if(viewId!==id||!card.isConnected)return;
                 card.remove();

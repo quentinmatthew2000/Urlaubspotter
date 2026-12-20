@@ -7,6 +7,7 @@
     <link rel="stylesheet" href="site.css?v=20261219-azie1">
     <link rel="stylesheet" href="navigatie.css?v=20261219-verblijfsinfo1" />
     <link rel="stylesheet" href="detail-neighborhood.css?v=20261219-omgeving2">
+    <link rel="stylesheet" href="detail-booking.css?v=20261220-verblijfskeuze1">
     <link rel="stylesheet" href="category-accents.css?v=20261218-header1">
 </head>
 <body>
@@ -205,9 +206,14 @@
                     <div class="detail-price-panel">
                         <span class="detail-panel-kicker">Rechtstreeks bij de aanbieder</span>
                         <h3>Prijs en beschikbaarheid</h3>
-                        <p>De aanbieder toont de actuele prijs voor je reisdata, reisgezelschap en verblijfstype. Controleer daar ook of er bijkomende kosten zijn.</p>
+                        <p>We tonen hier geen live prijzen. Check bij de aanbieder de totaalprijs en of jouw verblijfstype vrij is. Vul daar je reisdata en reisgezelschap in.</p>
                         <p id="detail-trip-dates" class="detail-trip-dates" hidden></p>
-                        <a class="btn btn-primary" id="detail-provider-link" target="_blank" rel="noopener noreferrer">Bekijk prijzen en beschikbaarheid <span aria-hidden="true">↗</span></a>
+                        <div class="detail-provider-actions">
+                            <a class="btn btn-primary" id="detail-provider-link" target="_blank" rel="noopener noreferrer" aria-describedby="detail-provider-site">Bekijk prijs en beschikbaarheid bij de aanbieder <span aria-hidden="true">↗</span></a>
+                            <button type="button" class="detail-stay-link" id="detail-compare-room-types">Vergelijk eerst de verblijfstypes</button>
+                        </div>
+                        <p id="detail-provider-site" class="detail-micro detail-source-name" hidden></p>
+                        <div id="detail-price-types" class="detail-price-types" hidden></div>
                     </div>
                 </div>
             </div>
@@ -231,7 +237,7 @@
                 <span class="sticky-cta-title" id="sticky-cta-title"></span>
 
             </div>
-            <a class="btn-primary" id="sticky-provider-link" target="_blank" rel="noopener noreferrer">Bekijk prijzen bij de aanbieder <span aria-hidden="true">↗</span></a>
+            <a class="btn-primary" id="sticky-provider-link" target="_blank" rel="noopener noreferrer">Bekijk prijs en beschikbaarheid <span aria-hidden="true">↗</span></a>
         </div>
     </div>
 </div>
@@ -239,13 +245,13 @@
 <script src="site-data.js?v=20261219-azie1"></script>
 <script src="site.js?v=20261219-achtvragen1"></script>
 <script src="discover.js?v=20261219-vrienden1"></script>
-<script src="detail-stays.js?v=20261219-azie1"></script>
+<script src="detail-stays.js?v=20261220-verblijfskeuze1"></script>
 <script src="detail-info-data.js?v=20261219-omgeving2"></script>
 <script src="detail-neighborhood-data.js?v=20261219-omgeving1"></script>
 <script src="detail-hotspots-editorial.js?v=20261219-hotspots1"></script>
 <script src="detail-hotspots-map.js?v=20261219-hotspots1"></script>
 <script src="detail-practical.js?v=20261219-hotspots1"></script>
 <script src="reisdata.js?v=20261219-flex1"></script>
-<script src="navigatie.js?v=20261219-flex1"></script>
+<script src="navigatie.js?v=20261220-verblijfskeuze1"></script>
 </body>
 </html>
