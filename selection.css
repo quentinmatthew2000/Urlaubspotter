@@ -62,3 +62,31 @@
   .us-selection .us-selection__body{padding:0}
   .us-selection .us-selection__head p{display:none}
 }
+
+/* Quick highlights: information density comes from a distinct choice, not a paragraph. */
+.us-selection.us-selection--quick{background:#fff;border:1px solid var(--selection-line);border-radius:16px;padding:clamp(13px,3vw,24px)}
+.us-quick-head{margin:0 0 8px;padding:0}
+.us-quick-head h2{color:inherit;font-size:clamp(1.25rem,3vw,1.65rem);letter-spacing:-.02em;line-height:1.15}
+.us-selection--quick .us-selection__grid{gap:0;align-items:stretch}
+.us-quick-card{min-width:0}
+.us-quick-card+.us-quick-card{border-inline-start:1px solid var(--selection-line)}
+.us-quick-link{color:var(--selection-ink);text-decoration:none;display:grid;grid-template-columns:clamp(62px,7vw,91px) minmax(0,1fr) 12px;gap:10px;align-items:center;min-height:74px;padding:9px 10px;border-radius:10px;height:100%}
+.us-quick-link:hover,.us-quick-link:focus-visible{background:var(--selection-bg);text-decoration:none}
+.us-quick-link:focus-visible{outline:2px solid currentColor;outline-offset:-2px}
+.us-quick-photo{aspect-ratio:4/3;display:block;overflow:hidden;border-radius:8px;background:var(--selection-bg)}
+.us-quick-photo img{width:100%;height:100%;display:block;object-fit:cover}
+.us-quick-copy{min-width:0;display:grid;gap:2px}
+.us-quick-copy strong{font-size:.95rem;line-height:1.17;color:#1b2731;overflow-wrap:anywhere}
+.us-quick-meta{color:#4b5e5b;font-size:.78rem;line-height:1.22;overflow-wrap:anywhere}
+.us-quick-hook{color:var(--selection-ink);font-weight:725}
+.us-quick-arrow{font-size:1.38rem;line-height:1;justify-self:end}
+.us-quick-actions{border-top:1px solid var(--selection-line);margin-top:5px;padding-top:9px;display:flex;flex-wrap:wrap;gap:5px 16px;justify-content:space-between}
+.us-quick-actions a{font-size:.83rem;color:var(--selection-ink);text-decoration:none;font-weight:720;min-height:32px;display:inline-flex;align-items:center;gap:4px}
+.us-quick-actions a:hover{text-decoration:underline}
+.us-quick-actions a.us-quick-guide{font-weight:550;text-decoration:underline;text-underline-offset:2px}
+@media(max-width:850px){
+ .us-selection--quick .us-selection__grid{grid-template-columns:1fr}
+ .us-quick-card+.us-quick-card{border-inline-start:0;border-top:1px solid var(--selection-line)}
+ .us-quick-link{grid-template-columns:72px minmax(0,1fr) 12px;min-height:65px;padding:8px 0}
+ .us-quick-actions{margin-top:0}
+}

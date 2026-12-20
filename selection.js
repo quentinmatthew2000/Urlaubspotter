@@ -60,34 +60,37 @@ window.USSelection=(()=>{
         const picked=fromGuide?.length===3 ? fromGuide : select(pool,ctx);
         if(picked.length<2) return;
         const esc=USCatalog.esc;
-        const guide=matching.length===1?matching[0]:null;
         const el=document.createElement('section');
-        el.className='section us-selection';
+        el.className='section us-selection us-selection--quick';
         el.id='us-selection';
         el.setAttribute('aria-labelledby','us-selection-title');
-        // Existing layout anchors and original full list stay in place.
         if(!results.id)results.id='alle-passende-verblijven';
-        const cards=picked.map(({acc:a,label,reason,note})=>{
+        const highlightCount=n=>n+' verblijven uitgelicht';
+        const waterFocus=['zwemparadijs','waterpark'].includes(ctx.sub);
+        const cards=picked.map(({acc:a,label})=>{
             const url=USCatalog.detail(a);
-            const why=reason?esc(reason):a.fitReason;
-            const first=why.match(/^.+?[.!?](?=\s|$)/)?.[0]||why;
-            const brief=first.length<=138?first:first.slice(0,136).replace(/\s+\S*$/,'').replace(/&[^;\s]*$/,'')+'…';
-            const more=brief===why?'':'<p>'+why+'</p>';
-            return '<article class="us-selection__card"><a class="us-selection__media" href="'+url+'" tabindex="-1" aria-hidden="true">'+USCatalog.photo(a)+'</a><div class="us-selection__body">'+
-            (label?'<p class="us-selection__tag">'+esc(label)+'</p>':'')+'<h3><a href="'+url+'">'+a.name+'</a></h3><p class="us-selection__loc">'+a.location+'</p><p>' +brief+'</p><details class="us-selection__note"><summary>Goed om te weten</summary>'+more+'<p>'+(note?esc(note):a.goodToKnow)+'</p></details></div></article>';
+            const facts=a.rawFacilities;
+            const hook=waterFocus&&label!=='Waterpark'&&a.settings.includes('aan-meer')?'Aan een meer':
+                waterFocus&&facts.includes('waterpark')?(facts.includes('waterglijbanen')?'Waterpark met glijbanen':'Waterpark'):
+                waterFocus&&facts.includes('peuterbad')&&facts.includes('waterglijbanen')?'Peuterbad + glijbanen':
+                waterFocus&&facts.includes('binnenzwembad')&&facts.includes('waterglijbanen')?'Binnenbad + glijbanen':label;
+            const place=a.town||a.location;
+            return '<article class="us-quick-card"><a class="us-quick-link" href="'+url+'"><span class="us-quick-photo">'+USCatalog.photo(a)+'</span><span class="us-quick-copy"><strong>'+a.name+'</strong>'+
+                (hook||place?'<span class="us-quick-meta">'+(hook?'<span class="us-quick-hook">'+esc(hook)+'</span>':'')+
+                (hook&&place?' <span aria-hidden="true">·</span> ':'')+(place?'<span>'+place+'</span>':'')+'</span>':'')+
+                '</span><span class="us-quick-arrow" aria-hidden="true">›</span></a></article>';
         }).join('');
-        el.innerHTML='<div class="us-selection__head"><div><span class="us-selection__kicker">Verblijven vergelijken</span><h2 id="us-selection-title">'+
-            'Waar zou jij verblijven?</h2></div>'+
-            '<div class="us-selection__links">'+(guide?'<a href="'+esc(guide.path)+'">Lees de vergelijking →</a>':'')+
-            '<a href="'+esc(fullHref||'#'+results.id)+'">Bekijk alle verblijven →</a></div></div>'+
-            '<div class="us-selection__grid" style="--selection-cols:'+picked.length+'">'+cards+'</div>';
+        el.innerHTML='<header class="us-quick-head"><h2 id="us-selection-title">'+highlightCount(picked.length)+'</h2></header>'+
+            '<div class="us-selection__grid" style="--selection-cols:'+picked.length+'">'+cards+'</div>'+
+            '<div class="us-quick-actions"><a href="'+esc(fullHref||'#'+results.id)+'">Bekijk alle verblijven <span aria-hidden="true">→</span></a>'+
+            (direct?'<a class="us-quick-guide" href="'+esc(direct.path)+'">Lees de vergelijking</a>':'')+'</div>';
         el.dataset.stayAccent=accents[ctx.what]||'';
         if(anchor?.isConnected)anchor.after(el); else results.before(el);
         for(const img of el.querySelectorAll('img'))img.addEventListener('error',()=>{
-            img.closest('.us-selection__card')?.remove();
+            img.closest('.us-quick-card')?.remove();
             const grid=el.querySelector('.us-selection__grid');
             if(grid.children.length<2)el.remove();
-            else {grid.style.setProperty('--selection-cols',grid.children.length);}
+            else {grid.style.setProperty('--selection-cols',grid.children.length);el.querySelector('h2').textContent=highlightCount(grid.children.length);}
         },{once:true});
     }
     return {render,select};
