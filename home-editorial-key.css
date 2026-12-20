@@ -1,0 +1,34 @@
+/* The legend uses the same badges as listings, not a second visual system. */
+.hp-home .home-editorial-key.section{max-width:1280px;padding-block:clamp(18px,3vw,34px);scroll-margin-top:145px}
+.home-editorial-key__panel{
+  color:#fff;background:linear-gradient(120deg,#102d46,#18466a);
+  border-radius:20px;padding:clamp(18px,4vw,36px);
+  display:grid;grid-template-columns:1fr;gap:14px;min-width:0;
+}
+.home-editorial-key__intro{min-width:0}
+.home-editorial-key__kicker{
+  display:flex;align-items:center;gap:7px;margin:0 0 8px;
+  color:#d5ede9;font-size:.81rem;font-weight:750;line-height:1.2;
+}
+.home-editorial-key__kicker svg{width:21px;height:21px;flex-shrink:0}
+#editor-note-title{
+  color:#fff;margin:0;font-size:clamp(1.43rem,3.8vw,2.4rem);font-weight:780;
+  letter-spacing:-.03em;line-height:1.12;text-wrap:balance;
+}
+.home-editorial-key__lead{color:#e4edf4;margin:8px 0 0;max-width:52ch;font-size:.96rem;line-height:1.48}
+.home-editorial-key__labels{margin:0;min-width:0;border-top:1px solid #ffffff36;border-bottom:1px solid #ffffff36}
+.home-editorial-key__labels>div{display:grid;grid-template-columns:74px minmax(0,1fr);align-items:start;gap:7px 10px;padding-block:10px}
+.home-editorial-key__labels>div+div{border-top:1px solid #ffffff2b}
+.home-editorial-key__labels dt,.home-editorial-key__labels dd{margin:0}
+.home-editorial-key__labels dd{color:#edf4fa;font-size:.89rem;line-height:1.39}
+.home-editorial-key__foot{margin:0}
+.home-editorial-key__foot a{color:#fff;font-size:.88rem;font-weight:740;text-decoration:none;display:inline-flex;gap:8px;align-items:center;min-height:34px}
+.home-editorial-key__foot a:hover{text-decoration:underline;text-underline-offset:3px}
+.home-editorial-key__foot a:focus-visible{outline:2px solid #fff;outline-offset:3px;border-radius:4px}
+@media(min-width:850px){
+  .home-editorial-key__panel{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);grid-template-areas:"intro labels" "foot labels";gap:9px clamp(22px,6vw,80px);align-items:center}
+  .home-editorial-key__intro{grid-area:intro}
+  .home-editorial-key__labels{grid-area:labels}
+  .home-editorial-key__foot{grid-area:foot}
+  .home-editorial-key__labels>div{padding-block:13px;grid-template-columns:85px minmax(0,1fr)}
+}
