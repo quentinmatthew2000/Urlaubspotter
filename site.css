@@ -1624,11 +1624,11 @@ body.nav-open .site-header {
 
 /* ============ FOOTER — kleuren van het contactblok ============ */
 .site-footer {
-    background: #f3f7fa;
-    color: var(--ink);
+    background: #102d46;
+    color: #fff;
     padding: 80px 24px 36px;
     margin-top: 0;
-    border-top: 1px solid #dfe6ea;
+    border-top: 1px solid #37546b;
 }
 .footer-inner {
     max-width: 1280px;
@@ -1639,7 +1639,7 @@ body.nav-open .site-header {
 }
 .site-footer .footer-col h4,
 .footer-col h4 {
-    color: var(--ink);
+    color: #fff;
     letter-spacing: 0;
     font-weight: 700;
     font-size: 0.78rem;
@@ -1657,15 +1657,16 @@ body.nav-open .site-header {
 }
 .site-footer a,
 .footer-col a {
-    color: #42586c;
+    color: #fff;
     font-size: 0.92rem;
     text-decoration: none;
     transition: color 0.15s ease;
 }
 .site-footer a:hover,
-.footer-col a:hover { color: var(--brand, #1e6fff); }
+.site-footer a:focus-visible { color: #fff; text-decoration: underline; text-underline-offset: 3px; }
+.site-footer a:focus-visible { outline: 2px solid #fff; outline-offset: 3px; border-radius: 2px; }
 .site-footer .footer-col > p {
-    color: #42586c;
+    color: #d7e4ee;
     font-size: 0.92rem;
     line-height: 1.6;
 }
@@ -1673,9 +1674,9 @@ body.nav-open .site-header {
     max-width: 1280px;
     margin: 36px auto 0;
     padding-top: 24px;
-    border-top: 1px solid #dfe6ea;
+    border-top: 1px solid #37546b;
     font-size: 0.82rem;
-    color: #42586c;
+    color: #d7e4ee;
     display: flex;
     justify-content: space-between;
     flex-wrap: wrap;
