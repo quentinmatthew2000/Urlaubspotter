@@ -1297,23 +1297,110 @@
             if(dest) return upper(dest);
             return what?trip:lower(item.title).replace(/\s*\+\s*/g,' · ');
         }
+        // Kaartbeeld is uitsluitend presentatie: dezelfde keuzes, teksten en links.
+        const photoKeywords={
+            winter:/sneeuw|ski|piste|winter/i, camping:/\btent\b|kampeer|camping|plaatsen/i,
+            water:/waterglijbaan|waterpark|aquapark|aqua mundo|glijbanen bij aqua/i,
+            wellness:/spa|therm|wellness|baden/i, zee:/strand|zee|duin|kust/i,
+            stad:/oude stad|stadsplein|stad|uitzicht|rotterdam|dublin/i,
+            glamping:/safaritent|yurt|lodge|glamping/i, natuur:/bos|meer|bergen|natuur|wandel/i,
+            boutique:/boutique|boetiek|design|interieur|kamer|stijlvol/i,
+            park:/vakantie(park|huis)|bungalow|cottage|parklandschap|verblijven/i,
+            hotel:/hotel|receptie|hotelkamer|lobby|resort/i, resort:/resort|palmbomen|zwembad/i,
+            baby:/peuterbad|baby|peuter|waterspeel/i, attractie:/pretpark|achtbaan|attractie|efteling/i
+        };
+        // Redactionele sfeerbeelden tonen de activiteit of reisgroep, niet een specifiek verblijf.
+        const scenePhotos={
+            gezin:['inspiratie-gezin.webp','rakhmat suwandi / Pexels','https://www.pexels.com/photo/family-camping-trip-with-children-outdoors-35840887/'],
+            wellness:['inspiratie-wellness.webp','Andrea Piacquadio / Pexels','https://www.pexels.com/photo/couple-in-a-hot-tub-3851247/'],
+            vrienden:['inspiratie-vrienden.webp','William Fortunato / Pexels','https://www.pexels.com/photo/positive-multiethnic-friends-walking-on-sidewalk-6140650/'],
+            hond:['inspiratie-hond-strand.webp','Alexey Demidov / Pexels','https://www.pexels.com/photo/a-dog-on-the-sand-10429343/'],
+            kamperenhond:['inspiratie-kamperen-hond.webp','Eddy Billard / Unsplash','https://unsplash.com/photos/long-coated-white-dog-near-teal-dome-tent-AI_UTNl6HlE']
+        };
+        function sceneFor(q,themeKey) {
+            if(q.where||q.region) return null;
+            if(themeKey==='hond' && !q.sub) return scenePhotos.hond;
+            if(q.sub && !(q.what==='hotel'&&q.sub==='wellness')) return null;
+            if(q.who==='pets' && q.what==='camping') return scenePhotos.kamperenhond;
+            if(q.who==='families-kids' && q.what==='camping') return scenePhotos.gezin;
+            if(q.who==='couples' && (q.what==='wellness'||q.sub==='wellness')) return scenePhotos.wellness;
+            if(q.who==='friends' && q.what==='city-trip') return scenePhotos.vrienden;
+            return null;
+        }
+        function coverFor(it,title,used) {
+            const target = new URL(it.href,document.baseURI);
+            const p=target.searchParams, file=target.pathname.split('/').pop();
+            const q=Object.fromEntries(['who','what','where','region','sub'].map(k=>[k,p.get(k)]));
+            const theme=window.USDiscover?.themes?.find(t=>p.get('thema')===t.key||t.href===file);
+            const scene=sceneFor(q,theme?.key || (file==='thema-met-je-hond-naar-zee.html'?'hond':undefined));
+            if(scene){
+                const [fileName,credit,photoSource]=scene;
+                const src=window.USInspirationAssetBase?new URL(fileName,window.USInspirationAssetBase).href:fileName;
+                used.add(src);
+                return {photo:escapeHTML(src),credit:escapeHTML(credit)+' (sfeerbeeld)',photoSource:escapeHTML(photoSource)};
+            }
+            const themeRows=exactMatches(q);
+            let candidates=p.has('acc')
+                ? (window.USCatalog?.parks||[]).filter(a=>String(a.id)===p.get('acc'))
+                : theme ? themeRows.filter(theme.fit) : themeRows;
+            if(!candidates.length && q.what==='sun' && ![q.who,q.where,q.region,q.sub].some(Boolean)) {
+                candidates=exactMatches({what:'hotel'}).filter(a=>a.rawFacilities?.includes('aan-zee'));
+            }
+            const key=[q.sub,q.what,title].join(' ');
+            const hint=/waterpark|aquapark|zwemparadijs|glijbaan|waterpret|zwempark/i.test(key)?'water'
+                :/peuterbad|peuter|baby/i.test(key)?'baby'
+                :/themapark|attractiepark|efteling/i.test(key)?'attractie'
+                :/winter|ski/i.test(key)?'winter'
+                :/wellness|therma|spa\b/i.test(key)?'wellness'
+                :/boutique|boetiek|design/i.test(key)?'boutique'
+                :/strand|duin|kust|\bzee\b|\bsun\b/i.test(key)?'zee'
+                :/glamping/i.test(key)?'glamping'
+                :/stads|city|centrum/i.test(key)?'stad'
+                :/natuur|bergen|avontuur/i.test(key)?'natuur'
+                :/resort/i.test(key)?'resort'
+                :q.what==='camping'?'camping':q.what==='hotel'?'hotel':q.what==='holiday-park'?'park':null;
+            const priority = title==='Zwemparken voor tieners' ? 'park-center-parcs-het-heijderbos' : '';
+            const usable = a=>a.photo && (a.credit==='Kids Vakantiegids' || (a.credit&&a.photoSource&&a.photoLicenseUrl));
+            const score = a => (used.has(a.photo)?-34:0) + (a.cmsId===priority?145:0)
+                + (theme?.cover===a.cmsId?22:0) + (photoKeywords[hint]?.test(a.alt||'')?73:0)
+                + (a.type===q.what?25:0) + (q.what==='hotel'&&/hotel|resort|inn/i.test(a.name||'')?14:0)
+                + (q.what==='hotel'&&/camping|vakantiepark|strandpark/i.test(a.name||'')?-35:0)
+                + (a.credit==='Kids Vakantiegids'?13:0) + (a.editorialStatus==='VERIFIED'?4:0);
+            const chosen=candidates.filter(usable).sort((a,b)=>score(b)-score(a))[0];
+            if(chosen) { used.add(chosen.photo); return chosen; }
+            if(theme?.scene?.photo) return {photo:escapeHTML(theme.scene.photo),credit:escapeHTML(theme.scene.author),photoSource:escapeHTML(theme.scene.source),photoLicense:escapeHTML(theme.scene.license),photoLicenseUrl:escapeHTML(theme.scene.licenseUrl)};
+            return null;
+        }
+        let viewCredits=[];
         function gridHTML() {
             const items = visibleChoices();
+            const used = new Set(), credits = new Map();
+            viewCredits=[];
             if(!items.length)return '<p class="it-empty">Bij deze filters zijn nog geen extra combinaties beschikbaar.</p>';
-            return items.map(it => {
+            const links=items.map(it => {
                 const title=choiceTitle(it);
+                const cover=coverFor(it,title,used);
+                if(cover?.credit) credits.set(cover.photoSource||cover.credit,cover);
+                const icon=window.USIcon?.(activeTab==='themas'?it.icon:title) || "";
                 return `
-                    <a class="it-item" href="${escapeHTML(it.href)}">
-                        <span class="it-item-icon" aria-hidden="true">${window.USIcon?.(activeTab==='themas'?it.icon:title) || ""}</span>
-                        <span class="it-item-title">${escapeHTML(title)}</span>
+                    <a class="it-item it-pictured" href="${escapeHTML(it.href)}">
+                        <span class="it-photo-cover" aria-hidden="true"><span class="it-photo-placeholder">${icon}</span>${cover?.photo?`<img src="${cover.photo}" alt="" loading="lazy" decoding="async" width="600" height="360">`:''}</span>
+                        <span class="it-item-title">${escapeHTML(title)}<svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="m6 3.5 4.5 4.5L6 12.5"/></svg></span>
                     </a>`;
             }).join("");
+            viewCredits=[...credits.values()];
+            return links;
+        }
+        function creditHTML() {
+            if(!viewCredits.length)return '';
+            return '<details class="it-photo-credits"><summary>Beeldcredits</summary><ul>'+viewCredits.map(c=>'<li>'+(c.photoSource?`<a href="${c.photoSource}" target="_blank" rel="noopener noreferrer">${c.credit}</a>`:c.credit)+(c.photoLicenseUrl?` · <a href="${c.photoLicenseUrl}" target="_blank" rel="noopener noreferrer">${c.photoLicense}</a> · bijgesneden`:'')+'</li>').join('')+'</ul></details>';
         }
 
         function render() {
             container.innerHTML = `
                 <section class="it-section${compact?" it-home-compact":""}${contextual?" it-contextual":""}" aria-label="Inspiratie voor jou">
                     <h2 class="it-title">Inspiratie voor jou</h2>
+                    <p class="it-photo-intro">Kies wat je leuk vindt en ontdek bijpassende verblijven.</p>
                     <div class="it-tabs">
                         <div class="it-tabs-track" role="tablist" data-it-track>
                             ${tabsHTML()}
@@ -1322,6 +1409,7 @@
                     <div class="it-grid" id="${containerId}-panel" data-it-grid role="tabpanel" aria-label="${escapeHTML(tabsInOrder().find(t=>t.id===activeTab).label)}">
                         ${gridHTML()}
                     </div>
+                    <div class="it-photo-credits-slot">${creditHTML()}</div>
                 </section>
             `;
             updateOverflowHint();
@@ -1336,6 +1424,9 @@
         }
 
         function bindEvents() {
+            container.addEventListener("error", event=>{
+                if(event.target.matches?.(".it-photo-cover img")) event.target.hidden=true;
+            }, true);
             container.addEventListener("click", (e) => {
                 const tab = e.target.closest("[data-it-tab]");
                 if (!tab) return;
@@ -1351,6 +1442,8 @@
                 const grid = container.querySelector("[data-it-grid]");
                 if (grid) {
                     grid.innerHTML = gridHTML();
+                    const credits=container.querySelector(".it-photo-credits-slot");
+                    if(credits) credits.innerHTML=creditHTML();
                     const label=tabsInOrder().find(t=>t.id===activeTab)?.label;
                     if(label)grid.setAttribute("aria-label",label);
                 }

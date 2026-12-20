@@ -240,3 +240,23 @@
 .it-empty {grid-column:1/-1;color:var(--text-muted,#54677c);font-size:.9rem;margin:0;padding:12px 0}
 
 .it-home-compact .it-tab:focus-visible,.it-item:focus-visible {outline:2px solid var(--primary,#2366bd);outline-offset:2px}
+
+/* Fotokaarten in de bestaande inspiratiecomponent, voor alle contexten. */
+.it-section:has(.it-pictured) .it-title{margin-bottom:5px}
+.it-photo-intro{margin:0 0 10px;color:#465867;font-size:1rem;line-height:1.45}
+.it-section .it-grid:has(.it-pictured){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;grid-auto-rows:auto;padding-bottom:5px}
+.it-section .it-grid>.it-pictured{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:0;min-height:0;min-width:0;padding:0;overflow:hidden;border:1px solid #dfe6ec;border-radius:14px;background:#fff;color:#15293b;text-decoration:none;box-shadow:none}
+.it-section .it-pictured:hover{border-color:#a1bccb;box-shadow:0 4px 14px #11375217}
+.it-section .it-pictured:focus-visible{outline:2px solid #12618e;outline-offset:3px}
+.it-photo-cover{display:block;width:100%;aspect-ratio:1.8;background:#e8f1f8;position:relative;overflow:hidden}
+.it-photo-placeholder{display:grid;position:absolute;inset:0;place-content:center;color:#3b6780}
+.it-photo-placeholder svg{width:26px;height:26px}
+.it-photo-cover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.it-photo-cover img[hidden]{display:none}
+.it-section .it-pictured .it-item-title{display:flex;justify-content:space-between;align-items:center;gap:6px;min-height:46px;padding:8px 10px;white-space:normal;overflow:visible;font-size:clamp(.88rem,2.6vw,1.02rem);line-height:1.23;font-weight:720;flex:1}
+.it-pictured .it-item-title svg{width:14px;height:14px;color:#245a7a;flex:none}
+.it-photo-credits{display:block;color:#54606a;font-size:.81rem;margin:6px 0 5px}
+.it-photo-credits summary{cursor:pointer;width:max-content}
+.it-photo-credits ul{margin:.5em 0;padding-left:1.35em}
+@media(min-width:640px){.it-section .it-grid:has(.it-pictured){grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}}
+@media(min-width:960px){.it-section .it-grid:has(.it-pictured){grid-template-columns:repeat(4,minmax(0,1fr))}}
