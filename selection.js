@@ -61,36 +61,35 @@ window.USSelection=(()=>{
         if(picked.length<2) return;
         const esc=USCatalog.esc;
         const el=document.createElement('section');
-        el.className='section us-selection us-selection--quick';
+        el.className='section us-selection us-selection--gallery';
         el.id='us-selection';
         el.setAttribute('aria-labelledby','us-selection-title');
         if(!results.id)results.id='alle-passende-verblijven';
-        const highlightCount=n=>n+' verblijven uitgelicht';
         const waterFocus=['zwemparadijs','waterpark'].includes(ctx.sub);
         const cards=picked.map(({acc:a,label})=>{
-            const url=USCatalog.detail(a);
-            const facts=a.rawFacilities;
+            const url=USCatalog.detail(a), facts=a.rawFacilities;
             const hook=waterFocus&&label!=='Waterpark'&&a.settings.includes('aan-meer')?'Aan een meer':
                 waterFocus&&facts.includes('waterpark')?(facts.includes('waterglijbanen')?'Waterpark met glijbanen':'Waterpark'):
                 waterFocus&&facts.includes('peuterbad')&&facts.includes('waterglijbanen')?'Peuterbad + glijbanen':
                 waterFocus&&facts.includes('binnenzwembad')&&facts.includes('waterglijbanen')?'Binnenbad + glijbanen':label;
+            const country=DATA.label('where',a.country);
             const place=a.town||a.location;
-            return '<article class="us-quick-card"><a class="us-quick-link" href="'+url+'"><span class="us-quick-photo">'+USCatalog.photo(a)+'</span><span class="us-quick-copy"><strong>'+a.name+'</strong>'+
-                (hook||place?'<span class="us-quick-meta">'+(hook?'<span class="us-quick-hook">'+esc(hook)+'</span>':'')+
-                (hook&&place?' <span aria-hidden="true">·</span> ':'')+(place?'<span>'+place+'</span>':'')+'</span>':'')+
-                '</span><span class="us-quick-arrow" aria-hidden="true">›</span></a></article>';
+            const area=[place,country&&country!==a.country?esc(country):''].filter(Boolean).join(', ');
+            return '<article class="us-gallery-card"><a class="us-gallery-link" href="'+url+'"><span class="us-gallery-photo">'+USCatalog.photo(a)+'</span><span class="us-gallery-copy"><strong>'+a.name+'</strong>'+
+                (area?'<span class="us-gallery-place">'+area+'</span>':'')+(hook?'<span class="us-gallery-hook">'+esc(hook)+'</span>':'')+
+                '</span><span class="us-gallery-arrow" aria-hidden="true">↗</span></a></article>';
         }).join('');
-        el.innerHTML='<header class="us-quick-head"><h2 id="us-selection-title">'+highlightCount(picked.length)+'</h2></header>'+
-            '<div class="us-selection__grid" style="--selection-cols:'+picked.length+'">'+cards+'</div>'+
-            '<div class="us-quick-actions"><a href="'+esc(fullHref||'#'+results.id)+'">Bekijk alle verblijven <span aria-hidden="true">→</span></a>'+
-            (direct?'<a class="us-quick-guide" href="'+esc(direct.path)+'">Lees de vergelijking</a>':'')+'</div>';
+        el.innerHTML='<header class="us-gallery-head"><h2 id="us-selection-title">Uitgelichte verblijven</h2></header>'+
+            '<div class="us-selection__grid" data-shown="'+picked.length+'" style="--selection-cols:'+picked.length+'">'+cards+'</div>'+
+            '<div class="us-gallery-actions"><a href="'+esc(fullHref||'#'+results.id)+'">Bekijk alle verblijven <span aria-hidden="true">→</span></a>'+
+            (direct?'<a class="us-gallery-guide" href="'+esc(direct.path)+'">Lees de vergelijking</a>':'')+'</div>';
         el.dataset.stayAccent=accents[ctx.what]||'';
         if(anchor?.isConnected)anchor.after(el); else results.before(el);
         for(const img of el.querySelectorAll('img'))img.addEventListener('error',()=>{
-            img.closest('.us-quick-card')?.remove();
+            img.closest('.us-gallery-card')?.remove();
             const grid=el.querySelector('.us-selection__grid');
             if(grid.children.length<2)el.remove();
-            else {grid.style.setProperty('--selection-cols',grid.children.length);el.querySelector('h2').textContent=highlightCount(grid.children.length);}
+            else {grid.style.setProperty('--selection-cols',grid.children.length);grid.dataset.shown=String(grid.children.length);}
         },{once:true});
     }
     return {render,select};
