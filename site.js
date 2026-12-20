@@ -1030,7 +1030,7 @@ function autoMountSearchNavigation() {
         callRender();
     } else if (!document.querySelector('script[src*="search-navigation.js"]')) {
         const s = document.createElement('script');
-        s.src = 'search-navigation.js?v=20261217-gids11';
+        s.src = 'search-navigation.js?v=20261220-categoriereset1';
         s.async = false;
         s.onload = callRender;
         document.head.appendChild(s);

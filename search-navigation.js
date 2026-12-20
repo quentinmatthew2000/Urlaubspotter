@@ -16,12 +16,9 @@
     "use strict";
 
     // ---- CATEGORIEEN ---------------------------------------------------
-    // De bar-tabs op de homepage navigeren direct naar de Level 1 landing
-    // van die categorie. In de modal wisselen ze de "Wat?"-opties.
-    // Bar-tabs landen rechtstreeks op de Niveau 2 — Wat pagina met de
-    // bijbehorende `what`-filter al actief. Daar staat de WIE-keuze
-    // open en is WAAR beschikbaar — gebruikers landen dus direct in
-    // de juiste gefilterde context.
+    // De globale bar-tabs openen altijd het overzicht van de categorie.
+    // Ze nemen geen filters uit een vorige pagina over.
+    // In de modal wisselen ze alleen de "Wat?"-opties.
     const CATEGORIES = [
         { value: "hotels",         label: "Resorts & Hotels", emoji: "🏨", href: "Niveau2-Wat.html?what=hotel" },
         { value: "campings",       label: "Campings",         emoji: "🏕️", href: "Niveau2-Wat.html?what=camping" },
@@ -170,11 +167,9 @@
     // -------- Tab templates --------
     // Bar tabs zijn anchor-links: klikken → navigeer naar landing page.
     function barTabsHTML(activeCategory) {
-        const here=new URLSearchParams(location.search);
-        const context=Object.fromEntries(['who','where','region'].flatMap(k=>here.get(k)?[[k,here.get(k)]]:[]));
         return CATEGORIES.map(cat => `
             <a class="sn-tab${cat.value === activeCategory ? " active" : ""}"
-               href="${window.USCategoryRoute?.({...context,what:CATEGORY_TYPE_MAP[cat.value]}) || cat.href}"
+               href="${cat.href}"
                data-sn-bar-tab="${cat.value}">
                 <span class="sn-tab-emoji" aria-hidden="true">${window.USIcon?.(CATEGORY_TYPE_MAP[cat.value]) || ""}</span>
                 <span class="sn-tab-label">${cat.label}</span>
