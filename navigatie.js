@@ -854,7 +854,9 @@ const app = {
 
         const typeNames={'tent':'Plaats voor eigen tent','caravan':'Caravanplaats','camper':'Camperplaats','mobile-home':'Stacaravan','bungalow':'Vakantiehuis / bungalow','chalet':'Chalet','safari-tent':'Safaritent','villa':'Villa','hotel-kamer':'Hotelkamer','appartement':'Appartement'};
         const names=clean(acc.accommodationTypes.map(k=>typeNames[k]));
-        const actual=(window.USDetailStays||{})[acc.cmsId]||[];
+        const baseStays=(window.USDetailStays||{})[acc.cmsId]||[];
+        const stayMedia=window.USDetailStayMedia?.[acc.cmsId]||{};
+        const actual=baseStays.map(row=>({...row,...(stayMedia.updates?.[row.name]||{})})).concat(stayMedia.additions||[]);
         const stayTitle=document.querySelector('#tab-rooms h3');
         stayTitle.textContent=acc.whatKeys.includes('hotel')?'Kamers en suites':acc.whatKeys.includes('camping')?'Kampeerplaatsen en huurverblijven':'Huisjes en andere verblijven';
         const providerLabel=acc.rawFacilities?.includes('hostel')?'het hostel':acc.whatKeys.includes('hotel')?'het hotel':acc.whatKeys.includes('camping')?'de camping':'het park';
@@ -873,18 +875,34 @@ const app = {
         typeLinks.hidden=!reviewedLinks.length;
         typeLinks.innerHTML=reviewedLinks.length?'<h4>Direct naar een verblijfstype</h4><ul>'+reviewedLinks.map(row=>'<li>'+externalLink(row.url,row.name)+'</li>').join('')+'</ul>':'';
 
-        const stayCard=({name,meta,note,url,photo,alt,source,editorialGallery,beds,private:priv,checkedType})=>{
+        const stayCard=({name,meta,note,url,photo,alt,source,editorialGallery,beds,private:priv,checkedType,photoNote})=>{
             const details=photo&&safeProviderUrl(source)?`<figure class="detail-stay-photo"><img src="${escape(photo)}" alt="${escape(alt||name)}" loading="lazy" decoding="async" width="600" height="400"><figcaption>${externalLink(source,'Foto: Kids Vakantiegids','detail-stay-credit')}</figcaption></figure>`:'';
             const bits=String(meta||'').split(' · ');
-            const capacity=bits.find(text=>/^(?:(?:tot|max\.?) ?)?\d{1,2}(?:[–-]\d{1,2})? (?:perso(?:on|nen)|volwassenen|gasten)\b/i.test(text));
+            const capacity=bits.find(text=>/^(?:(?:tot|max(?:imaal)?\.?)\s*)?\d{1,2}(?:\s*(?:[–+-]|tot)\s*\d{1,2})?\s*(?:perso(?:on|nen)|volwassenen|gasten)\b/i.test(text));
             const extra=bits.filter(t=>t!==capacity).join(' · ');
             const fact=(label,value)=>value?'<div><dt>'+label+'</dt><dd>'+escape(value)+'</dd></div>':'';
             const facts=fact('Bezetting',capacity)+fact('Bedden',beds)+fact('Voor jezelf',priv);
-            return `<article class="detail-stay-card${details?' detail-stay-card--photo':''}">${details}<div class="detail-stay-body"><h4>${escape(name)}</h4>${extra?'<p class="detail-stay-meta">'+escape(extra)+'</p>':''}${facts?'<dl class="detail-stay-facts">'+facts+'</dl>':''}${note?`<p>${escape(note)}</p>`:''}${details?'':'<p class="detail-micro detail-stay-photo-note">Geen foto van dit type op Urlaubspotter.</p>'}${externalLink(url,checkedType?'Bekijk dit verblijf bij de aanbieder':'Bekijk bij '+providerLabel)}${externalLink(editorialGallery,'Ook bij Kids Vakantiegids','detail-stay-link detail-gallery-link')}</div></article>`;
+            return `<article class="detail-stay-card${details?' detail-stay-card--photo':''}">${details}<div class="detail-stay-body"><h4>${escape(name)}</h4>${extra?'<p class="detail-stay-meta">'+escape(extra)+'</p>':''}${facts?'<dl class="detail-stay-facts">'+facts+'</dl>':''}${note?`<p>${escape(note)}</p>`:''}${details?(photoNote?'<p class="detail-micro detail-stay-photo-note">'+escape(photoNote)+'</p>':''):'<p class="detail-micro detail-stay-photo-note">Foto van dit verblijfstype nog niet beschikbaar.</p>'}${externalLink(url,checkedType?'Bekijk dit verblijf bij de aanbieder':'Bekijk bij '+providerLabel)}${editorialGallery&&editorialGallery!==source?externalLink(editorialGallery,'Ook bij Kids Vakantiegids','detail-stay-link detail-gallery-link'):''}</div></article>`;
         };
         document.getElementById('rooms-list').innerHTML=actual.length
             ? '<p class="detail-tab-note">Vergelijk de verblijfstypes hieronder. Het beddenplan en de voorzieningen kunnen per variant verschillen; controleer het type bij je boeking.</p><div class="detail-stay-grid">'+actual.map(stayCard).join('')+'</div>'
             : (names.length?'<ul class="detail-room-list">'+names.map(n=>'<li>'+escape(n)+'</li>').join('')+'</ul>':'')+'<p class="detail-tab-note">Voor deze plek hebben we de exacte verblijfstypes nog niet uitgewerkt.</p>'+externalLink(bookingUrl,'Bekijk de verblijven bij '+providerLabel);
+        document.querySelectorAll('#rooms-list .detail-stay-photo img').forEach(img=>{
+            const fail=()=>{
+                const card=img.closest('.detail-stay-card');
+                const figure=img.closest('figure');
+                if(!card||!figure||figure.hidden)return;
+                figure.hidden=true;
+                figure.style.display='none';
+                card.classList.remove('detail-stay-card--photo');
+                const note=document.createElement('p');
+                note.className='detail-micro detail-stay-photo-note';
+                note.textContent='Foto van dit verblijfstype nog niet beschikbaar.';
+                card.querySelector('.detail-stay-body')?.append(note);
+            };
+            img.addEventListener('error',fail,{once:true});
+            if(img.complete&&!img.naturalWidth)fail();
+        });
         const pets=clean((acc.petAccommodationTypes||[]).map(k=>typeNames[k]));
         const petsEl=document.getElementById('detail-pet-stays');
         petsEl.hidden=!pets.length;
